@@ -1294,6 +1294,66 @@ function isSafeBgUrl(raw) {
     return false;
   }
 }
+
+// ---------- Penyimpanan Lokal Video MP4 (IndexedDB) ----------
+const IDB_NAME = 'kas-osis-media-v1';
+const IDB_STORE = 'media';
+const IDB_VIDEO_KEY = 'bg-video-blob';
+let activeLocalVideoUrl = '';
+
+function openMediaDb() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') return reject(new Error('IndexedDB tidak tersedia'));
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error('Gagal membuka IndexedDB'));
+  });
+}
+
+async function saveLocalVideoFile(file) {
+  const db = await openMediaDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).put({ blob: file, name: file.name || 'background.mp4', type: file.type || 'video/mp4' }, IDB_VIDEO_KEY);
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+  });
+}
+
+async function loadLocalVideoFile() {
+  try {
+    const db = await openMediaDb();
+    return await new Promise((resolve) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(IDB_VIDEO_KEY);
+      req.onsuccess = () => { db.close(); resolve(req.result || null); };
+      req.onerror = () => { db.close(); resolve(null); };
+    });
+  } catch (e) {
+    return null;
+  }
+}
+
+async function clearLocalVideoFile() {
+  if (activeLocalVideoUrl) {
+    try { URL.revokeObjectURL(activeLocalVideoUrl); } catch (e) {}
+    activeLocalVideoUrl = '';
+  }
+  try {
+    const db = await openMediaDb();
+    await new Promise((resolve) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).delete(IDB_VIDEO_KEY);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => { db.close(); resolve(); };
+    });
+  } catch (e) {}
+}
+
 function applyTema() {
   const t = st.tema || {};
   const p = t.primary || '#2563eb';
@@ -1306,7 +1366,8 @@ function applyTema() {
 
   const bgId = t.bgPreset || 'default';
   const customUrl = isSafeBgUrl(t.bgUrl) ? t.bgUrl.trim() : '';
-  const videoUrl = isSafeBgUrl(t.bgVideoUrl) ? t.bgVideoUrl.trim() : '';
+  const rawVideoUrl = (t.bgVideoLocal && activeLocalVideoUrl) ? activeLocalVideoUrl : (t.bgVideoUrl || '');
+  const videoUrl = isSafeBgUrl(rawVideoUrl) ? rawVideoUrl.trim() : '';
   const presetObj = BG_PRESET.find(x => x[0] === bgId) || BG_PRESET[0];
   const overlayAlpha = Math.min(85, Math.max(0, Number(t.bgOverlay ?? 36))) / 100;
 
@@ -1406,7 +1467,8 @@ function vTema() {
   const sw = PRESET.map(([c, n]) => `<button class="sw ${cur === c ? 'on' : ''}" data-act="warna" data-c="${c}" title="${n}" style="background:${c}"></button>`).join('');
   const modes = [['system', 'Ikuti perangkat'], ['light', 'Terang'], ['dark', 'Gelap']]
     .map(([v, l]) => `<button class="seg ${mode === v ? 'on' : ''}" data-act="mode" data-m="${v}">${l}</button>`).join('');
-  const bgSw = BG_PRESET.map(([id, label]) => `<button type="button" class="bg-sw ${bgPreset === id && !t.bgUrl && !t.bgVideoUrl ? 'on' : ''}" data-act="bg-preset" data-bg="${id}">${esc(label)}</button>`).join('');
+  const bgSw = BG_PRESET.map(([id, label]) => `<button type="button" class="bg-sw ${bgPreset === id && !t.bgUrl && !t.bgVideoUrl && !t.bgVideoLocal ? 'on' : ''}" data-act="bg-preset" data-bg="${id}">${esc(label)}</button>`).join('');
+  const localVideoBadge = t.bgVideoLocal ? `<div class="muted" style="margin:-6px 0 10px;font-size:.82rem">✅ Video lokal tersimpan: <b>${esc(t.bgVideoName || 'video.mp4')}</b></div>` : '';
   return `
     <div class="card">
       <h2>Tampilan &amp; Background</h2>
@@ -1425,9 +1487,10 @@ function vTema() {
       <label>URL video MP4 background (opsional, https://...mp4)
         <input id="bg-video-url-input" type="url" value="${esc(t.bgVideoUrl && !t.bgVideoUrl.startsWith('blob:') ? t.bgVideoUrl : '')}" placeholder="https://contoh.com/latar.mp4">
       </label>
-      <label>Atau pilih file video MP4 dari perangkat (lokal)
+      <label>Atau pilih &amp; simpan file video MP4 dari perangkat
         <input id="bg-video-file-input" type="file" accept="video/mp4,video/webm" style="padding:8px">
       </label>
+      ${localVideoBadge}
       <label>Kegelapan overlay gambar / video background (${overlayVal}%)
         <input id="bg-overlay-range" type="range" min="0" max="85" step="5" value="${overlayVal}" style="padding:4px 0;box-shadow:none">
       </label>
@@ -1480,6 +1543,9 @@ function hasWebSocketSupport() {
 
 function payloadState() {
   const { user, role, ...shared } = st;
+  if (shared.tema && typeof shared.tema.bgVideoUrl === 'string' && shared.tema.bgVideoUrl.startsWith('blob:')) {
+    shared.tema = { ...shared.tema, bgVideoUrl: '' };
+  }
   return shared;
 }
 
@@ -1650,8 +1716,16 @@ function terapkanSesi(sesi) {
 
 async function boot() {
   unlockScroll();
-  applyTema();
   ensureExtra();
+  if (st.tema?.bgVideoLocal) {
+    const savedMedia = await loadLocalVideoFile();
+    if (savedMedia && savedMedia.blob) {
+      activeLocalVideoUrl = URL.createObjectURL(savedMedia.blob);
+    } else {
+      st.tema = { ...(st.tema || {}), bgVideoLocal: false, bgVideoName: '', bgPreset: 'default' };
+    }
+  }
+  applyTema();
   const sesiAwal = bacaSesiLokal();
   const hasConfig = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("...") && SUPABASE_KEY && !SUPABASE_KEY.startsWith("TEMPEL_");
 
@@ -1659,6 +1733,13 @@ async function boot() {
     dbReady = true;
     try {
       await loadFromDb();
+      if (st.tema?.bgVideoLocal && !activeLocalVideoUrl) {
+        const savedMedia = await loadLocalVideoFile();
+        if (savedMedia && savedMedia.blob) {
+          activeLocalVideoUrl = URL.createObjectURL(savedMedia.blob);
+        }
+      }
+      applyTema();
       watchDb();
     } catch (e) {
       console.error(e);
@@ -2057,7 +2138,8 @@ document.addEventListener('click', async e => {
   if (act === 'warna') { st.tema = { ...(st.tema || {}), primary: b.dataset.c }; saveTema(); return; }
   if (act === 'mode') { st.tema = { ...(st.tema || {}), mode: b.dataset.m }; saveTema(); return; }
   if (act === 'bg-preset') {
-    st.tema = { ...(st.tema || {}), bgPreset: b.dataset.bg, bgUrl: '', bgVideoUrl: '' };
+    await clearLocalVideoFile();
+    st.tema = { ...(st.tema || {}), bgPreset: b.dataset.bg, bgUrl: '', bgVideoUrl: '', bgVideoLocal: false, bgVideoName: '' };
     saveTema('Background diperbarui.');
     return;
   }
@@ -2065,7 +2147,8 @@ document.addEventListener('click', async e => {
     const inp = $('#bg-url-input');
     const val = (inp ? inp.value : '').trim();
     if (val && !isSafeBgUrl(val)) return flash('Gunakan tautan gambar valid (http/https).');
-    st.tema = { ...(st.tema || {}), bgUrl: val, bgVideoUrl: '', bgPreset: val ? 'custom' : 'default' };
+    await clearLocalVideoFile();
+    st.tema = { ...(st.tema || {}), bgUrl: val, bgVideoUrl: '', bgVideoLocal: false, bgVideoName: '', bgPreset: val ? 'custom' : 'default' };
     saveTema(val ? 'Gambar background diterapkan.' : 'Gambar background dihapus.');
     return;
   }
@@ -2074,16 +2157,14 @@ document.addEventListener('click', async e => {
     const val = (inp ? inp.value : '').trim();
     if (!val) return flash('Masukkan tautan video MP4 atau pilih file video.');
     if (!isSafeBgUrl(val)) return flash('Gunakan tautan video valid (http/https).');
-    st.tema = { ...(st.tema || {}), bgVideoUrl: val, bgUrl: '', bgPreset: 'video' };
+    await clearLocalVideoFile();
+    st.tema = { ...(st.tema || {}), bgVideoUrl: val, bgVideoLocal: false, bgVideoName: '', bgUrl: '', bgPreset: 'video' };
     saveTema('Video MP4 background diterapkan.');
     return;
   }
   if (act === 'bg-video-clear') {
-    const prevUrl = st.tema?.bgVideoUrl || '';
-    if (prevUrl.startsWith('blob:')) {
-      try { URL.revokeObjectURL(prevUrl); } catch (e) {}
-    }
-    st.tema = { ...(st.tema || {}), bgVideoUrl: '', bgPreset: 'default' };
+    await clearLocalVideoFile();
+    st.tema = { ...(st.tema || {}), bgVideoUrl: '', bgVideoLocal: false, bgVideoName: '', bgPreset: 'default' };
     saveTema('Video background dihapus.');
     return;
   }
@@ -2094,11 +2175,8 @@ document.addEventListener('click', async e => {
     return;
   }
   if (act === 'tema-reset') {
-    const prevUrl = st.tema?.bgVideoUrl || '';
-    if (prevUrl.startsWith('blob:')) {
-      try { URL.revokeObjectURL(prevUrl); } catch (e) {}
-    }
-    st.tema = { primary: '#2563eb', mode: 'system', bgPreset: 'default', bgUrl: '', bgVideoUrl: '', glass: true, bgOverlay: 36, cardTrans: 48 };
+    await clearLocalVideoFile();
+    st.tema = { primary: '#2563eb', mode: 'system', bgPreset: 'default', bgUrl: '', bgVideoUrl: '', bgVideoLocal: false, bgVideoName: '', glass: true, bgOverlay: 36, cardTrans: 48 };
     saveTema('Tampilan dikembalikan ke bawaan.');
     return;
   }
@@ -2552,40 +2630,6 @@ document.addEventListener('input', e => {
       restoredInput.setSelectionRange(len, len);
     }
   }
-});
-document.addEventListener('change', e => {
-  const id = e.target.id;
-  if (id === 'warna-custom') { st.tema = { ...(st.tema || {}), primary: e.target.value }; saveTema(); return; }
-  if (id === 'bg-video-file-input') {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    if (!/^video\/(mp4|webm|ogg)$/i.test(file.type) && !/\.mp4$/i.test(file.name)) {
-      return flash('Pilih file video berformat MP4.');
-    }
-    const prevUrl = st.tema?.bgVideoUrl || '';
-    if (prevUrl.startsWith('blob:')) {
-      try { URL.revokeObjectURL(prevUrl); } catch (e) {}
-    }
-    const blobUrl = URL.createObjectURL(file);
-    st.tema = { ...(st.tema || {}), bgVideoUrl: blobUrl, bgUrl: '', bgPreset: 'video' };
-    saveTema(`Video "${file.name}" diterapkan.`);
-    return;
-  }
-  if (id === 'bg-overlay-range') {
-    st.tema = { ...(st.tema || {}), bgOverlay: Math.min(85, Math.max(0, Number(e.target.value) || 0)) };
-    saveTema('Kegelapan overlay diperbarui.');
-    return;
-  }
-  if (id === 'card-trans-range') {
-    st.tema = { ...(st.tema || {}), cardTrans: Math.min(95, Math.max(0, Number(e.target.value) || 0)) };
-    saveTema('Transparansi kartu diperbarui.');
-    return;
-  }
-  if (id === 'filter-kelas') { fKelas = e.target.value; render(); }
-  if (id === 'filter-trx') { fTrx = e.target.value; render(); }
-  if (id === 'bulan-lap') { bulanLap = e.target.value; render(); }
-  if (id === 'tgl-absen') { tglAbsen = toIso(e.target.value) || tglAbsen; render(); }
-  if (id === 'kelas-absen') { kelasAbsen = e.target.value; render(); }
 });
 
 if (window.Chart) { Chart.defaults.color = '#94a3b8'; Chart.defaults.borderColor = 'rgba(148,163,184,.2)'; }
