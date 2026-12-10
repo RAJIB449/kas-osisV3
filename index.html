@@ -604,6 +604,8 @@ th { color: var(--muted); font-weight: 600; font-size: .72rem; }
 @keyframes shim { to { background-position: -200% 0; } }
 
 .login {
+  position: relative;
+  z-index: 3;
   min-height: 100vh;
   min-height: 100dvh;
   height: auto;
@@ -1982,24 +1984,32 @@ function toggleDropdownMenu(sel, wrap, btn, sync) {
   });
 }
 function enhanceSelects(root) {
-  root.querySelectorAll('select:not([data-ui])').forEach(sel => {
+  if (!root) return;
+  root.querySelectorAll('select').forEach(sel => {
+    const isInline = sel.style.width === 'auto';
+    let wrap = sel.nextElementSibling;
+    if (!wrap || !wrap.classList || !wrap.classList.contains('dd-wrap')) {
+      wrap = document.createElement('div');
+      wrap.className = 'dd-wrap' + (isInline ? ' inline' : '');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sel-btn';
+      const sync = () => {
+        const o = sel.options[sel.selectedIndex];
+        btn.textContent = o ? o.textContent : '';
+      };
+      sel._syncDd = sync;
+      btn.addEventListener('click', ev => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        toggleDropdownMenu(sel, wrap, btn, sync);
+      });
+      sel.after(wrap);
+      wrap.appendChild(btn);
+    }
     sel.dataset.ui = '1';
     sel.classList.add('native-hidden');
-    const isInline = sel.style.width === 'auto';
-    const wrap = document.createElement('div');
-    wrap.className = 'dd-wrap' + (isInline ? ' inline' : '');
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'sel-btn';
-    const sync = () => { const o = sel.options[sel.selectedIndex]; btn.textContent = o ? o.textContent : ''; };
-    sync();
-    btn.addEventListener('click', ev => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      toggleDropdownMenu(sel, wrap, btn, sync);
-    });
-    sel.after(wrap);
-    wrap.appendChild(btn);
+    if (typeof sel._syncDd === 'function') sel._syncDd();
   });
 }
 document.addEventListener('click', e => {
@@ -2080,25 +2090,32 @@ function drawChart() {
 function render() {
   unlockScroll();
   closeDropdownMenu();
+  const loginEl = $('#login');
+  const appEl = $('#app');
   if (!st.user || !st.role) {
-    const loginEl = $('#login');
-    const appEl = $('#app');
+    if (appEl) {
+      appEl.hidden = true;
+      appEl.style.display = 'none';
+    }
     if (loginEl) {
       loginEl.hidden = false;
       loginEl.style.display = 'grid';
+      const fLogin = $('#f-login');
+      if (fLogin) fLogin.reset();
       enhanceSelects(loginEl);
     }
-    if (appEl) appEl.hidden = true;
     applyTema();
+    window.scrollTo({ top: 0, behavior: 'auto' });
     return;
   }
-  const loginEl = $('#login');
-  const appEl = $('#app');
   if (loginEl) {
     loginEl.hidden = true;
     loginEl.style.display = 'none';
   }
-  if (appEl) appEl.hidden = false;
+  if (appEl) {
+    appEl.hidden = false;
+    appEl.style.display = '';
+  }
   $('#org').textContent = st.org;
   $('#who').textContent = st.user + ' · ' + (ROLE_LABEL[st.role] || st.role);
   const btn = (id, label, icon, br) => `<button data-go="${id}" class="${route === id ? 'active' : ''}">${icon}${br ? '<br>' : ' '}${label}</button>`;
