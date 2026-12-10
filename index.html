@@ -715,9 +715,6 @@ th { color: var(--muted); font-weight: 600; font-size: .72rem; }
         <option value="pembina">Pembina (lihat laporan &amp; absensi)</option>
       </select>
     </label>
-    <label>PIN keamanan (opsional, jika diatur)
-      <input type="password" name="pin" inputmode="numeric" maxlength="12" placeholder="Kosongkan bila tanpa PIN">
-    </label>
     <button class="btn wide">Masuk</button>
     <p class="muted" style="margin-top:12px;margin-bottom:0;font-size:.8rem">
       Undangan awal uji coba: <b>Raka Pratama</b> (Admin), <b>Siti Aisyah</b> (Bendahara), <b>Budi Santoso</b> (Sekretaris), <b>Dina Rahma</b> (Anggota OSIS), <b>Pak Hendra</b> (Pembina).
@@ -845,11 +842,11 @@ function seedData() {
       [tglHariIni]: { 's-1': 'H', 's-2': 'I', 's-3': 'H', 's-4': 'S' }
     },
     akses: [
-      { nama: 'Raka Pratama', role: 'admin', pinHash: '' },
-      { nama: 'Siti Aisyah', role: 'bendahara', pinHash: '' },
-      { nama: 'Budi Santoso', role: 'sekretaris', pinHash: '' },
-      { nama: 'Dina Rahma', role: 'anggota', pinHash: '' },
-      { nama: 'Pak Hendra', role: 'pembina', pinHash: '' }
+      { nama: 'Raka Pratama', role: 'admin' },
+      { nama: 'Siti Aisyah', role: 'bendahara' },
+      { nama: 'Budi Santoso', role: 'sekretaris' },
+      { nama: 'Dina Rahma', role: 'anggota' },
+      { nama: 'Pak Hendra', role: 'pembina' }
     ],
     kegiatan: [
       { id: 'k-1', nama: 'Rapat Pleno OSIS', tgl: prevMonth + '-18' }
@@ -908,24 +905,6 @@ let st = load();
 let route = 'beranda', qSiswa = '', qTrx = '', fKelas = 'semua', fTrx = 'semua', bulanLap = bKey(), tglAbsen = today(), kelasAbsen = 'semua', chart = null;
 let editingSiswaId = '', editingTrxId = '', editingLogId = '';
 const loginAttempts = new Map();
-
-// ---------- Keamanan PIN & Anti-Brute Force ----------
-async function hashPin(pin) {
-  const clean = String(pin || '').trim();
-  if (!clean) return '';
-  if (window.crypto && window.crypto.subtle) {
-    try {
-      const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(clean));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    } catch (e) {}
-  }
-  let h = 2166136261;
-  for (let i = 0; i < clean.length; i++) {
-    h ^= clean.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return 'fnv1a-' + (h >>> 0).toString(16);
-}
 
 // ---------- Data & perhitungan ----------
 const isAdmin = () => st.role === 'admin';
@@ -1640,7 +1619,7 @@ function simpanSesiLokal(sesi) {
   } catch (e) {}
 }
 
-async function verifikasiUndangan(nama, role, pin) {
+async function verifikasiUndangan(nama, role) {
   const n = (nama || '').trim().toLowerCase();
   const r = (role || '').trim();
   if (!n || !r) return { ok: false, msg: 'Nama dan peran wajib diisi.' };
@@ -1658,15 +1637,6 @@ async function verifikasiUndangan(nama, role, pin) {
     if (rec.count >= 5) { rec.lockedUntil = now + 30000; rec.count = 0; }
     loginAttempts.set(keyAttempt, rec);
     return { ok: false, msg: 'Nama dan peran ini belum diundang oleh admin.' };
-  }
-  if (cocok.pinHash) {
-    const enteredHash = await hashPin(pin || '');
-    if (enteredHash !== cocok.pinHash) {
-      rec.count += 1;
-      if (rec.count >= 5) { rec.lockedUntil = now + 30000; rec.count = 0; }
-      loginAttempts.set(keyAttempt, rec);
-      return { ok: false, msg: 'PIN keamanan tidak sesuai.' };
-    }
   }
   loginAttempts.delete(keyAttempt);
   return { ok: true, sesi: { nama: cocok.nama.trim(), role: cocok.role } };
@@ -1696,7 +1666,7 @@ async function boot() {
   }
 
   if (sesiAwal) {
-    const check = await verifikasiUndangan(sesiAwal.nama, sesiAwal.role, '');
+    const check = await verifikasiUndangan(sesiAwal.nama, sesiAwal.role);
     terapkanSesi(check.ok ? check.sesi : null);
   } else {
     terapkanSesi(null);
@@ -1837,7 +1807,7 @@ function vAkses() {
   ensureExtra();
   const rows = st.akses.map((x, i) => `
     <div class='row'>
-      <div><b>${esc(x.nama)}</b><br><small class='muted'>${esc(ROLE_LABEL[x.role] || x.role)}${x.pinHash ? ' · PIN aktif' : ' · Tanpa PIN'}</small></div>
+      <div><b>${esc(x.nama)}</b><br><small class='muted'>${esc(ROLE_LABEL[x.role] || x.role)}</small></div>
       <button class='ico' data-act='hapus-akses' data-i='${i}'>Hapus</button>
     </div>`).join('') || `<p class='muted'>Belum ada nama yang diundang.</p>`;
   const opts = ['admin', 'bendahara', 'sekretaris', 'anggota', 'pembina']
@@ -1853,7 +1823,6 @@ function vAkses() {
         <label>Nama<input name='nama' required placeholder='Contoh: Siti Aisyah'></label>
         <label>Peran<select name='role'>${opts}</select></label>
       </div>
-      <label>PIN keamanan (opsional)<input type='password' name='pin' inputmode='numeric' maxlength='12' placeholder='Kosongkan bila tanpa PIN'></label>
       <button class='btn'>Simpan undangan</button>
     </form>`;
 }
@@ -2476,7 +2445,7 @@ document.addEventListener('submit', async e => {
   if (f.id === 'f-login') {
     const nama = (fd.nama || '').trim();
     const role = (fd.role || '').trim();
-    const check = await verifikasiUndangan(nama, role, fd.pin || '');
+    const check = await verifikasiUndangan(nama, role);
     if (!check.ok) {
       return flash(check.msg);
     }
@@ -2492,12 +2461,11 @@ document.addEventListener('submit', async e => {
     const role = (fd.role || '').trim();
     if (!nama) return flash('Isi nama dulu.');
     ensureExtra();
-    const pinHash = await hashPin(fd.pin || '');
     const idx = st.akses.findIndex(x => (x.nama || '').trim().toLowerCase() === nama.toLowerCase());
-    const entry = { nama, role, pinHash };
+    const entry = { nama, role };
     if (idx >= 0) st.akses[idx] = entry;
     else st.akses.push(entry);
-    lastAct = `Mengundang ${nama} sebagai ${ROLE_LABEL[role] || role}${pinHash ? ' (dengan PIN)' : ''}`;
+    lastAct = `Mengundang ${nama} sebagai ${ROLE_LABEL[role] || role}`;
     save();
     render();
     flash(`Undangan ${nama} (${ROLE_LABEL[role] || role}) disimpan.`);
