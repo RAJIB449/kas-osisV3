@@ -1401,12 +1401,17 @@ function applyTema() {
         scrimEl.style.display = 'none';
         flash('Video latar belakang gagal dimuat (cek format/CORS/URL).');
       };
-      vidEl.onloadeddata = () => {
-        vidEl.play().catch(() => {});
+      const tryPlay = () => {
+        const p = vidEl.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
       };
+      vidEl.onloadedmetadata = tryPlay;
+      vidEl.onloadeddata = tryPlay;
+      vidEl.oncanplay = tryPlay;
       vidEl.load();
     }
-    vidEl.play().catch(() => {});
+    const playNow = vidEl.play();
+    if (playNow && typeof playNow.catch === 'function') playNow.catch(() => {});
   } else {
     document.body.classList.remove('has-bg-video');
     if (vidEl) {
@@ -2630,6 +2635,59 @@ document.addEventListener('input', e => {
       restoredInput.setSelectionRange(len, len);
     }
   }
+});
+
+document.addEventListener('change', async e => {
+  if (e.target.id === 'warna-custom') {
+    st.tema = { ...(st.tema || {}), primary: e.target.value };
+    saveTema();
+    return;
+  }
+  if (e.target.id === 'bg-video-file-input') {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const isVideo = (file.type && file.type.startsWith('video/')) || /\.(mp4|webm|ogg|mov)$/i.test(file.name || '');
+    if (!isVideo) {
+      return flash('Pilih file video (MP4 / WebM) yang valid.');
+    }
+    try {
+      await saveLocalVideoFile(file);
+    } catch (err) {
+      console.error(err);
+      flash('Gagal menyimpan video ke penyimpanan lokal, tetap memutar sesi ini.');
+    }
+    if (activeLocalVideoUrl) {
+      try { URL.revokeObjectURL(activeLocalVideoUrl); } catch (err) {}
+    }
+    activeLocalVideoUrl = URL.createObjectURL(file);
+    st.tema = {
+      ...(st.tema || {}),
+      bgVideoLocal: true,
+      bgVideoName: file.name || 'background.mp4',
+      bgVideoUrl: '',
+      bgUrl: '',
+      bgPreset: 'video'
+    };
+    saveTema(`Video "${file.name || 'MP4'}" diterapkan.`);
+    return;
+  }
+  if (e.target.id === 'bg-overlay-range') {
+    const val = Math.min(85, Math.max(0, Number(e.target.value) || 0));
+    st.tema = { ...(st.tema || {}), bgOverlay: val };
+    saveTema('Kegelapan overlay diperbarui.');
+    return;
+  }
+  if (e.target.id === 'card-trans-range') {
+    const val = Math.min(95, Math.max(0, Number(e.target.value) || 0));
+    st.tema = { ...(st.tema || {}), cardTrans: val };
+    saveTema('Transparansi kartu diperbarui.');
+    return;
+  }
+  if (e.target.id === 'filter-kelas') { fKelas = e.target.value; render(); return; }
+  if (e.target.id === 'filter-trx') { fTrx = e.target.value; render(); return; }
+  if (e.target.id === 'bulan-lap') { bulanLap = e.target.value; render(); return; }
+  if (e.target.id === 'tgl-absen') { tglAbsen = toIso(e.target.value) || tglAbsen; render(); return; }
+  if (e.target.id === 'kelas-absen') { kelasAbsen = e.target.value; render(); return; }
 });
 
 if (window.Chart) { Chart.defaults.color = '#94a3b8'; Chart.defaults.borderColor = 'rgba(148,163,184,.2)'; }
