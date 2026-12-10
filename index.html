@@ -4,141 +4,696 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:,">
-<title>Kas OSIS SMPN (Supabase)</title>
+<title>Kas OSIS SMPN</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
-*{box-sizing:border-box}
-:root{--blue:#2563eb;--blue2:#1d4ed8;--bg:#f5f7fb;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--shadow:0 1px 2px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.04);color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--card:#131b2e;--text:#e2e8f0;--muted:#94a3b8;--line:#243047;--shadow:none;color-scheme:dark}}
-:root[data-mode="light"]{--bg:#f5f7fb;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--shadow:0 1px 2px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.04);color-scheme:light}
-:root[data-mode="dark"]{--bg:#0b1020;--card:#131b2e;--text:#e2e8f0;--muted:#94a3b8;--line:#243047;--shadow:none;color-scheme:dark}
-.sw{width:34px;height:34px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:transform .15s}
-.sw:active{transform:scale(.9)}
-.sw.on{border-color:var(--text);box-shadow:0 0 0 2px var(--card) inset}
-html{scroll-behavior:smooth}
-body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
-button{transition:transform .15s,background .2s,color .2s,box-shadow .2s,opacity .2s}
-button:active{transform:scale(.96)}
-#view.pg{animation:pg .35s cubic-bezier(.2,.8,.2,1) both}
-@keyframes pg{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.kw-ov{align-items:center}
-.kw{width:100%;max-width:420px;max-height:90vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px;font-family:Georgia,'Times New Roman',serif;font-size:14px;line-height:1.5;box-shadow:var(--shadow)}
-.kw-head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid currentColor;padding-bottom:8px;margin-bottom:12px}
-.kw-head span{letter-spacing:3px;font-weight:700}
-.kw p{margin:6px 0}
-.kw-amt{font-size:1.4rem;font-weight:700;margin:12px 0}
-.kw-sign{display:grid;justify-items:center;text-align:center;margin-top:24px}
-.kw-line{width:180px;height:50px;border-bottom:1px solid currentColor;margin:6px 0}
-.kw-act{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
-.native-hidden{display:none!important}
-.dd-wrap{position:relative;display:block;width:100%;margin-top:4px}
-.dd-wrap.inline{display:inline-block;width:auto;margin-top:0}
-.sel-btn{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:.95rem;text-align:left;cursor:pointer;box-shadow:var(--shadow);transition:transform .15s,border-color .2s,box-shadow .2s,background .2s}
-.dd-wrap.inline .sel-btn{width:auto;padding:9px 12px;font-size:.88rem}
-.sel-btn::after{content:'▾';color:var(--blue);font-size:.9rem;line-height:1;transition:transform .2s}
-.dd-wrap.open .sel-btn{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.16)}
-.dd-wrap.open .sel-btn::after{transform:rotate(180deg)}
-.dd-menu{position:fixed;z-index:35;min-width:200px;max-width:min(380px,calc(100vw - 24px));max-height:280px;overflow-y:auto;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);box-shadow:0 12px 32px rgba(15,23,42,.22);opacity:0;transform:translateY(-6px) scale(.98);pointer-events:none;transition:opacity .18s ease,transform .2s cubic-bezier(.2,.8,.2,1)}
-.dd-menu.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
-.dd-opt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:.9rem;text-align:left;cursor:pointer;transition:background .15s,color .15s}
-.dd-opt:hover{background:rgba(37,99,235,.09);color:var(--blue)}
-.dd-opt.on{background:rgba(37,99,235,.14);color:var(--blue);font-weight:600}
-.dd-opt.on::after{content:'✓';font-weight:700}
-.sheet-ov{position:fixed;inset:0;background:rgba(0,0,0,0);display:flex;align-items:flex-end;justify-content:center;z-index:20;transition:background .28s}
-.sheet-ov.show{background:rgba(15,23,42,.45)}
-.sheet{width:100%;max-width:520px;max-height:70vh;display:flex;flex-direction:column;background:var(--card);color:var(--text);border-radius:20px 20px 0 0;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.2);transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
-.sheet-ov.show .sheet{transform:none}
-.sheet::before{content:'';width:40px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 8px}
-.sheet-list{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
-.sheet-opt{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;color:var(--text);font:inherit;font-size:1rem;padding:14px 20px;text-align:left;cursor:pointer;transition:background .15s}
-.sheet-opt:active{background:var(--line)}
-.sheet-opt.on{color:var(--blue);font-weight:600}
-.sheet-opt.on::after{content:'✓'}
-[hidden]{display:none!important}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
-h1{font-size:1.5rem;margin:0}
-h2{font-size:1rem;margin:0 0 12px}
-.muted{color:var(--muted);font-size:.9rem}
-.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
-.app{min-height:100vh}
-@media (min-width:900px){.app{display:grid;grid-template-columns:230px 1fr}}
-aside{display:none;padding:24px 16px;border-right:1px solid var(--line);background:var(--card)}
-@media (min-width:900px){aside{display:flex;flex-direction:column}}
-.brand{font-weight:700;color:var(--blue);font-size:1.15rem;padding:0 12px 18px}
-.nav{display:flex;flex-direction:column;gap:4px}
-.topbar{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 0}
-main{padding:12px 20px 110px;max-width:1040px;width:100%;margin:0 auto;min-width:0}
-@media (min-width:900px){main{padding:28px 32px}}
-.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 18px}
-[data-go]{background:none;border:0;color:var(--muted);font:inherit;padding:10px 12px;border-radius:12px;text-align:left;cursor:pointer;transition:transform .15s,background .2s,color .2s}
-[data-go]:hover{background:var(--line)}
-[data-go]:active{transform:scale(.97)}
-[data-go].active{color:var(--blue);background:rgba(37,99,235,.12);font-weight:600}
-nav.bottom{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
-nav.bottom [data-go]{flex:1;text-align:center;font-size:.72rem;padding:6px 2px}
-@media (min-width:900px){nav.bottom{display:none}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px;animation:rise .4s ease both}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.hero{background:linear-gradient(135deg,var(--blue),#60a5fa);color:#fff;border:0}
-.hero .muted{color:rgba(255,255,255,.85)}
-.hero h1{font-size:2.1rem;margin:6px 0}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
-.stat{margin:0}
-.stat b{display:block;font-size:1.2rem;margin-top:4px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
-.row:first-child{border-top:0}
-.right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.arow{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
-.arow:first-child{border-top:0}
-.ctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font:inherit;margin-top:4px;transition:border-color .2s,box-shadow .2s}
-input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
-label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:12px}
-.row2{display:grid;grid-template-columns:1fr;gap:10px}
-@media (min-width:600px){.row2{grid-template-columns:1fr 1fr}}
-.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;transition:transform .15s,background .2s}
-.btn:hover{background:var(--blue2)}
-.btn:active{transform:scale(.97)}
-.btn.sm{padding:7px 12px;font-size:.85rem}
-.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
-.btn.danger{background:var(--bad)}
-.btn.wide{width:100%}
-.seg{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:5px 10px;font:inherit;font-size:.8rem;cursor:pointer;transition:all .15s}
-.seg:active{transform:scale(.96)}
-.seg.on{background:var(--blue);color:#fff;border-color:var(--blue)}
-.pill{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:4px 10px;font-size:.8rem;white-space:nowrap}
-.pill.lunas{background:rgba(22,163,74,.12);color:var(--ok);border-color:transparent}
-.pill.sebagian{background:rgba(217,119,6,.12);color:var(--warn);border-color:transparent}
-.pill.belum{background:rgba(220,38,38,.08);color:var(--bad);border-color:transparent}
-.ico{background:none;border:0;color:var(--bad);font:inherit;font-size:.85rem;cursor:pointer;padding:6px;user-select:none;-webkit-user-select:none}
-.amt{width:140px;margin:0;padding:7px 9px}
-.bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:6px}
-.bar i{display:block;height:100%;background:var(--ok);border-radius:999px;transition:width .4s}
-.scroll{overflow-x:auto;margin:0 -4px}
-table{width:100%;border-collapse:collapse;font-size:.78rem}
-.nw{white-space:nowrap}
-th,td{padding:7px 3px;border-top:1px solid var(--line);text-align:left}
-th{color:var(--muted);font-weight:600;font-size:.72rem}
-.r{text-align:right}
-.chartbox{position:relative;height:240px}
-.sk{height:96px;border-radius:16px;background:linear-gradient(90deg,var(--line) 25%,transparent 50%,var(--line) 75%);background-size:200% 100%;animation:shim 1.2s infinite;margin-bottom:16px}
-@keyframes shim{to{background-position:-200% 0}}
-.login{min-height:100vh;display:grid;place-items:center;padding:20px}
-.login form{width:100%;max-width:360px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:.9rem;opacity:0;transition:all .3s;pointer-events:none;z-index:9;white-space:nowrap}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-@media (min-width:900px){#toast{bottom:28px}}
-@media print{
-  aside,nav.bottom,.no-print,#toast,.topbar{display:none!important}
-  .app{display:block}
-  main{padding:0;max-width:none}
-  .card{box-shadow:none;animation:none;break-inside:avoid}
-  body *{visibility:hidden}
-  .kw, .kw *{visibility:visible}
-  .kw{position:absolute;left:0;top:0;width:100%;max-width:none;margin:0;border:0;background:#fff;color:#000;box-shadow:none}
-  .kw-ov{background:none!important;position:static}
-  .kw-act{display:none!important}
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --blue: #2563eb;
+  --blue2: #1d4ed8;
+  --bg: #f5f7fb;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --ok: #16a34a;
+  --warn: #d97706;
+  --bad: #dc2626;
+  --shadow: 0 1px 2px rgba(15,23,42,.06), 0 4px 16px rgba(15,23,42,.04);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1020;
+    --card: #131b2e;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --line: #243047;
+    --shadow: none;
+    color-scheme: dark;
+  }
+}
+
+:root[data-mode="light"] {
+  --bg: #f5f7fb;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --shadow: 0 1px 2px rgba(15,23,42,.06), 0 4px 16px rgba(15,23,42,.04);
+  color-scheme: light;
+}
+
+:root[data-mode="dark"] {
+  --bg: #0b1020;
+  --card: #131b2e;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --line: #243047;
+  --shadow: none;
+  color-scheme: dark;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  height: auto;
+  position: static;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sw {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform .15s;
+}
+.sw:active { transform: scale(.9); }
+.sw.on { border-color: var(--text); box-shadow: 0 0 0 2px var(--card) inset; }
+
+.bg-sw {
+  min-width: 72px;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  cursor: pointer;
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .15s, border-color .2s, box-shadow .2s;
+}
+.bg-sw:active { transform: scale(.95); }
+.bg-sw.on { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(37,99,235,.22); }
+.bg-glass {
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+.bg-video-layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 0;
+}
+.bg-video-scrim {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+body.has-bg-video,
+body.has-bg-video .app,
+body.has-bg-video .main-col,
+body.has-bg-video main,
+body.has-bg-video #view {
+  background: transparent !important;
+}
+body.has-bg-video .app,
+body.has-bg-video .main-col,
+body.has-bg-video main,
+body.has-bg-video .topbar,
+body.has-bg-video nav.bottom {
+  position: relative;
+  z-index: 2;
+}
+body.has-bg-video aside {
+  position: relative;
+  z-index: 2;
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+}
+body.has-bg-video .topbar,
+body.has-bg-video nav.bottom {
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+}
+.card {
+  position: relative;
+  overflow: hidden;
+  --trans-alpha: calc(var(--card-trans, 48) * 1%);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, calc(0.28 - (var(--card-trans, 48) * 0.0018))),
+    rgba(255, 255, 255, calc(0.10 - (var(--card-trans, 48) * 0.0008)))
+  ), color-mix(
+    in srgb,
+    var(--card) calc(100% - var(--card-trans, 48) * 1%),
+    transparent
+  );
+  border: 1px solid color-mix(in srgb, var(--text) 16%, rgba(255, 255, 255, 0.35));
+  border-top-color: rgba(255, 255, 255, 0.62);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow:
+    0 8px 28px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  margin-bottom: 16px;
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  animation: rise .35s ease both;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 46%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent);
+  pointer-events: none;
+}
+.card > * {
+  position: relative;
+  z-index: 1;
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.hero {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--blue) calc(100% - var(--card-trans, 48) * 0.55%), transparent), rgba(96, 165, 250, calc(0.85 - var(--card-trans, 48) * 0.0055))) !important;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+.modal-ov {
+  position: fixed;
+  inset: 0;
+  background: rgba(15,23,42,.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 45;
+}
+.modal-box {
+  width: 100%;
+  max-width: 440px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+.edit-panel {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.sql-box {
+  background: rgba(15,23,42,.06);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .75rem;
+  line-height: 1.45;
+  overflow-x: auto;
+  white-space: pre;
+  color: var(--text);
+}
+
+button {
+  transition: transform .15s, background .2s, color .2s, box-shadow .2s, opacity .2s;
+}
+button:active { transform: scale(.96); }
+
+#view.pg { animation: pg .3s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes pg {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.kw-ov { align-items: center; }
+.kw {
+  width: 100%;
+  max-width: 420px;
+  max-height: 90vh;
+  overflow: auto;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  margin: 16px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 14px;
+  line-height: 1.5;
+  box-shadow: var(--shadow);
+}
+.kw-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid currentColor;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+.kw-head span { letter-spacing: 3px; font-weight: 700; }
+.kw p { margin: 6px 0; }
+.kw-amt { font-size: 1.4rem; font-weight: 700; margin: 12px 0; }
+.kw-sign { display: grid; justify-items: center; text-align: center; margin-top: 24px; }
+.kw-line { width: 180px; height: 50px; border-bottom: 1px solid currentColor; margin: 6px 0; }
+.kw-act { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+.native-hidden { display: none !important; }
+.dd-wrap { position: relative; display: block; width: 100%; margin-top: 4px; }
+.dd-wrap.inline { display: inline-block; width: auto; margin-top: 0; }
+
+.sel-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: .95rem;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform .15s, border-color .2s, box-shadow .2s, background .2s;
+}
+.dd-wrap.inline .sel-btn { width: auto; padding: 9px 12px; font-size: .88rem; }
+.sel-btn::after { content: '▾'; color: var(--blue); font-size: .9rem; line-height: 1; transition: transform .2s; }
+.dd-wrap.open .sel-btn { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,.16); }
+.dd-wrap.open .sel-btn::after { transform: rotate(180deg); }
+
+.dd-menu {
+  position: fixed;
+  z-index: 35;
+  min-width: 200px;
+  max-width: min(380px, calc(100vw - 24px));
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 12px 32px rgba(15,23,42,.22);
+  opacity: 0;
+  transform: translateY(-6px) scale(.98);
+  pointer-events: none;
+  transition: opacity .18s ease, transform .2s cubic-bezier(.2,.8,.2,1);
+}
+.dd-menu.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+
+.dd-opt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: .9rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.dd-opt:hover { background: rgba(37,99,235,.09); color: var(--blue); }
+.dd-opt.on { background: rgba(37,99,235,.14); color: var(--blue); font-weight: 600; }
+.dd-opt.on::after { content: '✓'; font-weight: 700; }
+
+.sheet-ov {
+  position: fixed;
+  inset: 0;
+  background: rgba(15,23,42,.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 20;
+}
+
+[hidden] { display: none !important; }
+
+h1 { font-size: 1.5rem; margin: 0; }
+h2 { font-size: 1rem; margin: 0 0 12px; }
+.muted { color: var(--muted); font-size: .9rem; }
+.ok { color: var(--ok); }
+.warn { color: var(--warn); }
+.bad { color: var(--bad); }
+
+.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: auto;
+  overflow: visible;
+}
+@media (min-width: 900px) {
+  .app { display: grid; grid-template-columns: 230px minmax(0, 1fr); }
+}
+
+aside {
+  display: none;
+  padding: 24px 16px;
+  border-right: 1px solid var(--line);
+  background: var(--card);
+}
+@media (min-width: 900px) {
+  aside { display: flex; flex-direction: column; }
+}
+
+.main-col {
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+}
+
+.brand { font-weight: 700; color: var(--blue); font-size: 1.15rem; padding: 0 12px 18px; }
+.nav { display: flex; flex-direction: column; gap: 4px; }
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px 0;
+}
+
+main {
+  padding: 12px 20px 110px;
+  max-width: 1040px;
+  width: 100%;
+  margin: 0 auto;
+  min-width: 0;
+  overflow: visible;
+}
+@media (min-width: 900px) {
+  main { padding: 28px 32px 48px; }
+}
+
+#view {
+  min-width: 0;
+  overflow: visible;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 8px 0 18px;
+}
+
+[data-go] {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font: inherit;
+  padding: 10px 12px;
+  border-radius: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .15s, background .2s, color .2s;
+}
+[data-go]:hover { background: var(--line); }
+[data-go]:active { transform: scale(.97); }
+[data-go].active { color: var(--blue); background: rgba(37,99,235,.12); font-weight: 600; }
+
+nav.bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-around;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+  z-index: 5;
+}
+nav.bottom [data-go] { flex: 1; text-align: center; font-size: .72rem; padding: 6px 2px; }
+@media (min-width: 900px) {
+  nav.bottom { display: none; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.hero .muted { color: rgba(255,255,255,.88); }
+.hero h1 { font-size: 2.1rem; margin: 6px 0; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.stat { margin: 0; }
+.stat b { display: block; font-size: 1.2rem; margin-top: 4px; }
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.row:first-child { border-top: 0; }
+.right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.arow { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
+.arow:first-child { border-top: 0; }
+.ctrl { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+input, select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  margin-top: 4px;
+  transition: border-color .2s, box-shadow .2s;
+}
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+}
+label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 12px; }
+
+.row2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 600px) {
+  .row2 { grid-template-columns: 1fr 1fr; }
+}
+
+.btn {
+  background: var(--blue);
+  color: #ffffff;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .15s, background .2s;
+}
+.btn:hover { background: var(--blue2); }
+.btn:active { transform: scale(.97); }
+.btn.sm { padding: 7px 12px; font-size: .85rem; }
+.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+.btn.danger { background: var(--bad); }
+.btn.wide { width: 100%; }
+
+.seg {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: .8rem;
+  cursor: pointer;
+  transition: all .15s;
+}
+.seg:active { transform: scale(.96); }
+.seg.on { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+
+.pill {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: .8rem;
+  white-space: nowrap;
+}
+.pill.lunas { background: rgba(22,163,74,.12); color: var(--ok); border-color: transparent; }
+.pill.sebagian { background: rgba(217,119,6,.12); color: var(--warn); border-color: transparent; }
+.pill.belum { background: rgba(220,38,38,.08); color: var(--bad); border-color: transparent; }
+
+.ico {
+  background: none;
+  border: 0;
+  color: var(--bad);
+  font: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+  padding: 6px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.amt { width: 140px; margin: 0; padding: 7px 9px; }
+
+.bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+  margin-top: 6px;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--ok);
+  border-radius: 999px;
+  transition: width .4s;
+}
+
+.scroll { overflow-x: auto; margin: 0 -4px; }
+table { width: 100%; border-collapse: collapse; font-size: .78rem; }
+.nw { white-space: nowrap; }
+th, td { padding: 7px 3px; border-top: 1px solid var(--line); text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: .72rem; }
+.r { text-align: right; }
+
+.chartbox { position: relative; height: 240px; }
+
+.sk {
+  height: 96px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, var(--line) 25%, transparent 50%, var(--line) 75%);
+  background-size: 200% 100%;
+  animation: shim 1.2s infinite;
+  margin-bottom: 16px;
+}
+@keyframes shim { to { background-position: -200% 0; } }
+
+.login {
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: auto;
+  display: grid;
+  place-items: center;
+  padding: 24px 20px;
+}
+.login form { width: 100%; max-width: 380px; }
+
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 96px;
+  transform: translate(-50%, 20px);
+  background: var(--text);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: .9rem;
+  opacity: 0;
+  transition: all .3s;
+  pointer-events: none;
+  z-index: 9;
+  white-space: nowrap;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (min-width: 900px) {
+  #toast { bottom: 28px; }
+}
+
+@media print {
+  aside, nav.bottom, .no-print, #toast, .topbar, .bg-video-layer, .bg-video-scrim, .modal-ov, .sheet-ov {
+    display: none !important;
+  }
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    background-image: none !important;
+    overflow: visible !important;
+  }
+  .app { display: block; }
+  main { padding: 0; max-width: none; }
+  .card {
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #cbd5e1 !important;
+    animation: none;
+    break-inside: avoid;
+  }
+  .card::before {
+    display: none !important;
+  }
+  .hero {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #0f172a !important;
+  }
+  .hero .muted, .muted {
+    color: #334155 !important;
+  }
+  .scroll {
+    overflow: visible !important;
+  }
+
+  /* Jika sedang membuka kuitansi, cetak khusus kuitansi saja */
+  body.printing-kw * { visibility: hidden; }
+  body.printing-kw .kw, body.printing-kw .kw * { visibility: visible; }
+  body.printing-kw .kw {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    border: 0;
+    background: #ffffff;
+    color: #000000;
+    box-shadow: none;
+  }
+  body.printing-kw .kw-ov {
+    display: block !important;
+    background: none !important;
+    position: static;
+  }
+  body.printing-kw .kw-act { display: none !important; }
 }
 </style>
 </head>
@@ -149,7 +704,7 @@ th{color:var(--muted);font-weight:600;font-size:.72rem}
     <h1>Kas OSIS SMPN</h1>
     <p class="muted">Masuk memakai nama &amp; peran yang diundang admin</p>
     <label>Nama
-      <input name="nama" required placeholder="Nama yang diundang">
+      <input name="nama" required placeholder="Contoh: Raka Pratama">
     </label>
     <label>Peran
       <select name="role">
@@ -160,7 +715,13 @@ th{color:var(--muted);font-weight:600;font-size:.72rem}
         <option value="pembina">Pembina (lihat laporan &amp; absensi)</option>
       </select>
     </label>
+    <label>PIN keamanan (opsional, jika diatur)
+      <input type="password" name="pin" inputmode="numeric" maxlength="12" placeholder="Kosongkan bila tanpa PIN">
+    </label>
     <button class="btn wide">Masuk</button>
+    <p class="muted" style="margin-top:12px;margin-bottom:0;font-size:.8rem">
+      Undangan awal uji coba: <b>Raka Pratama</b> (Admin), <b>Siti Aisyah</b> (Bendahara), <b>Budi Santoso</b> (Sekretaris), <b>Dina Rahma</b> (Anggota OSIS), <b>Pak Hendra</b> (Pembina).
+    </p>
   </form>
 </div>
 
@@ -169,7 +730,7 @@ th{color:var(--muted);font-weight:600;font-size:.72rem}
     <div class="brand">Kas OSIS SMPN</div>
     <nav class="nav" id="side"></nav>
   </aside>
-  <div>
+  <div class="main-col">
     <header class="topbar">
       <div>
         <div class="muted" id="who"></div>
@@ -182,6 +743,8 @@ th{color:var(--muted);font-weight:600;font-size:.72rem}
   <nav class="bottom" id="bottom"></nav>
 </div>
 
+<video id="bg-video" class="bg-video-layer" autoplay loop muted playsinline preload="metadata" hidden></video>
+<div id="bg-video-scrim" class="bg-video-scrim" hidden></div>
 <div id="toast"></div>
 
 <script type="module">
@@ -192,7 +755,24 @@ const SUPABASE_KEY = "sb_publishable_SEXdmgF_MCAO0uqHBJbImQ_A0brhiyW";
 const ROW_ID = "osis-smpn-utama";
 const SESSION_KEY = "kas-smpn-sesi-v1";
 
-const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+function isSandboxedFrame() {
+  try {
+    return window.self !== window.top;
+  } catch (e) {
+    return true;
+  }
+}
+
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false
+  },
+  realtime: {
+    params: { eventsPerSecond: 5 }
+  }
+});
 
 const $ = s => document.querySelector(s);
 const KEY = 'kas-smpn-v1';
@@ -207,31 +787,100 @@ const NAV = [
 const ABSEN = { H: 'Hadir', I: 'Izin', S: 'Sakit', A: 'Alpa' };
 const rp = n => 'Rp ' + new Intl.NumberFormat('id-ID').format(Math.round(n));
 const num = n => new Intl.NumberFormat('id-ID').format(Math.round(n));
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const today = () => { const t = new Date(); return new Date(t - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const today = () => {
+  const t = new Date();
+  return new Date(t - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+};
 const bKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
 const bKeyOf = s => bKey(new Date(s + 'T00:00:00'));
-const bLabel = k => { const [y, m] = k.split('-'); return new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }); };
-const shortLabel = k => { const [y, m] = k.split('-'); return new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'short' }); };
+const bLabel = k => {
+  const [y, m] = k.split('-');
+  return new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+};
+const shortLabel = k => {
+  const [y, m] = k.split('-');
+  return new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'short' });
+};
 const tglLabel = s => s.split('-').reverse().join('-');
-const toIso = s => { const t = (s || '').trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t; const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(t); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; };
-const lastN = n => Array.from({ length: n }, (_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - (n - 1 - i)); return bKey(d); });
+const toIso = s => {
+  const t = (s || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(t);
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+};
+const lastN = n => Array.from({ length: n }, (_, i) => {
+  const d = new Date();
+  d.setDate(1);
+  d.setMonth(d.getMonth() - (n - 1 - i));
+  return bKey(d);
+});
 
-const KELAS = ['VII A', 'VII B', 'VII C', 'VII D', 'VII E', 'VII F', 'VII G', 'VII H', 'VIII A', 'VIII B', 'VIII C', 'VIII D', 'VIII E', 'VIII F'];
+const KELAS = [
+  'VII A', 'VII B', 'VII C', 'VII D', 'VII E', 'VII F', 'VII G', 'VII H',
+  'VIII A', 'VIII B', 'VIII C', 'VIII D', 'VIII E', 'VIII F'
+];
+
+function seedData() {
+  const curMonth = bKey();
+  const prevMonth = bKey(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1));
+  const tglHariIni = today();
+  return {
+    siswa: [
+      { id: 's-1', nama: 'Adelia Putri', kelas: 'VII A', catatan: 'Lunas tepat waktu' },
+      { id: 's-2', nama: 'Bagas Wijaya', kelas: 'VII A', catatan: '' },
+      { id: 's-3', nama: 'Citra Lestari', kelas: 'VII B', catatan: 'Cicilan mingguan' },
+      { id: 's-4', nama: 'Dimas Pratama', kelas: 'VIII A', catatan: '' }
+    ],
+    trx: [
+      { id: 't-1', tgl: tglHariIni, jenis: 'masuk', ket: `Iuran ${bLabel(curMonth)}`, jumlah: 5000, ref: 's-1|' + curMonth },
+      { id: 't-2', tgl: tglHariIni, jenis: 'masuk', ket: `Iuran ${bLabel(curMonth)}`, jumlah: 2000, ref: 's-3|' + curMonth },
+      { id: 't-3', tgl: prevMonth + '-10', jenis: 'masuk', ket: `Iuran ${bLabel(prevMonth)}`, jumlah: 20000, ref: '' },
+      { id: 't-4', tgl: prevMonth + '-18', jenis: 'keluar', ket: 'Spidol & kertas rapat OSIS', jumlah: 8000, keg: 'k-1' }
+    ],
+    absen: {
+      [tglHariIni]: { 's-1': 'H', 's-2': 'I', 's-3': 'H', 's-4': 'S' }
+    },
+    akses: [
+      { nama: 'Raka Pratama', role: 'admin', pinHash: '' },
+      { nama: 'Siti Aisyah', role: 'bendahara', pinHash: '' },
+      { nama: 'Budi Santoso', role: 'sekretaris', pinHash: '' },
+      { nama: 'Dina Rahma', role: 'anggota', pinHash: '' },
+      { nama: 'Pak Hendra', role: 'pembina', pinHash: '' }
+    ],
+    kegiatan: [
+      { id: 'k-1', nama: 'Rapat Pleno OSIS', tgl: prevMonth + '-18' }
+    ],
+    target: { nama: 'Dana Kegiatan Class Meeting', jumlah: 250000 },
+    log: []
+  };
+}
+
 function fresh() {
   return {
     org: 'OSIS SMPN',
     iuran: 5000,
     kelasList: [...KELAS],
+    kelasV3: true,
     user: '',
     role: '',
-    siswa: [],
-    trx: [],
-    absen: {},
-    akses: []
+    ...seedData()
   };
 }
+
+function unlockScroll() {
+  document.documentElement.style.overflowY = 'auto';
+  document.documentElement.style.overflowX = 'hidden';
+  document.documentElement.style.position = 'static';
+  document.body.style.overflowY = 'auto';
+  document.body.style.overflowX = 'hidden';
+  document.body.style.position = 'static';
+  document.body.style.touchAction = 'auto';
+}
+
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
@@ -243,6 +892,7 @@ function load() {
   } catch (e) {}
   return fresh();
 }
+
 function save() {
   if (lastAct) { addLog(lastAct); lastAct = ''; }
   try {
@@ -255,7 +905,27 @@ function save() {
 }
 
 let st = load();
-let route = 'beranda', qSiswa = '', fKelas = 'semua', fTrx = 'semua', bulanLap = bKey(), tglAbsen = today(), kelasAbsen = 'semua', chart = null;
+let route = 'beranda', qSiswa = '', qTrx = '', fKelas = 'semua', fTrx = 'semua', bulanLap = bKey(), tglAbsen = today(), kelasAbsen = 'semua', chart = null;
+let editingSiswaId = '', editingTrxId = '', editingLogId = '';
+const loginAttempts = new Map();
+
+// ---------- Keamanan PIN & Anti-Brute Force ----------
+async function hashPin(pin) {
+  const clean = String(pin || '').trim();
+  if (!clean) return '';
+  if (window.crypto && window.crypto.subtle) {
+    try {
+      const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(clean));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch (e) {}
+  }
+  let h = 2166136261;
+  for (let i = 0; i < clean.length; i++) {
+    h ^= clean.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return 'fnv1a-' + (h >>> 0).toString(16);
+}
 
 // ---------- Data & perhitungan ----------
 const isAdmin = () => st.role === 'admin';
@@ -264,8 +934,15 @@ const saldo = () => sumJ('masuk') - sumJ('keluar');
 const sumBulan = (j, k) => st.trx.filter(t => t.jenis === j && t.tgl.startsWith(k)).reduce((s, t) => s + t.jumlah, 0);
 const paidOf = (id, b) => st.trx.filter(t => t.ref === id + '|' + b).reduce((s, t) => s + t.jumlah, 0);
 const sisaOf = (id, b) => Math.max(0, st.iuran - paidOf(id, b));
-const statusOf = (id, b) => { const p = paidOf(id, b); return p >= st.iuran ? 'lunas' : p > 0 ? 'sebagian' : 'belum'; };
-const pillOf = (id, b) => { const s = statusOf(id, b); const label = { lunas: 'Lunas', sebagian: 'Sebagian', belum: 'Belum bayar' }[s]; return `<span class="pill ${s}">${label}</span>`; };
+const statusOf = (id, b) => {
+  const p = paidOf(id, b);
+  return p >= st.iuran ? 'lunas' : p > 0 ? 'sebagian' : 'belum';
+};
+const pillOf = (id, b) => {
+  const s = statusOf(id, b);
+  const label = { lunas: 'Lunas', sebagian: 'Sebagian', belum: 'Belum bayar' }[s];
+  return `<span class="pill ${s}">${label}</span>`;
+};
 const kelasOf = k => st.siswa.filter(s => s.kelas === k);
 
 function flash(t) {
@@ -288,7 +965,6 @@ function kelasSelect(id, val, withAll) {
   return `<select id="${id}" style="width:auto">${opts.map(([v, l]) => `<option value="${esc(v)}" ${val === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
 }
 
-// ---------- Komponen ----------
 const stat = (label, val, cls = '') => `
   <div class="card stat"><span class="muted">${label}</span>
   <b class="${cls}">${typeof val === 'number' ? rp(val) : esc(val)}</b></div>`;
@@ -296,13 +972,31 @@ const stat = (label, val, cls = '') => `
 function trxRow(t, edit) {
   const auto = !!t.ref;
   const who = auto ? st.siswa.find(s => s.id === t.ref.split('|')[0]) : null;
+  const isEditing = editingTrxId === t.id;
   return `<div class="row">
     <div><b>${esc(t.ket)}</b><br><small class="muted">${tglLabel(t.tgl)}${who ? ' · ' + esc(who.nama) : ''}</small></div>
     <div class="right">
       <span class="${t.jenis === 'masuk' ? 'ok' : 'bad'}">${t.jenis === 'masuk' ? '+' : '-'} ${rp(t.jumlah)}</span>
-      ${t.ref ? `<button class='ico' data-act='kuitansi' data-id='${t.id}'>Kuitansi</button>` : ''}
-      ${edit ? `<button class="ico" data-act="hapus-trx" data-id="${t.id}">Hapus</button>` : ''}
-    </div></div>`;
+      ${t.ref ? `<button type="button" class='ico' data-act='kuitansi' data-id='${t.id}'>Kuitansi</button>` : ''}
+      ${edit && canMoney() ? `<button type="button" class="ico" style="color:var(--blue)" data-act="edit-trx-toggle" data-id="${t.id}">${isEditing ? 'Tutup' : 'Edit'}</button>` : ''}
+      ${edit && canMoney() ? `<button type="button" class="ico" data-act="hapus-trx" data-id="${t.id}">Hapus</button>` : ''}
+    </div>
+    ${isEditing ? `
+      <form class="edit-panel f-edit-trx" data-trx-id="${t.id}" style="width:100%">
+        <div class="row2">
+          <label>Tanggal<input name="tgl" value="${tglLabel(t.tgl)}" placeholder="DD-MM-YYYY" inputmode="numeric"></label>
+          <label>Jenis<select name="jenis"><option value="masuk" ${t.jenis === 'masuk' ? 'selected' : ''}>Pemasukan</option><option value="keluar" ${t.jenis === 'keluar' ? 'selected' : ''}>Pengeluaran</option></select></label>
+        </div>
+        <div class="row2">
+          <label>Keterangan<input name="ket" value="${esc(t.ket)}" required></label>
+          <label>Jumlah (Rp)<input type="number" name="jumlah" min="1" value="${t.jumlah}" required></label>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn sm">Simpan perubahan</button>
+          <button type="button" class="btn ghost sm" data-act="edit-trx-toggle" data-id="${t.id}">Batal</button>
+        </div>
+      </form>` : ''}
+  </div>`;
 }
 
 // ---------- Halaman ----------
@@ -342,13 +1036,73 @@ function siswaList() {
     .sort((a, b) => a.kelas.localeCompare(b.kelas) || a.nama.localeCompare(b.nama));
   if (!list.length) return '<p class="muted">Tidak ada siswa yang cocok.</p>';
   const b = bKey();
-  return list.map(s => `
+  return list.map(s => {
+    const isEditing = editingSiswaId === s.id;
+    return `
     <div class="row">
       <div><b>${esc(s.nama)}</b><br><small class="muted">${esc(s.kelas)} · dibayar ${rp(paidOf(s.id, b))} dari ${rp(st.iuran)}</small>${s.catatan ? `<br><small class='muted'>📝 ${esc(s.catatan)}</small>` : ''}</div>
-      <div class="right">${pillOf(s.id, b)}<button class="ico" data-act="hapus-siswa" data-id="${s.id}">Hapus</button></div>
-    </div>`).join('');
+      <div class="right">
+        ${pillOf(s.id, b)}
+        ${canEditData() ? `<button type="button" class="ico" style="color:var(--blue)" data-act="edit-siswa-toggle" data-id="${s.id}">${isEditing ? 'Tutup' : 'Edit'}</button>` : ''}
+        ${canEditData() ? `<button type="button" class="ico" data-act="hapus-siswa" data-id="${s.id}">Hapus</button>` : ''}
+      </div>
+      ${isEditing ? `
+        <form class="edit-panel f-edit-siswa" data-siswa-id="${s.id}" style="width:100%">
+          <div class="row2">
+            <label>Nama siswa<input name="nama" value="${esc(s.nama)}" required></label>
+            <label>Kelas<select name="kelas">${st.kelasList.map(k => `<option value="${esc(k)}" ${s.kelas === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></label>
+          </div>
+          <label>Catatan<input name="catatan" value="${esc(s.catatan || '')}" placeholder="Catatan opsional"></label>
+          <div class="actions">
+            <button type="submit" class="btn sm">Simpan siswa</button>
+            <button type="button" class="btn ghost sm" data-act="edit-siswa-toggle" data-id="${s.id}">Batal</button>
+          </div>
+        </form>` : ''}
+    </div>`;
+  }).join('');
 }
+
+function rekapAbsenSiswa(bulan) {
+  const keys = Object.keys(st.absen).filter(k => k.startsWith(bulan));
+  const rows = st.siswa
+    .filter(s => kelasAbsen === 'semua' || s.kelas === kelasAbsen)
+    .sort((a, b) => a.kelas.localeCompare(b.kelas) || a.nama.localeCompare(b.nama))
+    .map(s => {
+      const cnt = { H: 0, I: 0, S: 0, A: 0 };
+      keys.forEach(tgl => {
+        const code = st.absen[tgl] && st.absen[tgl][s.id];
+        if (code && cnt[code] !== undefined) cnt[code]++;
+      });
+      return `<tr>
+        <td class="nw"><b>${esc(s.nama)}</b></td>
+        <td class="nw">${esc(s.kelas)}</td>
+        <td class="r ok">${cnt.H}</td>
+        <td class="r">${cnt.I}</td>
+        <td class="r warn">${cnt.S}</td>
+        <td class="r bad">${cnt.A}</td>
+      </tr>`;
+    }).join('');
+  return `
+    <div class="card">
+      <h2>Rekap kehadiran per siswa · ${bLabel(bulan)}</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Nama</th><th>Kelas</th><th class="r">H</th><th class="r">I</th><th class="r">S</th><th class="r">A</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="6" class="muted">Belum ada data siswa.</td></tr>'}</tbody>
+      </table></div>
+    </div>`;
+}
+
 function vSiswa() {
+  const csvBox = canEditData() ? `
+    <form id="f-csv-siswa" class="card">
+      <h2>Import / Export CSV Siswa</h2>
+      <p class="muted">Format tiap baris: <code>Nama Siswa, VII A</code> (atau pisahkan dengan titik koma). Anda juga bisa mengunduh CSV data saat ini.</p>
+      <textarea id="csv-siswa-input" rows="4" placeholder="Contoh:&#10;Ahmad Fauzi, VII A&#10;Nadia Kusuma, VIII B" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:.82rem"></textarea>
+      <div class="actions">
+        <button type="submit" class="btn sm">Import daftar siswa</button>
+        <button type="button" class="btn ghost sm" data-act="export-csv-siswa">Unduh CSV siswa</button>
+      </div>
+    </form>` : '';
   return `
     <div class="head">
       <h1>Siswa <span class="muted">(${st.siswa.length})</span></h1>
@@ -369,6 +1123,7 @@ function vSiswa() {
       <div class='row2'><label>Siswa<select name='siswa'>${[...st.siswa].sort((a, b) => a.nama.localeCompare(b.nama)).map(s => `<option value='${s.id}'>${esc(s.nama)} (${esc(s.kelas)})</option>`).join('')}</select></label>
       <label>Catatan<input name='catatan' placeholder='Mis. cicilan disepakati per minggu'></label></div>
       <button class='btn'>Simpan catatan</button></form>
+    ${csvBox}
     <div class="card"><h2>Status iuran ${bLabel(bKey())}</h2><div id="list-siswa">${siswaList()}</div></div>`;
 }
 
@@ -407,24 +1162,41 @@ function vAbsensi() {
       </div>
     </div>
     <div class="stats">
-      ${stat('Hadir', cnt.H, 'ok')}
-      ${stat('Izin', cnt.I)}
-      ${stat('Sakit', cnt.S, 'warn')}
-      ${stat('Alpa', cnt.A, 'bad')}
+      ${stat('Hadir', String(cnt.H), 'ok')}
+      ${stat('Izin', String(cnt.I))}
+      ${stat('Sakit', String(cnt.S), 'warn')}
+      ${stat('Alpa', String(cnt.A), 'bad')}
     </div>
     <div class="card">
       <h2>Daftar hadir dan pembayaran · ${tglLabel(tglAbsen)}</h2>
       <p class="muted" style="margin-top:0">Ketuk kode kehadiran untuk menandai. Isi nominal untuk mencatat cicilan, misalnya Rp 3.000.</p>
       ${rows || '<p class="muted">Belum ada siswa di kelas ini.</p>'}
-    </div>`;
+    </div>
+    ${rekapAbsenSiswa(b)}`;
 }
 
 function vTransaksi() {
-  const list = st.trx.filter(t => fTrx === 'semua' || t.jenis === fTrx).sort((a, b) => b.tgl.localeCompare(a.tgl));
+  const list = st.trx
+    .filter(t => {
+      if (fTrx !== 'semua' && t.jenis !== fTrx) return false;
+      if (qTrx) {
+        const who = t.ref ? (st.siswa.find(s => s.id === t.ref.split('|')[0])?.nama || '') : '';
+        const hay = `${t.ket} ${who} ${tglLabel(t.tgl)} ${t.jumlah}`.toLowerCase();
+        if (!hay.includes(qTrx.toLowerCase())) return false;
+      }
+      return true;
+    })
+    .sort((a, b) => b.tgl.localeCompare(a.tgl));
   const opts = [['semua', 'Semua'], ['masuk', 'Pemasukan'], ['keluar', 'Pengeluaran']]
     .map(([v, l]) => `<option value="${v}" ${fTrx === v ? 'selected' : ''}>${l}</option>`).join('');
   return `
-    <div class="head"><h1>Transaksi</h1><select id="filter-trx" style="width:auto">${opts}</select></div>
+    <div class="head">
+      <h1>Transaksi</h1>
+      <div class="ctrl">
+        <input id="search-trx" placeholder="Cari keterangan / nama" value="${esc(qTrx)}" style="width:min(210px,100%);margin:0">
+        <select id="filter-trx" style="width:auto">${opts}</select>
+      </div>
+    </div>
     <form id="f-trx" class="card">
       <h2>Catat transaksi manual</h2>
       <div class="row2">
@@ -452,7 +1224,10 @@ function vLaporan() {
     const tunggakan = ms.reduce((s, x) => s + sisaOf(x.id, bulanLap), 0);
     return { kl, n: ms.length, L, S, B, terkumpul, tunggakan };
   });
-  const tot = per.reduce((a, r) => ({ n: a.n + r.n, L: a.L + r.L, S: a.S + r.S, B: a.B + r.B, terkumpul: a.terkumpul + r.terkumpul, tunggakan: a.tunggakan + r.tunggakan }), { n: 0, L: 0, S: 0, B: 0, terkumpul: 0, tunggakan: 0 });
+  const tot = per.reduce((a, r) => ({
+    n: a.n + r.n, L: a.L + r.L, S: a.S + r.S, B: a.B + r.B,
+    terkumpul: a.terkumpul + r.terkumpul, tunggakan: a.tunggakan + r.tunggakan
+  }), { n: 0, L: 0, S: 0, B: 0, terkumpul: 0, tunggakan: 0 });
   const debtors = st.siswa.map(s => ({ s, sisa: sisaOf(s.id, bulanLap) })).filter(x => x.sisa > 0).sort((a, b) => b.sisa - a.sisa);
   const pct = tot.n ? Math.round(tot.L / tot.n * 100) : 0;
   return `
@@ -494,6 +1269,7 @@ function vLaporan() {
 
 function vPengaturan() {
   if (!isAdmin()) return `<div class="head"><h1>Pengaturan</h1></div><div class="card"><p class="muted">Pengaturan hanya bisa diubah oleh admin.</p></div>`;
+  const rlsSql = `alter table public.kas_osis_state enable row level security;\ncreate policy "akses_baris_kas_osis" on public.kas_osis_state\nfor all using (id = 'osis-smpn-utama') with check (id = 'osis-smpn-utama');`;
   return `
     <div class="head"><h1>Pengaturan</h1></div>
     <form id="f-set" class="card">
@@ -504,6 +1280,12 @@ function vPengaturan() {
       <button class="btn">Simpan pengaturan</button>
     </form>
     <div class="card">
+      <h2>Keamanan &amp; Kebijakan RLS Supabase</h2>
+      <p class="muted">Aktifkan Row Level Security (RLS) pada tabel <code>kas_osis_state</code> di SQL Editor Supabase agar akses terbatasi pada baris OSIS yang digunakan:</p>
+      <div class="sql-box">${esc(rlsSql)}</div>
+      <div class="actions"><button type="button" class="btn ghost sm" data-act="salin-rls">Salin SQL RLS</button></div>
+    </div>
+    <div class="card">
       <h2>Zona berbahaya</h2>
       <p class="muted">Menghapus semua siswa, absensi, dan transaksi. Tindakan ini tidak bisa dibatalkan.</p>
       <button class="btn danger" data-act="reset">Reset data</button>
@@ -511,30 +1293,172 @@ function vPengaturan() {
 }
 
 const PRESET = [['#2563eb', 'Biru'], ['#16a34a', 'Hijau'], ['#7c3aed', 'Ungu'], ['#dc2626', 'Merah'], ['#ea580c', 'Oranye'], ['#0d9488', 'Teal']];
-function shade(h, f) { const n = parseInt(h.slice(1), 16); return '#' + [16, 8, 0].map(s => Math.round(((n >> s) & 255) * f).toString(16).padStart(2, '0')).join(''); }
+const BG_PRESET = [
+  ['default', 'Bawaan', ''],
+  ['grid', 'Kotak Halus', 'radial-gradient(circle at 1px 1px, rgba(100,116,139,.18) 1px, transparent 0)'],
+  ['aurora', 'Fajar Biru', 'radial-gradient(at 15% 15%, rgba(37,99,235,.16) 0, transparent 50%), radial-gradient(at 85% 20%, rgba(14,165,233,.14) 0, transparent 50%)'],
+  ['warm', 'Hangat', 'radial-gradient(at 20% 10%, rgba(245,158,11,.15) 0, transparent 50%), radial-gradient(at 80% 80%, rgba(234,88,12,.12) 0, transparent 50%)'],
+  ['mint', 'Segar', 'radial-gradient(at 15% 20%, rgba(16,185,129,.15) 0, transparent 50%), radial-gradient(at 85% 75%, rgba(20,184,166,.12) 0, transparent 50%)']
+];
+function shade(h, f) {
+  const n = parseInt(h.slice(1), 16);
+  return '#' + [16, 8, 0].map(s => Math.round(((n >> s) & 255) * f).toString(16).padStart(2, '0')).join('');
+}
+function isSafeBgUrl(raw) {
+  const u = String(raw || '').trim();
+  if (!u) return false;
+  if (u.startsWith('blob:')) return true;
+  try {
+    const parsed = new URL(u);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch (e) {
+    return false;
+  }
+}
 function applyTema() {
   const t = st.tema || {};
   const p = t.primary || '#2563eb';
   const r = document.documentElement;
   r.style.setProperty('--blue', p);
   r.style.setProperty('--blue2', shade(p, .85));
+  const cardTrans = Math.min(95, Math.max(0, Number(t.cardTrans ?? 48)));
+  r.style.setProperty('--card-trans', String(cardTrans));
   r.dataset.mode = t.mode || 'system';
+
+  const bgId = t.bgPreset || 'default';
+  const customUrl = isSafeBgUrl(t.bgUrl) ? t.bgUrl.trim() : '';
+  const videoUrl = isSafeBgUrl(t.bgVideoUrl) ? t.bgVideoUrl.trim() : '';
+  const presetObj = BG_PRESET.find(x => x[0] === bgId) || BG_PRESET[0];
+  const overlayAlpha = Math.min(85, Math.max(0, Number(t.bgOverlay ?? 36))) / 100;
+
+  const vidEl = $('#bg-video');
+  const scrimEl = $('#bg-video-scrim');
+
+  document.body.style.backgroundColor = 'var(--bg)';
+  if (videoUrl && vidEl && scrimEl) {
+    document.body.classList.add('has-bg-video');
+    document.body.style.backgroundColor = 'transparent';
+    document.body.style.backgroundImage = 'none';
+    document.body.style.backgroundSize = '';
+    document.body.style.backgroundPosition = '';
+    document.body.style.backgroundAttachment = '';
+    vidEl.hidden = false;
+    vidEl.style.display = 'block';
+    vidEl.muted = true;
+    vidEl.loop = true;
+    vidEl.playsInline = true;
+    scrimEl.hidden = false;
+    scrimEl.style.display = 'block';
+    scrimEl.style.background = `rgba(15, 23, 42, ${overlayAlpha})`;
+    if (vidEl.dataset.src !== videoUrl) {
+      vidEl.dataset.src = videoUrl;
+      vidEl.src = videoUrl;
+      vidEl.onerror = () => {
+        document.body.classList.remove('has-bg-video');
+        vidEl.hidden = true;
+        vidEl.style.display = 'none';
+        scrimEl.hidden = true;
+        scrimEl.style.display = 'none';
+        flash('Video latar belakang gagal dimuat (cek format/CORS/URL).');
+      };
+      vidEl.onloadeddata = () => {
+        vidEl.play().catch(() => {});
+      };
+      vidEl.load();
+    }
+    vidEl.play().catch(() => {});
+  } else {
+    document.body.classList.remove('has-bg-video');
+    if (vidEl) {
+      vidEl.pause();
+      vidEl.hidden = true;
+      vidEl.style.display = 'none';
+      if (!videoUrl) {
+        vidEl.removeAttribute('src');
+        vidEl.dataset.src = '';
+      }
+    }
+    if (scrimEl) {
+      scrimEl.hidden = true;
+      scrimEl.style.display = 'none';
+    }
+
+    if (customUrl) {
+      document.body.style.backgroundImage = `linear-gradient(rgba(15,23,42,${overlayAlpha}), rgba(15,23,42,${overlayAlpha})), url("${customUrl.replace(/"/g, '%22')}")`;
+      document.body.style.backgroundSize = 'cover';
+      document.body.style.backgroundPosition = 'center';
+      document.body.style.backgroundAttachment = 'fixed';
+    } else if (presetObj[2]) {
+      document.body.style.backgroundImage = presetObj[2];
+      document.body.style.backgroundSize = bgId === 'grid' ? '22px 22px' : 'cover';
+      document.body.style.backgroundPosition = 'center';
+      document.body.style.backgroundAttachment = 'fixed';
+    } else {
+      document.body.style.backgroundImage = 'none';
+      document.body.style.backgroundSize = '';
+      document.body.style.backgroundPosition = '';
+      document.body.style.backgroundAttachment = '';
+    }
+  }
+  const glassOn = st.tema?.glass !== false;
+  const cardTransVal = Math.min(95, Math.max(0, Number(st.tema?.cardTrans ?? 48)));
+  const opaquePct = Math.max(0, 100 - cardTransVal);
+  const sheenAlpha = Math.max(0.04, (0.32 - (cardTransVal * 0.0022))).toFixed(3);
+  document.querySelectorAll('.card').forEach(c => {
+    if (c.classList.contains('hero')) {
+      c.style.opacity = String(Math.max(0.35, 1 - (cardTransVal * 0.005)));
+      return;
+    }
+    c.style.background = `linear-gradient(145deg, rgba(255, 255, 255, ${sheenAlpha}), rgba(255, 255, 255, 0.04)), color-mix(in srgb, var(--card) ${opaquePct}%, transparent)`;
+    c.style.backdropFilter = glassOn ? 'blur(18px) saturate(165%)' : 'none';
+    c.style.webkitBackdropFilter = glassOn ? 'blur(18px) saturate(165%)' : 'none';
+    if (glassOn) c.classList.add('bg-glass');
+    else c.classList.remove('bg-glass');
+  });
 }
-function saveTema() { save(); applyTema(); render(); flash('Tampilan disimpan.'); }
+function saveTema(msg = 'Tampilan disimpan.') { save(); applyTema(); render(); flash(msg); }
 function vTema() {
   const t = st.tema || {};
   const cur = t.primary || '#2563eb', mode = t.mode || 'system';
+  const bgPreset = t.bgPreset || 'default';
+  const glassOn = t.glass !== false;
+  const overlayVal = Math.min(85, Math.max(0, Number(t.bgOverlay ?? 36)));
+  const cardTransVal = Math.min(95, Math.max(0, Number(t.cardTrans ?? 48)));
   const sw = PRESET.map(([c, n]) => `<button class="sw ${cur === c ? 'on' : ''}" data-act="warna" data-c="${c}" title="${n}" style="background:${c}"></button>`).join('');
   const modes = [['system', 'Ikuti perangkat'], ['light', 'Terang'], ['dark', 'Gelap']]
     .map(([v, l]) => `<button class="seg ${mode === v ? 'on' : ''}" data-act="mode" data-m="${v}">${l}</button>`).join('');
+  const bgSw = BG_PRESET.map(([id, label]) => `<button type="button" class="bg-sw ${bgPreset === id && !t.bgUrl && !t.bgVideoUrl ? 'on' : ''}" data-act="bg-preset" data-bg="${id}">${esc(label)}</button>`).join('');
   return `
     <div class="card">
-      <h2>Tampilan</h2>
+      <h2>Tampilan &amp; Background</h2>
       <p class="muted">Warna utama</p>
       <div class="ctrl">${sw}<input type="color" id="warna-custom" value="${cur}" style="width:44px;height:36px;padding:2px;margin:0"></div>
       <p class="muted" style="margin-top:14px">Mode</p>
       <div class="ctrl">${modes}</div>
-      <div class="actions"><button class="btn ghost sm" data-act="tema-reset">Kembalikan default</button></div>
+      <label style="margin-top:14px">Tingkat transparansi kartu (${cardTransVal}%)
+        <input id="card-trans-range" type="range" min="0" max="95" step="5" value="${cardTransVal}" style="padding:4px 0;box-shadow:none">
+      </label>
+      <p class="muted" style="margin-top:14px">Gaya background</p>
+      <div class="ctrl">${bgSw}</div>
+      <label style="margin-top:14px">URL gambar background (opsional, https://...)
+        <input id="bg-url-input" type="url" value="${esc(t.bgUrl || '')}" placeholder="https://contoh.com/gambar.jpg">
+      </label>
+      <label>URL video MP4 background (opsional, https://...mp4)
+        <input id="bg-video-url-input" type="url" value="${esc(t.bgVideoUrl && !t.bgVideoUrl.startsWith('blob:') ? t.bgVideoUrl : '')}" placeholder="https://contoh.com/latar.mp4">
+      </label>
+      <label>Atau pilih file video MP4 dari perangkat (lokal)
+        <input id="bg-video-file-input" type="file" accept="video/mp4,video/webm" style="padding:8px">
+      </label>
+      <label>Kegelapan overlay gambar / video background (${overlayVal}%)
+        <input id="bg-overlay-range" type="range" min="0" max="85" step="5" value="${overlayVal}" style="padding:4px 0;box-shadow:none">
+      </label>
+      <div class="actions">
+        <button type="button" class="btn sm" data-act="bg-url-apply">Terapkan gambar</button>
+        <button type="button" class="btn sm" data-act="bg-video-apply">Terapkan video MP4</button>
+        <button type="button" class="btn ghost sm" data-act="bg-video-clear">Hapus video</button>
+        <button type="button" class="btn ghost sm" data-act="bg-glass">${glassOn ? 'Matikan efek kaca' : 'Aktifkan efek kaca'}</button>
+        <button type="button" class="btn ghost sm" data-act="tema-reset">Kembalikan default</button>
+      </div>
     </div>`;
 }
 function vAlat() {
@@ -561,11 +1485,34 @@ function vAlat() {
 }
 
 // ---------- Database (Supabase) ----------
-let dbReady = false, syncTimer = null, rtChannel = null;
+let dbReady = false, syncTimer = null, rtChannel = null, pollTimer = null;
+
+function hasWebSocketSupport() {
+  if (isSandboxedFrame()) return false;
+  try {
+    if (typeof window === "undefined" || typeof window.WebSocket !== "function") {
+      return false;
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 
 function payloadState() {
   const { user, role, ...shared } = st;
   return shared;
+}
+
+async function applyRemoteSnapshot(remote) {
+  if (!remote) return;
+  const { user, role, ...incoming } = { ...fresh(), ...remote };
+  if (JSON.stringify(payloadState()) === JSON.stringify(incoming)) return;
+  st = { ...incoming, user: st.user, role: st.role };
+  ensureExtra();
+  try { localStorage.setItem(KEY, JSON.stringify({ ...payloadState(), user: '', role: '' })); } catch (e) {}
+  applyTema();
+  render();
 }
 
 async function loadFromDb() {
@@ -616,34 +1563,63 @@ function saveDb() {
   }, 300);
 }
 
-function watchDb() {
-  if (rtChannel) {
-    sb.removeChannel(rtChannel);
-    rtChannel = null;
-  }
-  rtChannel = sb.channel("kas-osis-realtime")
-    .on(
-      "postgres_changes",
-      { event: "*", schema: "public", table: "kas_osis_state", filter: `id=eq.${ROW_ID}` },
-      (payload) => {
-        const remote = payload.new?.data;
-        if (!remote) return;
-        const { user, role, ...incoming } = { ...fresh(), ...remote };
-        if (JSON.stringify(payloadState()) === JSON.stringify(incoming)) return;
-        st = { ...incoming, user: st.user, role: st.role };
-        ensureExtra();
-        try { localStorage.setItem(KEY, JSON.stringify({ ...payloadState(), user: '', role: '' })); } catch (e) {}
-        applyTema();
-        render();
+function startPollingFallback() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(async () => {
+    if (!dbReady || document.hidden) return;
+    try {
+      const { data, error } = await sb
+        .from("kas_osis_state")
+        .select("data")
+        .eq("id", ROW_ID)
+        .maybeSingle();
+      if (!error && data?.data) {
+        await applyRemoteSnapshot(data.data);
       }
-    )
-    .subscribe();
+    } catch (e) {}
+  }, 15000);
 }
 
-// ---------- Sesi & undangan (Nama + Role) ----------
+function watchDb() {
+  if (!dbReady) return;
+
+  if (rtChannel) {
+    try { sb.removeChannel(rtChannel); } catch (e) {}
+    rtChannel = null;
+  }
+
+  if (!hasWebSocketSupport()) {
+    startPollingFallback();
+    return;
+  }
+
+  try {
+    rtChannel = sb.channel("kas-osis-realtime")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "kas_osis_state", filter: `id=eq.${ROW_ID}` },
+        async (payload) => {
+          await applyRemoteSnapshot(payload.new?.data);
+        }
+      )
+      .subscribe((status, err) => {
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED" || err) {
+          if (rtChannel) {
+            try { sb.removeChannel(rtChannel); } catch (e) {}
+            rtChannel = null;
+          }
+          startPollingFallback();
+        }
+      });
+  } catch (e) {
+    startPollingFallback();
+  }
+}
+
+// ---------- Sesi & undangan ----------
 function bacaSesiLokal() {
   try {
-    const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+    const raw = sessionStorage.getItem(SESSION_KEY);
     if (!raw) return null;
     const s = JSON.parse(raw);
     if (!s || !s.nama || !s.role) return null;
@@ -660,20 +1636,40 @@ function simpanSesiLokal(sesi) {
       localStorage.removeItem(SESSION_KEY);
       return;
     }
-    const payload = JSON.stringify({ nama: sesi.nama, role: sesi.role });
-    sessionStorage.setItem(SESSION_KEY, payload);
-    localStorage.setItem(SESSION_KEY, payload);
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ nama: sesi.nama, role: sesi.role }));
   } catch (e) {}
 }
 
-function verifikasiUndangan(nama, role) {
+async function verifikasiUndangan(nama, role, pin) {
   const n = (nama || '').trim().toLowerCase();
   const r = (role || '').trim();
-  if (!n || !r) return null;
+  if (!n || !r) return { ok: false, msg: 'Nama dan peran wajib diisi.' };
+  const keyAttempt = `${n}|${r}`;
+  const now = Date.now();
+  const rec = loginAttempts.get(keyAttempt) || { count: 0, lockedUntil: 0 };
+  if (rec.lockedUntil > now) {
+    const sisaDetik = Math.ceil((rec.lockedUntil - now) / 1000);
+    return { ok: false, msg: `Terlalu banyak percobaan gagal. Coba lagi dalam ${sisaDetik} detik.` };
+  }
   ensureExtra();
   const cocok = st.akses.find(x => (x.nama || '').trim().toLowerCase() === n && x.role === r);
-  if (!cocok) return null;
-  return { nama: cocok.nama.trim(), role: cocok.role };
+  if (!cocok) {
+    rec.count += 1;
+    if (rec.count >= 5) { rec.lockedUntil = now + 30000; rec.count = 0; }
+    loginAttempts.set(keyAttempt, rec);
+    return { ok: false, msg: 'Nama dan peran ini belum diundang oleh admin.' };
+  }
+  if (cocok.pinHash) {
+    const enteredHash = await hashPin(pin || '');
+    if (enteredHash !== cocok.pinHash) {
+      rec.count += 1;
+      if (rec.count >= 5) { rec.lockedUntil = now + 30000; rec.count = 0; }
+      loginAttempts.set(keyAttempt, rec);
+      return { ok: false, msg: 'PIN keamanan tidak sesuai.' };
+    }
+  }
+  loginAttempts.delete(keyAttempt);
+  return { ok: true, sesi: { nama: cocok.nama.trim(), role: cocok.role } };
 }
 
 function terapkanSesi(sesi) {
@@ -683,6 +1679,7 @@ function terapkanSesi(sesi) {
 }
 
 async function boot() {
+  unlockScroll();
   applyTema();
   ensureExtra();
   const sesiAwal = bacaSesiLokal();
@@ -699,8 +1696,8 @@ async function boot() {
   }
 
   if (sesiAwal) {
-    const valid = verifikasiUndangan(sesiAwal.nama, sesiAwal.role);
-    terapkanSesi(valid);
+    const check = await verifikasiUndangan(sesiAwal.nama, sesiAwal.role, '');
+    terapkanSesi(check.ok ? check.sesi : null);
   } else {
     terapkanSesi(null);
   }
@@ -708,10 +1705,51 @@ async function boot() {
   init();
 }
 
+// ---------- Modal Konfirmasi ----------
+function confirmModal({ title, message, confirmText = 'Lanjutkan', danger = true }) {
+  return new Promise(resolve => {
+    const ov = document.createElement('div');
+    ov.className = 'modal-ov';
+    ov.innerHTML = `
+      <div class="modal-box" role="dialog" aria-modal="true">
+        <h2 style="margin-bottom:8px">${esc(title)}</h2>
+        <p class="muted" style="margin-top:0">${esc(message)}</p>
+        <div class="actions" style="justify-content:flex-end;margin-top:16px">
+          <button type="button" class="btn ghost sm" data-m="batal">Batal</button>
+          <button type="button" class="btn sm ${danger ? 'danger' : ''}" data-m="ya">${esc(confirmText)}</button>
+        </div>
+      </div>`;
+    const cleanup = ans => {
+      ov.remove();
+      unlockScroll();
+      resolve(ans);
+    };
+    ov.addEventListener('click', ev => {
+      const m = ev.target.closest('[data-m]');
+      if (m) return cleanup(m.dataset.m === 'ya');
+      if (ev.target === ov) cleanup(false);
+    });
+    document.body.appendChild(ov);
+  });
+}
+
 // ---------- Fitur tambahan ----------
 let lastAct = '';
-const LOG_LABEL = { catat: 'Mencatat pembayaran', lunasi: 'Melunasi tagihan', 'hapus-siswa': 'Menghapus siswa', 'hapus-trx': 'Menghapus transaksi', 'hapus-keg': 'Menghapus kegiatan', reset: 'Mereset data', 'pindah-kelas': 'Memindahkan kelas', 'bersih-absen': 'Membersihkan absensi', pulihkan: 'Memulihkan cadangan', 'hapus-akses': 'Menghapus undangan', warna: 'Mengubah warna', mode: 'Mengubah mode tampilan', 'tema-reset': 'Mengembalikan tampilan default' };
-const FORM_LOG = { 'f-siswa': 'Menambah siswa', 'f-trx': 'Mencatat transaksi', 'f-set': 'Mengubah pengaturan', 'f-catatan': 'Mengubah catatan siswa', 'f-keg': 'Menambah kegiatan', 'f-target': 'Mengubah target kas', 'f-akses': 'Mengundang pengurus' };
+const LOG_LABEL = {
+  catat: 'Mencatat pembayaran', lunasi: 'Melunasi tagihan',
+  'hapus-siswa': 'Menghapus siswa', 'hapus-trx': 'Menghapus transaksi',
+  'hapus-keg': 'Menghapus kegiatan', reset: 'Mereset data',
+  'pindah-kelas': 'Memindahkan kelas', 'bersih-absen': 'Membersihkan absensi',
+  pulihkan: 'Memulihkan cadangan', 'hapus-akses': 'Menghapus undangan',
+  warna: 'Mengubah warna', mode: 'Mengubah mode tampilan',
+  'tema-reset': 'Mengembalikan tampilan default'
+};
+const FORM_LOG = {
+  'f-siswa': 'Menambah siswa', 'f-trx': 'Mencatat transaksi',
+  'f-set': 'Mengubah pengaturan', 'f-catatan': 'Mengubah catatan siswa',
+  'f-keg': 'Menambah kegiatan', 'f-target': 'Mengubah target kas',
+  'f-akses': 'Mengundang pengurus', 'f-csv-siswa': 'Mengimpor CSV siswa'
+};
 function ensureExtra() {
   st.kegiatan = st.kegiatan || [];
   st.target = st.target || { nama: '', jumlah: 0 };
@@ -719,7 +1757,11 @@ function ensureExtra() {
   st.akses = Array.isArray(st.akses) ? st.akses : [];
 }
 function addLog(text) {
-  st.log.unshift({ id: uid(), urut: Date.now(), waktu: tglLabel(today()) + ' ' + new Date().toTimeString().slice(0, 5), oleh: st.user || '-', aksi: text });
+  st.log.unshift({
+    id: uid(), urut: Date.now(),
+    waktu: tglLabel(today()) + ' ' + new Date().toTimeString().slice(0, 5),
+    oleh: st.user || '-', aksi: text
+  });
   st.log = st.log.slice(0, 200);
 }
 function vTarget() {
@@ -751,14 +1793,42 @@ function vKegiatan() {
 }
 function vLog() {
   if (!isAdmin()) return '';
-  const rows = st.log.slice(0, 30).map(l => `<div class='row'><div><b>${esc(l.aksi)}</b><br><small class='muted'>${esc(l.oleh)} · ${esc(l.waktu)}</small></div></div>`).join('') || `<p class='muted'>Belum ada aktivitas.</p>`;
+  const rows = st.log.slice(0, 30).map(l => {
+    const isEditing = editingLogId === l.id;
+    return `<div class='row'>
+      <div><b>${esc(l.aksi)}</b><br><small class='muted'>${esc(l.oleh)} · ${esc(l.waktu)}</small></div>
+      <div class='right'>
+        <button type='button' class='ico' style='color:var(--blue)' data-act='edit-log-toggle' data-id='${l.id}'>${isEditing ? 'Tutup' : 'Edit'}</button>
+        <button type='button' class='ico' data-act='hapus-log' data-id='${l.id}'>Hapus</button>
+      </div>
+      ${isEditing ? `
+        <form class='edit-panel f-edit-log' data-log-id='${l.id}' style='width:100%'>
+          <div class='row2'>
+            <label>Keterangan aktivitas<input name='aksi' value='${esc(l.aksi)}' required></label>
+            <label>Oleh<input name='oleh' value='${esc(l.oleh)}' required></label>
+          </div>
+          <label>Waktu<input name='waktu' value='${esc(l.waktu)}' required></label>
+          <div class='actions'>
+            <button type='submit' class='btn sm'>Simpan aktivitas</button>
+            <button type='button' class='btn ghost sm' data-act='edit-log-toggle' data-id='${l.id}'>Batal</button>
+          </div>
+        </form>` : ''}
+    </div>`;
+  }).join('') || `<p class='muted'>Belum ada aktivitas.</p>`;
   return `<div class='card'><h2>Riwayat aktivitas</h2>${rows}</div>`;
 }
 
-// ---------- Peran & undangan ----------
-const ROLE_LABEL = { admin: 'Admin', bendahara: 'Bendahara', sekretaris: 'Sekretaris', anggota: 'Anggota OSIS', pembina: 'Pembina' };
+const ROLE_LABEL = {
+  admin: 'Admin', bendahara: 'Bendahara',
+  sekretaris: 'Sekretaris', anggota: 'Anggota OSIS', pembina: 'Pembina'
+};
 const canMoney = () => st.role === 'admin' || st.role === 'bendahara';
-const NAV_ROLE = { bendahara: ['beranda', 'siswa', 'absensi', 'transaksi', 'laporan', 'pengaturan'], sekretaris: ['beranda', 'siswa', 'absensi', 'pengaturan'], anggota: ['beranda', 'siswa', 'pengaturan'], pembina: ['beranda', 'siswa', 'absensi', 'laporan', 'pengaturan'] };
+const NAV_ROLE = {
+  bendahara: ['beranda', 'siswa', 'absensi', 'transaksi', 'laporan', 'pengaturan'],
+  sekretaris: ['beranda', 'siswa', 'absensi', 'pengaturan'],
+  anggota: ['beranda', 'siswa', 'pengaturan'],
+  pembina: ['beranda', 'siswa', 'absensi', 'laporan', 'pengaturan']
+};
 const navFor = () => NAV.filter(([id]) => !NAV_ROLE[st.role] || NAV_ROLE[st.role].includes(id));
 const canEditData = () => !['anggota', 'pembina'].includes(st.role);
 
@@ -767,7 +1837,7 @@ function vAkses() {
   ensureExtra();
   const rows = st.akses.map((x, i) => `
     <div class='row'>
-      <div><b>${esc(x.nama)}</b><br><small class='muted'>${esc(ROLE_LABEL[x.role] || x.role)}</small></div>
+      <div><b>${esc(x.nama)}</b><br><small class='muted'>${esc(ROLE_LABEL[x.role] || x.role)}${x.pinHash ? ' · PIN aktif' : ' · Tanpa PIN'}</small></div>
       <button class='ico' data-act='hapus-akses' data-i='${i}'>Hapus</button>
     </div>`).join('') || `<p class='muted'>Belum ada nama yang diundang.</p>`;
   const opts = ['admin', 'bendahara', 'sekretaris', 'anggota', 'pembina']
@@ -783,11 +1853,12 @@ function vAkses() {
         <label>Nama<input name='nama' required placeholder='Contoh: Siti Aisyah'></label>
         <label>Peran<select name='role'>${opts}</select></label>
       </div>
+      <label>PIN keamanan (opsional)<input type='password' name='pin' inputmode='numeric' maxlength='12' placeholder='Kosongkan bila tanpa PIN'></label>
       <button class='btn'>Simpan undangan</button>
     </form>`;
 }
 
-// ---------- Pemilih pilihan kustom (sesuai warna tema) ----------
+// ---------- Pemilih pilihan kustom ----------
 let activeMenu = null, activeWrap = null;
 function closeDropdownMenu() {
   if (activeMenu) {
@@ -800,6 +1871,7 @@ function closeDropdownMenu() {
     activeWrap.classList.remove('open');
     activeWrap = null;
   }
+  unlockScroll();
 }
 function positionDropdownMenu(btn, menu) {
   const r = btn.getBoundingClientRect();
@@ -908,7 +1980,7 @@ function showKuitansi(id) {
   const no = 'KW-' + t.tgl.replace(/-/g, '') + '-' + t.id.slice(-4).toUpperCase();
   const kata = terbilang(t.jumlah);
   const ov = document.createElement('div');
-  ov.className = 'sheet-ov show kw-ov';
+  ov.className = 'sheet-ov kw-ov';
   ov.innerHTML = `<div class='kw'>
     <div class='kw-head'><b>${esc(st.org)}</b><span>KUITANSI</span></div>
     <p>No. ${no}</p>
@@ -923,9 +1995,15 @@ function showKuitansi(id) {
   </div>`;
   document.body.appendChild(ov);
 }
-const views = { beranda: vBeranda, siswa: vSiswa, absensi: vAbsensi, transaksi: vTransaksi, laporan: vLaporan, pengaturan: () => vTema() + vPengaturan() + vAlat() + vTargetForm() + vAkses() };
+const views = {
+  beranda: vBeranda,
+  siswa: vSiswa,
+  absensi: vAbsensi,
+  transaksi: vTransaksi,
+  laporan: vLaporan,
+  pengaturan: () => vTema() + vPengaturan() + vAlat() + vTargetForm() + vAkses()
+};
 
-// ---------- Grafik ----------
 function drawChart() {
   const c = $('#ch');
   if (!c || !window.Chart) return;
@@ -944,8 +2022,8 @@ function drawChart() {
   });
 }
 
-// ---------- Render ----------
 function render() {
+  unlockScroll();
   closeDropdownMenu();
   if (!st.user || !st.role) {
     $('#login').hidden = false;
@@ -963,29 +2041,36 @@ function render() {
   $('#view').innerHTML = views[route]();
   if (route === 'beranda') drawChart();
   enhanceSelects($('#view'));
-  if ($('#view').dataset.r !== route) { const v = $('#view'); v.classList.remove('pg'); void v.offsetWidth; v.classList.add('pg'); v.dataset.r = route; }
+  applyTema();
+  if ($('#view').dataset.r !== route) {
+    const v = $('#view');
+    v.classList.remove('pg');
+    void v.offsetWidth;
+    v.classList.add('pg');
+    v.dataset.r = route;
+  }
 }
 
 function init() {
   render();
   if (st.user && st.role) {
     $('#view').innerHTML = '<div class="sk"></div><div class="sk"></div>';
-    setTimeout(render, 500);
+    setTimeout(() => { render(); applyTema(); }, 350);
   }
 }
 
-// ---------- Aksi ----------
-function catat(id, b, jumlah, label) {
+function catat(id, b, jumlah) {
   const s = st.siswa.find(x => x.id === id);
   if (!s) return;
+  lastAct = `Pembayaran ${s.nama} (${s.kelas}) ${bLabel(b)}: ${rp(jumlah)}`;
   st.trx.push({ id: uid(), tgl: tglAbsen, jenis: 'masuk', ket: `Iuran ${bLabel(b)}`, jumlah, ref: id + '|' + b });
   save(); render();
   flash(`${s.nama} bayar ${rp(jumlah)}, sisa ${rp(sisaOf(id, b))}`);
 }
 
-document.addEventListener('click', e => {
+document.addEventListener('click', async e => {
   const go = e.target.closest('[data-go]');
-  if (go) { route = go.dataset.go; render(); window.scrollTo(0, 0); return; }
+  if (go) { route = go.dataset.go; render(); window.scrollTo({ top: 0, behavior: 'auto' }); return; }
 
   const logoutBtn = e.target.closest('#logout');
   if (logoutBtn) {
@@ -1002,28 +2087,160 @@ document.addEventListener('click', e => {
   lastAct = LOG_LABEL[act] || '';
   if (act === 'warna') { st.tema = { ...(st.tema || {}), primary: b.dataset.c }; saveTema(); return; }
   if (act === 'mode') { st.tema = { ...(st.tema || {}), mode: b.dataset.m }; saveTema(); return; }
-  if (act === 'tema-reset') { st.tema = { primary: '#2563eb', mode: 'system' }; saveTema(); return; }
-  if (['hadir', 'hapus-siswa', 'hapus-keg'].includes(act) && !canEditData()) return flash('Peran Anda hanya dapat melihat data.');
-  if (['reset', 'hapus-akses'].includes(act) && !isAdmin()) return flash('Hanya admin yang dapat melakukan ini.');
+  if (act === 'bg-preset') {
+    st.tema = { ...(st.tema || {}), bgPreset: b.dataset.bg, bgUrl: '', bgVideoUrl: '' };
+    saveTema('Background diperbarui.');
+    return;
+  }
+  if (act === 'bg-url-apply') {
+    const inp = $('#bg-url-input');
+    const val = (inp ? inp.value : '').trim();
+    if (val && !isSafeBgUrl(val)) return flash('Gunakan tautan gambar valid (http/https).');
+    st.tema = { ...(st.tema || {}), bgUrl: val, bgVideoUrl: '', bgPreset: val ? 'custom' : 'default' };
+    saveTema(val ? 'Gambar background diterapkan.' : 'Gambar background dihapus.');
+    return;
+  }
+  if (act === 'bg-video-apply') {
+    const inp = $('#bg-video-url-input');
+    const val = (inp ? inp.value : '').trim();
+    if (!val) return flash('Masukkan tautan video MP4 atau pilih file video.');
+    if (!isSafeBgUrl(val)) return flash('Gunakan tautan video valid (http/https).');
+    st.tema = { ...(st.tema || {}), bgVideoUrl: val, bgUrl: '', bgPreset: 'video' };
+    saveTema('Video MP4 background diterapkan.');
+    return;
+  }
+  if (act === 'bg-video-clear') {
+    const prevUrl = st.tema?.bgVideoUrl || '';
+    if (prevUrl.startsWith('blob:')) {
+      try { URL.revokeObjectURL(prevUrl); } catch (e) {}
+    }
+    st.tema = { ...(st.tema || {}), bgVideoUrl: '', bgPreset: 'default' };
+    saveTema('Video background dihapus.');
+    return;
+  }
+  if (act === 'bg-glass') {
+    const curGlass = !!(st.tema && st.tema.glass);
+    st.tema = { ...(st.tema || {}), glass: !curGlass };
+    saveTema(!curGlass ? 'Efek kaca aktif.' : 'Efek kaca nonaktif.');
+    return;
+  }
+  if (act === 'tema-reset') {
+    const prevUrl = st.tema?.bgVideoUrl || '';
+    if (prevUrl.startsWith('blob:')) {
+      try { URL.revokeObjectURL(prevUrl); } catch (e) {}
+    }
+    st.tema = { primary: '#2563eb', mode: 'system', bgPreset: 'default', bgUrl: '', bgVideoUrl: '', glass: true, bgOverlay: 36, cardTrans: 48 };
+    saveTema('Tampilan dikembalikan ke bawaan.');
+    return;
+  }
+  if (act === 'edit-siswa-toggle') {
+    if (!canEditData()) return flash('Peran Anda hanya dapat melihat data.');
+    editingSiswaId = editingSiswaId === b.dataset.id ? '' : b.dataset.id;
+    render();
+    return;
+  }
+  if (act === 'edit-trx-toggle') {
+    if (!canMoney()) return flash('Hanya bendahara dan admin yang dapat mengubah transaksi.');
+    editingTrxId = editingTrxId === b.dataset.id ? '' : b.dataset.id;
+    render();
+    return;
+  }
+  if (act === 'edit-log-toggle') {
+    if (!isAdmin()) return flash('Hanya admin yang dapat mengubah riwayat aktivitas.');
+    editingLogId = editingLogId === b.dataset.id ? '' : b.dataset.id;
+    render();
+    return;
+  }
+  if (act === 'hapus-log') {
+    if (!isAdmin()) return flash('Hanya admin yang dapat menghapus riwayat aktivitas.');
+    ensureExtra();
+    const id = b.dataset.id;
+    const item = st.log.find(x => x.id === id);
+    const ok = await confirmModal({
+      title: 'Hapus riwayat aktivitas',
+      message: `Hapus catatan aktivitas "${item ? item.aksi : ''}"?`,
+      confirmText: 'Hapus'
+    });
+    if (!ok) return;
+    st.log = st.log.filter(x => x.id !== id);
+    if (editingLogId === id) editingLogId = '';
+    save(); render(); flash('Riwayat aktivitas dihapus.');
+    return;
+  }
+  if (act === 'export-csv-siswa') {
+    const rows = [...st.siswa]
+      .sort((a, c) => a.kelas.localeCompare(c.kelas) || a.nama.localeCompare(c.nama))
+      .map(s => `"${String(s.nama).replace(/"/g, '""')}","${String(s.kelas).replace(/"/g, '""')}","${String(s.catatan || '').replace(/"/g, '""')}"`);
+    const csvText = ['Nama,Kelas,Catatan', ...rows].join('\n');
+    const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `siswa-${(st.org || 'osis').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${today()}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => {
+      try { URL.revokeObjectURL(url); } catch (e) {}
+    }, 1000);
+    flash('CSV siswa berhasil diunduh.');
+    return;
+  }
+  if (act === 'salin-rls') {
+    const rlsSql = `alter table public.kas_osis_state enable row level security;\ncreate policy "akses_baris_kas_osis" on public.kas_osis_state\nfor all using (id = 'osis-smpn-utama') with check (id = 'osis-smpn-utama');`;
+    if (navigator.clipboard) navigator.clipboard.writeText(rlsSql).then(() => flash('SQL RLS disalin.'), () => flash('Gagal menyalin.'));
+    else flash('Penyalinan tidak didukung di browser ini.');
+    return;
+  }
+  if (['reset', 'hapus-akses', 'hapus-log'].includes(act) && !isAdmin()) return flash('Hanya admin yang dapat melakukan ini.');
   if (act === 'hapus-akses') {
-    if (!sure(b)) return;
-    st.akses.splice(+b.dataset.i, 1);
+    const idx = +b.dataset.i;
+    const targetAkses = st.akses[idx];
+    const ok = await confirmModal({
+      title: 'Hapus undangan pengurus',
+      message: `Hapus akses untuk ${targetAkses ? targetAkses.nama : 'pengguna ini'}?`,
+      confirmText: 'Hapus'
+    });
+    if (!ok) return;
+    lastAct = `Menghapus undangan ${targetAkses ? targetAkses.nama : ''}`;
+    st.akses.splice(idx, 1);
     save(); render(); flash('Undangan dihapus.');
     return;
   }
   if (act === 'hapus-keg') {
-    if (!sure(b)) return;
     const id = b.dataset.id;
+    const kegObj = st.kegiatan.find(k => k.id === id);
+    const ok = await confirmModal({
+      title: 'Hapus kegiatan',
+      message: `Hapus kegiatan "${kegObj ? kegObj.nama : ''}"? Transaksi terkait tidak akan dihapus.`,
+      confirmText: 'Hapus'
+    });
+    if (!ok) return;
+    lastAct = `Menghapus kegiatan ${kegObj ? kegObj.nama : ''}`;
     st.kegiatan = st.kegiatan.filter(k => k.id !== id);
     st.trx.forEach(t => { if (t.keg === id) t.keg = ''; });
     save(); render(); flash('Kegiatan dihapus.');
     return;
   }
   if (act === 'kuitansi') { showKuitansi(b.dataset.id); return; }
-  if (act === 'cetak-kw') { window.print(); return; }
-  if (act === 'tutup-kw') { b.closest('.kw-ov').remove(); return; }
+  if (act === 'cetak-kw') {
+    document.body.classList.add('printing-kw');
+    window.print();
+    setTimeout(() => document.body.classList.remove('printing-kw'), 300);
+    return;
+  }
+  if (act === 'tutup-kw') {
+    document.body.classList.remove('printing-kw');
+    b.closest('.kw-ov').remove();
+    unlockScroll();
+    return;
+  }
   if (act === 'tabel') {
-    const isi = [...st.siswa].sort((a, c) => a.kelas.localeCompare(c.kelas) || a.nama.localeCompare(c.nama)).map(s => [s.nama, s.kelas, { lunas: 'Lunas', sebagian: 'Sebagian', belum: 'Belum bayar' }[statusOf(s.id, bulanLap)], paidOf(s.id, bulanLap), sisaOf(s.id, bulanLap)].join('\t'));
+    const isi = [...st.siswa].sort((a, c) => a.kelas.localeCompare(c.kelas) || a.nama.localeCompare(c.nama)).map(s => [
+      s.nama, s.kelas,
+      { lunas: 'Lunas', sebagian: 'Sebagian', belum: 'Belum bayar' }[statusOf(s.id, bulanLap)],
+      paidOf(s.id, bulanLap), sisaOf(s.id, bulanLap)
+    ].join('\t'));
     const text = ['Nama\tKelas\tStatus\tDibayar\tSisa', ...isi].join('\n');
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => flash('Tabel disalin. Tempel di Excel.'), () => flash('Gagal menyalin.'));
     else flash('Penyalinan tidak didukung di browser ini.');
@@ -1048,16 +2265,29 @@ document.addEventListener('click', e => {
     if (act === 'pindah-kelas') {
       const a = document.querySelector('#pk-asal').value, t = document.querySelector('#pk-tujuan').value;
       if (a === t) return flash('Kelas asal dan tujuan sama.');
-      if (!sure(b)) return;
+      const ok = await confirmModal({
+        title: 'Pindah kelas massal',
+        message: `Pindahkan seluruh siswa dari kelas ${a} ke kelas ${t}?`,
+        confirmText: 'Pindahkan',
+        danger: false
+      });
+      if (!ok) return;
       let n = 0;
       st.siswa.forEach(s => { if (s.kelas === a) { s.kelas = t; n++; } });
+      lastAct = `Memindahkan ${n} siswa dari ${a} ke ${t}`;
       save(); render(); flash(`${n} siswa dipindahkan ke ${t}.`);
       return;
     }
     if (act === 'bersih-absen') {
       const tg = toIso(document.querySelector('#absen-sebelum').value);
       if (!tg) return flash('Pilih tanggal dulu.');
-      if (!sure(b)) return;
+      const ok = await confirmModal({
+        title: 'Bersihkan absensi lama',
+        message: `Hapus seluruh data absensi sebelum ${tglLabel(tg)}?`,
+        confirmText: 'Bersihkan'
+      });
+      if (!ok) return;
+      lastAct = `Membersihkan absensi sebelum ${tglLabel(tg)}`;
       Object.keys(st.absen).forEach(k => { if (k < tg) delete st.absen[k]; });
       save(); render(); flash('Absensi lama dibersihkan.');
       return;
@@ -1067,7 +2297,12 @@ document.addEventListener('click', e => {
       let d;
       try { d = JSON.parse(raw); } catch (err) { return flash('Teks cadangan tidak valid.'); }
       if (!d || !Array.isArray(d.siswa) || !Array.isArray(d.trx)) return flash('Format cadangan tidak dikenali.');
-      if (!sure(b)) return;
+      const ok = await confirmModal({
+        title: 'Pulihkan cadangan data',
+        message: 'Data kas saat ini akan ditimpa dengan isi cadangan. Lanjutkan?',
+        confirmText: 'Pulihkan'
+      });
+      if (!ok) return;
       const { user, role, ...restored } = d;
       st = { ...fresh(), ...restored, user: st.user, role: st.role };
       ensureExtra();
@@ -1079,8 +2314,14 @@ document.addEventListener('click', e => {
   if ((act === 'catat' || act === 'lunasi' || act === 'hapus-trx') && !canMoney()) return flash('Hanya bendahara dan admin yang dapat mengubah keuangan.');
   if (act === 'hadir') {
     const ab = st.absen[tglAbsen] || {};
-    if (ab[b.dataset.id] === b.dataset.code) delete ab[b.dataset.id];
-    else ab[b.dataset.id] = b.dataset.code;
+    const targetSiswa = st.siswa.find(s => s.id === b.dataset.id);
+    if (ab[b.dataset.id] === b.dataset.code) {
+      delete ab[b.dataset.id];
+      lastAct = `Membatalkan absen ${targetSiswa ? targetSiswa.nama : ''} (${tglLabel(tglAbsen)})`;
+    } else {
+      ab[b.dataset.id] = b.dataset.code;
+      lastAct = `Absen ${targetSiswa ? targetSiswa.nama : ''} = ${b.dataset.code} (${tglLabel(tglAbsen)})`;
+    }
     st.absen[tglAbsen] = ab;
     save(); render();
   }
@@ -1096,25 +2337,49 @@ document.addEventListener('click', e => {
     catat(b.dataset.id, b.dataset.b, sisa);
   }
   if (act === 'hapus-siswa') {
-    if (!sure(b)) return;
     const id = b.dataset.id;
+    const targetSiswa = st.siswa.find(s => s.id === id);
+    const ok = await confirmModal({
+      title: 'Hapus data siswa',
+      message: `Hapus ${targetSiswa ? targetSiswa.nama : 'siswa ini'} beserta riwayat iuran & absensinya?`,
+      confirmText: 'Hapus'
+    });
+    if (!ok) return;
+    lastAct = `Menghapus siswa ${targetSiswa ? targetSiswa.nama : id}`;
     st.siswa = st.siswa.filter(s => s.id !== id);
     st.trx = st.trx.filter(t => !(t.ref && t.ref.startsWith(id + '|')));
     Object.values(st.absen).forEach(ab => delete ab[id]);
+    if (editingSiswaId === id) editingSiswaId = '';
     save(); render(); flash('Siswa dihapus.');
   }
   if (act === 'hapus-trx') {
-    if (!sure(b)) return;
+    const targetTrx = st.trx.find(t => t.id === b.dataset.id);
+    const ok = await confirmModal({
+      title: 'Hapus transaksi',
+      message: `Hapus transaksi "${targetTrx ? targetTrx.ket : ''}" sebesar ${targetTrx ? rp(targetTrx.jumlah) : ''}?`,
+      confirmText: 'Hapus'
+    });
+    if (!ok) return;
+    lastAct = `Menghapus transaksi ${targetTrx ? `${targetTrx.ket} (${rp(targetTrx.jumlah)})` : b.dataset.id}`;
     st.trx = st.trx.filter(t => t.id !== b.dataset.id);
+    if (editingTrxId === b.dataset.id) editingTrxId = '';
     save(); render(); flash('Transaksi dihapus.');
   }
   if (act === 'reset') {
-    if (!sure(b)) return;
+    const ok = await confirmModal({
+      title: 'Reset seluruh data kas',
+      message: 'Seluruh siswa, transaksi, absensi, dan kegiatan akan dikembalikan ke awal. Tindakan ini tidak bisa dibatalkan.',
+      confirmText: 'Ya, reset semua'
+    });
+    if (!ok) return;
     st = { ...fresh(), user: st.user, role: st.role, org: st.org, iuran: st.iuran, kelasList: st.kelasList, akses: st.akses };
     ensureExtra();
     save(); render(); flash('Data direset.');
   }
-  if (act === 'cetak') window.print();
+  if (act === 'cetak') {
+    document.body.classList.remove('printing-kw');
+    window.print();
+  }
   if (act === 'salin') {
     const m = sumBulan('masuk', bulanLap), k = sumBulan('keluar', bulanLap);
     const n = st.siswa.length, L = st.siswa.filter(s => statusOf(s.id, bulanLap) === 'lunas').length;
@@ -1125,20 +2390,97 @@ document.addEventListener('click', e => {
   }
 });
 
-document.addEventListener('submit', e => {
+document.addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target;
   lastAct = FORM_LOG[f.id] || '';
   const fd = Object.fromEntries(new FormData(f));
 
+  if (f.classList.contains('f-edit-siswa')) {
+    if (!canEditData()) return flash('Peran Anda hanya dapat melihat data.');
+    const id = f.dataset.siswaId;
+    const s = st.siswa.find(x => x.id === id);
+    if (!s) return;
+    const nama = (fd.nama || '').trim();
+    if (!nama) return flash('Nama siswa wajib diisi.');
+    s.nama = nama;
+    s.kelas = fd.kelas || s.kelas;
+    s.catatan = (fd.catatan || '').trim();
+    lastAct = `Mengedit siswa ${nama} (${s.kelas})`;
+    editingSiswaId = '';
+    save(); render(); flash('Data siswa diperbarui.');
+    return;
+  }
+
+  if (f.classList.contains('f-edit-trx')) {
+    if (!canMoney()) return flash('Hanya bendahara dan admin yang dapat mengubah transaksi.');
+    const id = f.dataset.trxId;
+    const t = st.trx.find(x => x.id === id);
+    if (!t) return;
+    const jumlah = Math.floor(+fd.jumlah);
+    if (!(jumlah > 0)) return flash('Jumlah harus lebih dari nol.');
+    t.tgl = toIso(fd.tgl) || t.tgl;
+    t.jenis = fd.jenis === 'keluar' ? 'keluar' : 'masuk';
+    t.ket = (fd.ket || '').trim() || (t.jenis === 'masuk' ? 'Pemasukan' : 'Pengeluaran');
+    t.jumlah = jumlah;
+    lastAct = `Mengedit transaksi ${t.ket} (${rp(t.jumlah)})`;
+    editingTrxId = '';
+    save(); render(); flash('Transaksi diperbarui.');
+    return;
+  }
+
+  if (f.classList.contains('f-edit-log')) {
+    if (!isAdmin()) return flash('Hanya admin yang dapat mengubah riwayat aktivitas.');
+    ensureExtra();
+    const id = f.dataset.logId;
+    const item = st.log.find(x => x.id === id);
+    if (!item) return;
+    const aksiBaru = (fd.aksi || '').trim();
+    const olehBaru = (fd.oleh || '').trim();
+    const waktuBaru = (fd.waktu || '').trim();
+    if (!aksiBaru) return flash('Keterangan aktivitas wajib diisi.');
+    item.aksi = aksiBaru;
+    item.oleh = olehBaru || item.oleh || '-';
+    item.waktu = waktuBaru || item.waktu;
+    editingLogId = '';
+    save(); render(); flash('Riwayat aktivitas diperbarui.');
+    return;
+  }
+
+  if (f.id === 'f-csv-siswa') {
+    if (!canEditData()) return flash('Peran Anda hanya dapat melihat data.');
+    const rawLines = String(fd['csv-siswa-input'] || $('#csv-siswa-input')?.value || '')
+      .split(/\r?\n/)
+      .map(line => line.trim())
+      .filter(Boolean);
+    if (!rawLines.length) return flash('Tempel minimal satu baris data siswa.');
+    let added = 0;
+    rawLines.forEach(line => {
+      if (/^nama\s*[,;]/i.test(line)) return;
+      const parts = line.split(/[,;]/).map(x => x.replace(/^["']|["']$/g, '').trim());
+      const nama = parts[0] || '';
+      if (!nama) return;
+      const kelasInput = parts[1] || st.kelasList[0] || 'VII A';
+      const matchedKelas = st.kelasList.find(k => k.toLowerCase() === kelasInput.toLowerCase()) || kelasInput;
+      if (!st.kelasList.includes(matchedKelas)) st.kelasList.push(matchedKelas);
+      const catatan = parts.slice(2).join(', ');
+      st.siswa.push({ id: uid(), nama, kelas: matchedKelas, catatan });
+      added++;
+    });
+    if (!added) return flash('Tidak ada baris valid yang dapat diimpor.');
+    lastAct = `Mengimpor ${added} siswa via CSV`;
+    save(); render(); flash(`${added} siswa berhasil diimpor.`);
+    return;
+  }
+
   if (f.id === 'f-login') {
     const nama = (fd.nama || '').trim();
     const role = (fd.role || '').trim();
-    const valid = verifikasiUndangan(nama, role);
-    if (!valid) {
-      return flash('Nama dan peran ini belum diundang oleh admin.');
+    const check = await verifikasiUndangan(nama, role, fd.pin || '');
+    if (!check.ok) {
+      return flash(check.msg);
     }
-    terapkanSesi(valid);
+    terapkanSesi(check.sesi);
     route = 'beranda';
     init();
     return;
@@ -1150,12 +2492,12 @@ document.addEventListener('submit', e => {
     const role = (fd.role || '').trim();
     if (!nama) return flash('Isi nama dulu.');
     ensureExtra();
+    const pinHash = await hashPin(fd.pin || '');
     const idx = st.akses.findIndex(x => (x.nama || '').trim().toLowerCase() === nama.toLowerCase());
-    if (idx >= 0) {
-      st.akses[idx] = { nama, role };
-    } else {
-      st.akses.push({ nama, role });
-    }
+    const entry = { nama, role, pinHash };
+    if (idx >= 0) st.akses[idx] = entry;
+    else st.akses.push(entry);
+    lastAct = `Mengundang ${nama} sebagai ${ROLE_LABEL[role] || role}${pinHash ? ' (dengan PIN)' : ''}`;
     save();
     render();
     flash(`Undangan ${nama} (${ROLE_LABEL[role] || role}) disimpan.`);
@@ -1168,29 +2510,35 @@ document.addEventListener('submit', e => {
     const s = st.siswa.find(x => x.id === fd.siswa);
     if (!s) return flash('Pilih siswa dulu.');
     s.catatan = (fd.catatan || '').trim();
+    lastAct = `Catatan ${s.nama}: "${s.catatan || '-'}"`;
     save(); render(); flash('Catatan disimpan.');
   }
   if (f.id === 'f-keg') {
     const nama = fd.nama.trim();
     if (!nama) return;
     st.kegiatan.push({ id: uid(), nama, tgl: toIso(fd.tgl) || today() });
+    lastAct = `Menambah kegiatan "${nama}"`;
     save(); render(); flash('Kegiatan ditambahkan.');
   }
   if (f.id === 'f-target') {
     if (!isAdmin()) return flash('Hanya admin yang dapat mengubah target.');
     st.target = { nama: (fd.nama || '').trim(), jumlah: Math.max(0, Math.floor(+fd.jumlah || 0)) };
+    lastAct = `Target kas: ${st.target.nama || 'Dana kas'} (${rp(st.target.jumlah)})`;
     save(); render(); flash('Target disimpan.');
   }
   if (f.id === 'f-siswa') {
     const nama = fd.nama.trim();
     if (!nama) return;
     st.siswa.push({ id: uid(), nama, kelas: fd.kelas });
+    lastAct = `Menambah siswa ${nama} (${fd.kelas})`;
     save(); render(); flash('Siswa ditambahkan.');
   }
   if (f.id === 'f-trx') {
     const jumlah = Math.floor(+fd.jumlah);
     if (!(jumlah > 0)) return flash('Jumlah harus lebih dari nol.');
-    st.trx.push({ id: uid(), tgl: toIso(fd.tgl) || today(), jenis: fd.jenis, keg: fd.keg || '', ket: fd.ket.trim() || (fd.jenis === 'masuk' ? 'Pemasukan' : 'Pengeluaran'), jumlah });
+    const ketFinal = fd.ket.trim() || (fd.jenis === 'masuk' ? 'Pemasukan' : 'Pengeluaran');
+    st.trx.push({ id: uid(), tgl: toIso(fd.tgl) || today(), jenis: fd.jenis, keg: fd.keg || '', ket: ketFinal, jumlah });
+    lastAct = `${fd.jenis === 'masuk' ? 'Pemasukan' : 'Pengeluaran'}: ${ketFinal} (${rp(jumlah)})`;
     save(); render(); flash('Transaksi tersimpan.');
   }
   if (f.id === 'f-set') {
@@ -1199,19 +2547,72 @@ document.addEventListener('submit', e => {
     st.iuran = Math.max(0, Math.floor(+fd.iuran || 0));
     const list = fd.kelas.split(',').map(x => x.trim()).filter(Boolean);
     if (list.length) st.kelasList = [...new Set(list)];
+    lastAct = `Pengaturan: ${st.org}, iuran ${rp(st.iuran)}`;
     save(); render(); flash('Pengaturan disimpan.');
   }
 });
 
 document.addEventListener('input', e => {
+  if (e.target.id === 'card-trans-range') {
+    const val = Math.min(95, Math.max(0, Number(e.target.value) || 0));
+    st.tema = { ...(st.tema || {}), cardTrans: val };
+    document.documentElement.style.setProperty('--card-trans', String(val));
+    const lbl = e.target.closest('label');
+    if (lbl && lbl.firstChild) lbl.firstChild.textContent = `Tingkat transparansi kartu (${val}%)`;
+    const opaquePct = Math.max(0, 100 - val);
+    const sheenAlpha = Math.max(0.04, (0.32 - (val * 0.0022))).toFixed(3);
+    document.querySelectorAll('.card').forEach(c => {
+      if (c.classList.contains('hero')) {
+        c.style.opacity = String(Math.max(0.35, 1 - (val * 0.005)));
+        return;
+      }
+      c.style.background = `linear-gradient(145deg, rgba(255, 255, 255, ${sheenAlpha}), rgba(255, 255, 255, 0.04)), color-mix(in srgb, var(--card) ${opaquePct}%, transparent)`;
+    });
+    return;
+  }
   if (e.target.id === 'search-siswa') {
     qSiswa = e.target.value;
     $('#list-siswa').innerHTML = siswaList();
+  }
+  if (e.target.id === 'search-trx') {
+    qTrx = e.target.value;
+    render();
+    const restoredInput = $('#search-trx');
+    if (restoredInput) {
+      restoredInput.focus();
+      const len = restoredInput.value.length;
+      restoredInput.setSelectionRange(len, len);
+    }
   }
 });
 document.addEventListener('change', e => {
   const id = e.target.id;
   if (id === 'warna-custom') { st.tema = { ...(st.tema || {}), primary: e.target.value }; saveTema(); return; }
+  if (id === 'bg-video-file-input') {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (!/^video\/(mp4|webm|ogg)$/i.test(file.type) && !/\.mp4$/i.test(file.name)) {
+      return flash('Pilih file video berformat MP4.');
+    }
+    const prevUrl = st.tema?.bgVideoUrl || '';
+    if (prevUrl.startsWith('blob:')) {
+      try { URL.revokeObjectURL(prevUrl); } catch (e) {}
+    }
+    const blobUrl = URL.createObjectURL(file);
+    st.tema = { ...(st.tema || {}), bgVideoUrl: blobUrl, bgUrl: '', bgPreset: 'video' };
+    saveTema(`Video "${file.name}" diterapkan.`);
+    return;
+  }
+  if (id === 'bg-overlay-range') {
+    st.tema = { ...(st.tema || {}), bgOverlay: Math.min(85, Math.max(0, Number(e.target.value) || 0)) };
+    saveTema('Kegelapan overlay diperbarui.');
+    return;
+  }
+  if (id === 'card-trans-range') {
+    st.tema = { ...(st.tema || {}), cardTrans: Math.min(95, Math.max(0, Number(e.target.value) || 0)) };
+    saveTema('Transparansi kartu diperbarui.');
+    return;
+  }
   if (id === 'filter-kelas') { fKelas = e.target.value; render(); }
   if (id === 'filter-trx') { fTrx = e.target.value; render(); }
   if (id === 'bulan-lap') { bulanLap = e.target.value; render(); }
