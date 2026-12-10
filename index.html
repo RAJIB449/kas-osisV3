@@ -2081,19 +2081,32 @@ function render() {
   unlockScroll();
   closeDropdownMenu();
   if (!st.user || !st.role) {
-    $('#login').hidden = false;
-    $('#app').hidden = true;
+    const loginEl = $('#login');
+    const appEl = $('#app');
+    if (loginEl) {
+      loginEl.hidden = false;
+      loginEl.style.display = 'grid';
+      enhanceSelects(loginEl);
+    }
+    if (appEl) appEl.hidden = true;
+    applyTema();
     return;
   }
-  $('#login').hidden = true;
-  $('#app').hidden = false;
+  const loginEl = $('#login');
+  const appEl = $('#app');
+  if (loginEl) {
+    loginEl.hidden = true;
+    loginEl.style.display = 'none';
+  }
+  if (appEl) appEl.hidden = false;
   $('#org').textContent = st.org;
   $('#who').textContent = st.user + ' · ' + (ROLE_LABEL[st.role] || st.role);
   const btn = (id, label, icon, br) => `<button data-go="${id}" class="${route === id ? 'active' : ''}">${icon}${br ? '<br>' : ' '}${label}</button>`;
   $('#side').innerHTML = navFor().map(([id, l, i]) => btn(id, l, i, false)).join('');
   $('#bottom').innerHTML = navFor().map(([id, l, i]) => btn(id, l, i, true)).join('');
   if (!navFor().some(x => x[0] === route)) route = 'beranda';
-  $('#view').innerHTML = views[route]();
+  const viewFn = views[route] || vBeranda;
+  $('#view').innerHTML = viewFn();
   if (route === 'beranda') drawChart();
   enhanceSelects($('#view'));
   applyTema();
@@ -2107,10 +2120,21 @@ function render() {
 }
 
 function init() {
-  render();
+  try {
+    render();
+  } catch (err) {
+    console.error('Render error:', err);
+  }
   if (st.user && st.role) {
     $('#view').innerHTML = '<div class="sk"></div><div class="sk"></div>';
-    setTimeout(() => { render(); applyTema(); }, 350);
+    setTimeout(() => {
+      try {
+        render();
+        applyTema();
+      } catch (err) {
+        console.error('Delayed render error:', err);
+      }
+    }, 350);
   }
 }
 
@@ -2690,9 +2714,17 @@ document.addEventListener('change', async e => {
   if (e.target.id === 'kelas-absen') { kelasAbsen = e.target.value; render(); return; }
 });
 
-if (window.Chart) { Chart.defaults.color = '#94a3b8'; Chart.defaults.borderColor = 'rgba(148,163,184,.2)'; }
+if (window.Chart) {
+  Chart.defaults.color = '#94a3b8';
+  Chart.defaults.borderColor = 'rgba(148,163,184,.2)';
+}
 enhanceSelects(document);
-boot();
+boot().catch(err => {
+  console.error('Boot error:', err);
+  try {
+    render();
+  } catch (e) {}
+});
 </script>
 </body>
 </html>
