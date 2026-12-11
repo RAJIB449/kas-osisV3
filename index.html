@@ -2877,8 +2877,6 @@ document.addEventListener('click', async e => {
   }
   if (act === 'hapus-log') {
     if (!isAdmin()) return flash('Hanya admin yang dapat menghapus riwayat aktivitas.');
-    const pinOk = await promptAdminPinModal('Verifikasi PIN Admin', 'Masukkan PIN Admin untuk menghapus riwayat aktivitas audit.');
-    if (!pinOk) return;
     ensureExtra();
     const id = b.dataset.id;
     st.log = st.log.filter(x => x.id !== id);
