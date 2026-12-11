@@ -458,6 +458,46 @@ aside {
   color: var(--blue);
   margin-bottom: 3px;
 }
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+  color: var(--muted);
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent);
+}
+.sync-pill.syncing .sync-dot { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 22%, transparent); }
+.sync-pill.offline .sync-dot { background: var(--bad); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 22%, transparent); }
+.lpj-sign-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+  text-align: center;
+  font-size: .84rem;
+}
+@media (min-width: 700px) {
+  .lpj-sign-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.lpj-sign-line {
+  height: 54px;
+  border-bottom: 1px solid currentColor;
+  margin: 8px auto 6px;
+  max-width: 165px;
+}
 .nav { display: flex; flex-direction: column; gap: 6px; }
 .topbar {
   display: flex;
@@ -913,6 +953,10 @@ th { color: var(--muted); font-weight: 600; font-size: .72rem; }
         <div id="org" style="font-weight:700;font-size:1.05rem;letter-spacing:-.01em"></div>
       </div>
       <div class="right">
+        <button class="sync-pill" id="sync-btn" type="button" data-act="sync-now" title="Klik untuk menyinkronkan data lintas perangkat">
+          <span class="sync-dot"></span>
+          <span id="sync-txt">Tersinkron</span>
+        </button>
         <button class="btn ghost sm" id="logout" type="button" style="color:var(--bad);border-color:color-mix(in srgb, var(--bad) 28%, var(--line))">Keluar</button>
       </div>
     </header>
@@ -1263,14 +1307,7 @@ function vSiswa() {
         <button type="button" class="btn ghost sm" data-act="export-csv-siswa">Unduh CSV siswa</button>
       </div>
     </form>` : '';
-  return `
-    <div class="head">
-      <h1>Siswa <span class="muted">(${st.siswa.length})</span></h1>
-      <div class="ctrl">
-        <input id="search-siswa" placeholder="Cari nama" value="${esc(qSiswa)}" style="width:min(200px,100%);margin:0">
-        ${kelasSelect('filter-kelas', fKelas, true)}
-      </div>
-    </div>
+  const addSiswaBox = canEditData() ? `
     <form id="f-siswa" class="card">
       <h2>Tambah siswa</h2>
       <div class="row2">
@@ -1282,7 +1319,17 @@ function vSiswa() {
     <form id='f-catatan' class='card'><h2>Catatan siswa</h2>
       <div class='row2'><label>Siswa<select name='siswa'>${[...st.siswa].sort((a, b) => a.nama.localeCompare(b.nama)).map(s => `<option value='${s.id}'>${esc(s.nama)} (${esc(s.kelas)})</option>`).join('')}</select></label>
       <label>Catatan<input name='catatan' placeholder='Mis. cicilan disepakati per minggu'></label></div>
-      <button class='btn'>Simpan catatan</button></form>
+      <button class='btn'>Simpan catatan</button></form>` : `
+    <div class="card"><p class="muted" style="margin:0">Mode lihat saja (${esc(ROLE_LABEL[st.role] || st.role)}). Perubahan data siswa hanya dapat dilakukan oleh Admin atau Sekretaris.</p></div>`;
+  return `
+    <div class="head">
+      <h1>Siswa <span class="muted">(${st.siswa.length})</span></h1>
+      <div class="ctrl">
+        <input id="search-siswa" placeholder="Cari nama" value="${esc(qSiswa)}" style="width:min(200px,100%);margin:0">
+        ${kelasSelect('filter-kelas', fKelas, true)}
+      </div>
+    </div>
+    ${addSiswaBox}
     ${csvBox}
     <div class="card"><h2>Status iuran ${bLabel(bKey())}</h2><div id="list-siswa">${siswaList()}</div></div>`;
 }
@@ -1296,20 +1343,23 @@ function vAbsensi() {
   const b = bKeyOf(tglAbsen);
   const rows = list.map(s => {
     const paid = paidOf(s.id, b), sisa = sisaOf(s.id, b);
+    const absenBtns = canAbsen()
+      ? Object.entries(ABSEN).map(([c, l]) => `<button class="seg ${ab[s.id] === c ? 'on' : ''}" data-act="hadir" data-id="${s.id}" data-code="${c}">${c} ${l}</button>`).join('')
+      : `<span class="pill">${ab[s.id] ? `${ab[s.id]} · ${ABSEN[ab[s.id]]}` : 'Belum diabsen'}</span>`;
+    const payCtrls = canMoney() ? `
+        <input type="number" min="1" class="amt" data-amt="${s.id}" placeholder="Nominal">
+        <button class="btn sm" data-act="catat" data-id="${s.id}" data-b="${b}">Catat</button>
+        ${sisa > 0 ? `<button class="btn sm ghost" data-act="lunasi" data-id="${s.id}" data-b="${b}">Lunasi</button>` : ''}` : '';
     return `
     <div class="arow">
       <div class="row" style="border:0;padding:0">
         <div><b>${esc(s.nama)}</b> <small class="muted">${esc(s.kelas)}</small></div>
         ${pillOf(s.id, b)}
       </div>
-      <div class="ctrl">
-        ${Object.entries(ABSEN).map(([c, l]) => `<button class="seg ${ab[s.id] === c ? 'on' : ''}" data-act="hadir" data-id="${s.id}" data-code="${c}">${c} ${l}</button>`).join('')}
-      </div>
+      <div class="ctrl">${absenBtns}</div>
       <div class="ctrl">
         <small class="muted">Bayar ${rp(paid)} · sisa ${rp(sisa)}</small>
-        <input type="number" min="1" class="amt" data-amt="${s.id}" placeholder="Nominal">
-        <button class="btn sm" data-act="catat" data-id="${s.id}" data-b="${b}">Catat</button>
-        ${sisa > 0 ? `<button class="btn sm ghost" data-act="lunasi" data-id="${s.id}" data-b="${b}">Lunasi</button>` : ''}
+        ${payCtrls}
       </div>
     </div>`;
   }).join('');
@@ -1336,6 +1386,9 @@ function vAbsensi() {
 }
 
 function vTransaksi() {
+  if (!canMoney()) {
+    return `<div class="head"><h1>Transaksi</h1></div><div class="card"><p class="muted" style="margin:0">Akses dibatasi. Halaman pencatatan dan perubahan transaksi hanya tersedia untuk <b>Admin</b> dan <b>Bendahara</b>.</p></div>`;
+  }
   const list = st.trx
     .filter(t => {
       if (fTrx !== 'semua' && t.jenis !== fTrx) return false;
@@ -1390,6 +1443,18 @@ function vLaporan() {
   }), { n: 0, L: 0, S: 0, B: 0, terkumpul: 0, tunggakan: 0 });
   const debtors = st.siswa.map(s => ({ s, sisa: sisaOf(s.id, bulanLap) })).filter(x => x.sisa > 0).sort((a, b) => b.sisa - a.sisa);
   const pct = tot.n ? Math.round(tot.L / tot.n * 100) : 0;
+  const trxBulan = st.trx.filter(t => t.tgl.startsWith(bulanLap));
+  const keluarBulan = trxBulan.filter(t => t.jenis === 'keluar');
+  const masukBulan = trxBulan.filter(t => t.jenis === 'masuk');
+  const lpjKegRows = st.kegiatan.map(kg => {
+    const biaya = keluarBulan.filter(t => t.keg === kg.id).reduce((s, t) => s + t.jumlah, 0);
+    return biaya > 0 ? `<tr><td><b>${esc(kg.nama)}</b></td><td class="nw">${tglLabel(kg.tgl)}</td><td class="r bad">${rp(biaya)}</td></tr>` : '';
+  }).filter(Boolean).join('');
+  const keluarUmum = keluarBulan.filter(t => !t.keg).reduce((s, t) => s + t.jumlah, 0);
+  const ketuaNama = (st.akses.find(x => x.role === 'admin')?.nama) || 'Ketua OSIS';
+  const bendaharaNama = (st.akses.find(x => x.role === 'bendahara')?.nama) || 'Bendahara OSIS';
+  const sekretarisNama = (st.akses.find(x => x.role === 'sekretaris')?.nama) || 'Sekretaris OSIS';
+  const pembinaNama = (st.akses.find(x => x.role === 'pembina')?.nama) || 'Pembina OSIS';
   return `
     <div class="head"><h1>Laporan</h1><select id="bulan-lap" style="width:auto">${opts}</select></div>
     <div class="stats">
@@ -1411,6 +1476,35 @@ function vLaporan() {
       <div class="bar"><i style="width:${pct}%"></i></div>
     </div>
     <div class="card">
+      <h2>Rekap Laporan Pertanggungjawaban (LPJ) · ${bLabel(bulanLap)}</h2>
+      <p class="muted" style="margin-top:0">Ringkasan resmi pertanggungjawaban pemasukan dan realisasi anggaran kegiatan ${esc(st.org)}.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Uraian Pertanggungjawaban</th><th class="r">Jumlah</th></tr></thead>
+        <tbody>
+          <tr><td>Saldo awal sebelum ${bLabel(bulanLap)}</td><td class="r">${rp(saldo() - (m - k))}</td></tr>
+          <tr><td>Total pemasukan kas (${masukBulan.length} transaksi)</td><td class="r ok">+ ${rp(m)}</td></tr>
+          <tr><td>Total realisasi pengeluaran (${keluarBulan.length} transaksi)</td><td class="r bad">- ${rp(k)}</td></tr>
+          <tr><td><b>Surplus / Defisit periode ${bLabel(bulanLap)}</b></td><td class="r"><b>${rp(m - k)}</b></td></tr>
+          <tr><td><b>Saldo akhir kas per akhir laporan</b></td><td class="r"><b>${rp(saldo())}</b></td></tr>
+        </tbody>
+      </table></div>
+      <h2 style="margin-top:16px">Realisasi Pengeluaran per Kegiatan</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Nama Kegiatan / Pos Anggaran</th><th>Tanggal</th><th class="r">Realisasi</th></tr></thead>
+        <tbody>
+          ${lpjKegRows}
+          ${keluarUmum > 0 ? `<tr><td>Pengeluaran operasional umum</td><td class="nw">${bLabel(bulanLap)}</td><td class="r bad">${rp(keluarUmum)}</td></tr>` : ''}
+          ${(!lpjKegRows && keluarUmum === 0) ? '<tr><td colspan="3" class="muted">Belum ada realisasi pengeluaran pada periode ini.</td></tr>' : ''}
+        </tbody>
+      </table></div>
+      <div class="lpj-sign-grid">
+        <div><div>Mengetahui,<br>Pembina OSIS</div><div class="lpj-sign-line"></div><b>${esc(pembinaNama)}</b></div>
+        <div><div>Menyetujui,<br>Ketua OSIS</div><div class="lpj-sign-line"></div><b>${esc(ketuaNama)}</b></div>
+        <div><div>Sekretaris OSIS</div><div class="lpj-sign-line"></div><b>${esc(sekretarisNama)}</b></div>
+        <div><div>Bendahara OSIS</div><div class="lpj-sign-line"></div><b>${esc(bendaharaNama)}</b></div>
+      </div>
+    </div>
+    <div class="card">
       <h2>Daftar tunggakan (${debtors.length} siswa)</h2>
       <div class="actions"><button class="btn ghost sm" data-act="ingat">Salin pengingat</button></div>
       ${debtors.length ? debtors.map(x => `<div class="row"><div><b>${esc(x.s.nama)}</b><br><small class="muted">${esc(x.s.kelas)}</small></div><span class="warn">${rp(x.sisa)}</span></div>`).join('') : '<p class="muted">Tidak ada tunggakan. Semua siswa sudah lunas.</p>'}
@@ -1421,8 +1515,8 @@ function vLaporan() {
     </div>
     ${vLog()}
     <div class="actions no-print">
-      <button class="btn" data-act="cetak">Cetak laporan</button>
-      <button class="btn ghost" data-act="salin">Salin ringkasan</button>
+      <button class="btn" data-act="cetak">Cetak laporan &amp; LPJ</button>
+      <button class="btn ghost" data-act="salin">Salin ringkasan LPJ</button>
       <button class="btn ghost" data-act="tabel">Salin tabel (Excel)</button>
     </div>`;
 }
@@ -1704,11 +1798,16 @@ function vTema() {
 function vAlat() {
   const kb = (new TextEncoder().encode(JSON.stringify(payloadState())).length / 1024).toFixed(1);
   const kelasOpts = st.kelasList.map(k => `<option>${esc(k)}</option>`).join('');
-  const info = `<div class="card"><h2>Ringkasan data</h2>
-    <div class="stats">${stat('Siswa', String(st.siswa.length))}${stat('Transaksi', String(st.trx.length))}${stat('Hari absensi', String(Object.keys(st.absen).length))}${stat('Ukuran data', kb + ' KB')}</div></div>`;
-  const backup = `<div class="card"><h2>Cadangan data</h2>
-    <p class="muted">Salin seluruh data kas ke clipboard, lalu simpan di catatan atau pesan Anda.</p>
-    <div class="actions"><button class="btn" data-act="cadangan-salin">Salin cadangan</button></div></div>`;
+  const info = `<div class="card"><h2>Sinkronisasi &amp; Ringkasan Data</h2>
+    <p class="muted" style="margin-top:0">Status cloud lintas perangkat: <b>${esc(lastSyncLabel)}</b></p>
+    <div class="stats">${stat('Siswa', String(st.siswa.length))}${stat('Transaksi', String(st.trx.length))}${stat('Hari absensi', String(Object.keys(st.absen).length))}${stat('Ukuran data', kb + ' KB')}</div>
+    <div class="actions"><button type="button" class="btn sm" data-act="sync-now">Sinkronkan lintas perangkat sekarang</button></div></div>`;
+  const backup = `<div class="card"><h2>Cadangan Data (Backup)</h2>
+    <p class="muted">Unduh file cadangan <code>.json</code> ke perangkat Anda atau salin teks cadangan untuk disimpan secara aman.</p>
+    <div class="actions">
+      <button type="button" class="btn" data-act="cadangan-unduh">Unduh file cadangan (.json)</button>
+      <button type="button" class="btn ghost" data-act="cadangan-salin">Salin teks cadangan</button>
+    </div></div>`;
   const pindah = isAdmin() ? `<div class="card"><h2>Pindah kelas massal</h2>
     <p class="muted">Untuk kenaikan kelas. Semua siswa di kelas asal dipindahkan ke kelas tujuan.</p>
     <div class="row2"><label>Dari kelas<select id="pk-asal">${kelasOpts}</select></label><label>Ke kelas<select id="pk-tujuan">${kelasOpts}</select></label></div>
@@ -1717,15 +1816,32 @@ function vAlat() {
     <p class="muted">Hapus catatan absensi sebelum tanggal tertentu. Pembayaran tidak ikut terhapus.</p>
     <label>Hapus absensi sebelum<input id="absen-sebelum" value="${tglLabel(today())}" placeholder="DD-MM-YYYY" inputmode="numeric"></label>
     <div class="actions"><button class="btn ghost" data-act="bersih-absen">Bersihkan</button></div></div>` : '';
-  const restore = isAdmin() ? `<div class="card"><h2>Pulihkan dari cadangan</h2>
-    <p class="muted">Tempel teks cadangan di bawah. Semua data saat ini akan diganti.</p>
-    <textarea id="restore-txt" rows="3" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:.8rem"></textarea>
-    <div class="actions"><button class="btn danger" data-act="pulihkan">Pulihkan</button></div></div>` : '';
+  const restore = isAdmin() ? `<div class="card"><h2>Pulihkan dari Cadangan (Restore)</h2>
+    <p class="muted">Pilih file cadangan <code>.json</code> atau tempel teks cadangan di bawah. Seluruh data saat ini akan diganti &amp; disinkronkan ke cloud.</p>
+    <label>Unggah file cadangan (.json)
+      <input id="restore-file" type="file" accept="application/json,.json" style="padding:8px">
+    </label>
+    <textarea id="restore-txt" rows="3" placeholder="Atau tempel teks JSON cadangan di sini..." style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:.8rem"></textarea>
+    <div class="actions"><button type="button" class="btn danger" data-act="pulihkan">Pulihkan cadangan</button></div></div>` : '';
   return info + backup + pindah + bersih + restore;
 }
 
 // ---------- Database (Supabase) ----------
 let dbReady = false, syncTimer = null, rtChannel = null, pollTimer = null;
+let syncStatus = 'offline', lastSyncLabel = 'Mode lokal (belum tersambung)';
+
+function setSyncStatus(state, text) {
+  syncStatus = state;
+  if (text) lastSyncLabel = text;
+  const pill = $('#sync-btn');
+  const txt = $('#sync-txt');
+  if (pill) {
+    pill.classList.remove('syncing', 'offline');
+    if (state === 'syncing') pill.classList.add('syncing');
+    if (state === 'offline') pill.classList.add('offline');
+  }
+  if (txt && text) txt.textContent = text;
+}
 
 function hasWebSocketSupport() {
   if (isSandboxedFrame()) return false;
@@ -1759,13 +1875,17 @@ async function applyRemoteSnapshot(remote) {
 }
 
 async function loadFromDb() {
+  setSyncStatus('syncing', 'Menyinkronkan...');
   const { data, error } = await sb
     .from("kas_osis_state")
     .select("data")
     .eq("id", ROW_ID)
     .maybeSingle();
 
-  if (error) throw error;
+  if (error) {
+    setSyncStatus('offline', 'Offline (Lokal)');
+    throw error;
+  }
 
   const curUser = st.user;
   const curRole = st.role;
@@ -1774,6 +1894,7 @@ async function loadFromDb() {
     st = { ...fresh(), ...data.data, user: curUser, role: curRole };
     ensureExtra();
     try { localStorage.setItem(KEY, JSON.stringify({ ...payloadState(), user: '', role: '' })); } catch (e) {}
+    setSyncStatus('ok', 'Tersinkron ' + new Date().toTimeString().slice(0, 5));
     return true;
   }
 
@@ -1784,7 +1905,11 @@ async function loadFromDb() {
 }
 
 async function flushToDb() {
-  if (!dbReady) return;
+  if (!dbReady) {
+    setSyncStatus('offline', 'Mode Lokal');
+    return;
+  }
+  setSyncStatus('syncing', 'Menyimpan...');
   const { error } = await sb
     .from("kas_osis_state")
     .upsert(
@@ -1794,7 +1919,10 @@ async function flushToDb() {
 
   if (error) {
     console.error("Supabase save error:", error.message);
+    setSyncStatus('offline', 'Gagal sinkron');
     flash("Gagal menyimpan ke Supabase.");
+  } else {
+    setSyncStatus('ok', 'Tersinkron ' + new Date().toTimeString().slice(0, 5));
   }
 }
 
@@ -2072,6 +2200,7 @@ const ROLE_LABEL = {
   sekretaris: 'Sekretaris', anggota: 'Anggota OSIS', pembina: 'Pembina'
 };
 const canMoney = () => st.role === 'admin' || st.role === 'bendahara';
+const canAbsen = () => ['admin', 'bendahara', 'sekretaris'].includes(st.role);
 const NAV_ROLE = {
   bendahara: ['beranda', 'siswa', 'absensi', 'transaksi', 'laporan', 'pengaturan'],
   sekretaris: ['beranda', 'siswa', 'absensi', 'pengaturan'],
@@ -2079,8 +2208,7 @@ const NAV_ROLE = {
   pembina: ['beranda', 'siswa', 'absensi', 'laporan', 'pengaturan']
 };
 const navFor = () => NAV.filter(([id]) => !NAV_ROLE[st.role] || NAV_ROLE[st.role].includes(id));
-const canEditData = () => !['anggota', 'pembina'].includes(st.role);
-
+const canEditData = () => ['admin', 'sekretaris'].includes(st.role);
 function vAkses() {
   if (!isAdmin()) return '';
   ensureExtra();
@@ -2309,6 +2437,7 @@ function render() {
   }
   $('#org').textContent = st.org;
   $('#who').textContent = st.user + ' · ' + (ROLE_LABEL[st.role] || st.role);
+  setSyncStatus(syncStatus, lastSyncLabel);
   const btn = (id, label, icon, br) => `<button data-go="${id}" class="${route === id ? 'active' : ''}">${icon}${br ? '<br>' : ' '}${label}</button>`;
   $('#side').innerHTML = navFor().map(([id, l, i]) => btn(id, l, i, false)).join('');
   $('#bottom').innerHTML = navFor().map(([id, l, i]) => btn(id, l, i, true)).join('');
@@ -2397,6 +2526,18 @@ document.addEventListener('click', async e => {
   if (!b) return;
   const act = b.dataset.act;
   lastAct = LOG_LABEL[act] || '';
+  if (act === 'sync-now') {
+    if (!dbReady) return flash('Mode lokal aktif (konfigurasi cloud tidak tersedia).');
+    try {
+      await loadFromDb();
+      applyTema();
+      render();
+      flash('Data berhasil disinkronkan lintas perangkat.');
+    } catch (err) {
+      flash('Gagal menyinkronkan data. Periksa koneksi internet.');
+    }
+    return;
+  }
   if (act === 'warna') { st.tema = { ...(st.tema || {}), primary: b.dataset.c }; saveTema(); return; }
   if (act === 'mode') { st.tema = { ...(st.tema || {}), mode: b.dataset.m }; saveTema(); return; }
   if (act === 'bg-preset') {
@@ -2550,17 +2691,23 @@ document.addEventListener('click', async e => {
       { lunas: 'Lunas', sebagian: 'Sebagian', belum: 'Belum bayar' }[statusOf(s.id, bulanLap)],
       paidOf(s.id, bulanLap), sisaOf(s.id, bulanLap)
     ].join('\t'));
-    const text = ['Nama\tKelas\tStatus\tDibayar\tSisa', ...isi].join('\n');
-    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => flash('Tabel disalin. Tempel di Excel.'), () => flash('Gagal menyalin.'));
+    const txt = ['Nama\tKelas\tStatus\tDibayar\tSisa', ...isi].join('\n');
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => flash('Tabel disalin untuk Excel.'), () => flash('Gagal menyalin.'));
     else flash('Penyalinan tidak didukung di browser ini.');
     return;
   }
-  if (act === 'ingat') {
-    const deb = st.siswa.map(s => ({ s, sisa: sisaOf(s.id, bulanLap) })).filter(x => x.sisa > 0);
-    if (!deb.length) return flash('Tidak ada tunggakan.');
-    const lines = deb.map(x => `- ${x.s.nama} (${x.s.kelas}): ${rp(x.sisa)}`).join('\n');
-    const text = `Pengingat iuran ${bLabel(bulanLap)} - ${st.org}\n${lines}\nMohon segera dilunasi. Terima kasih.`;
-    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => flash('Pengingat disalin.'), () => flash('Gagal menyalin.'));
+  if (act === 'cadangan-unduh') {
+    const payload = JSON.stringify({ exportedAt: new Date().toISOString(), app: 'Kas OSIS SMPN', state: payloadState() }, null, 2);
+    const blob = new Blob([payload], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `cadangan-kas-osis-${today()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+    flash('File cadangan (.json) berhasil diunduh.');
     return;
   }
   if (act === 'cadangan-salin') {
@@ -2603,8 +2750,9 @@ document.addEventListener('click', async e => {
     }
     if (act === 'pulihkan') {
       const raw = document.querySelector('#restore-txt').value.trim();
-      let d;
-      try { d = JSON.parse(raw); } catch (err) { return flash('Teks cadangan tidak valid.'); }
+      let parsed;
+      try { parsed = JSON.parse(raw); } catch (err) { return flash('Teks cadangan tidak valid.'); }
+      const d = parsed && parsed.state ? parsed.state : parsed;
       if (!d || !Array.isArray(d.siswa) || !Array.isArray(d.trx)) return flash('Format cadangan tidak dikenali.');
       const ok = await confirmModal({
         title: 'Pulihkan cadangan data',
@@ -2620,6 +2768,7 @@ document.addEventListener('click', async e => {
     }
   }
 
+  if (act === 'hadir' && !canAbsen()) return flash('Peran Anda hanya dapat melihat absensi.');
   if ((act === 'catat' || act === 'lunasi' || act === 'hapus-trx') && !canMoney()) return flash('Hanya bendahara dan admin yang dapat mengubah keuangan.');
   if (act === 'hadir') {
     const ab = st.absen[tglAbsen] || {};
@@ -2693,8 +2842,8 @@ document.addEventListener('click', async e => {
     const m = sumBulan('masuk', bulanLap), k = sumBulan('keluar', bulanLap);
     const n = st.siswa.length, L = st.siswa.filter(s => statusOf(s.id, bulanLap) === 'lunas').length;
     const tunggakan = st.siswa.reduce((s, x) => s + sisaOf(x.id, bulanLap), 0);
-    const text = `Laporan ${bLabel(bulanLap)} - ${st.org}\nPemasukan: ${rp(m)}\nPengeluaran: ${rp(k)}\nSaldo: ${rp(m - k)}\nLunas: ${L}/${n} siswa\nTunggakan: ${rp(tunggakan)}`;
-    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => flash('Ringkasan disalin.'), () => flash('Gagal menyalin.'));
+    const text = `LAPORAN PERTANGGUNGJAWABAN (LPJ) KAS ${st.org.toUpperCase()}\nPeriode: ${bLabel(bulanLap)}\n- Pemasukan: ${rp(m)}\n- Pengeluaran: ${rp(k)}\n- Surplus/Defisit: ${rp(m - k)}\n- Saldo Akhir Kas: ${rp(saldo())}\n- Kepatuhan Iuran: ${L}/${n} siswa lunas\n- Total Tunggakan: ${rp(tunggakan)}`;
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => flash('Ringkasan LPJ disalin.'), () => flash('Gagal menyalin.'));
     else flash('Penyalinan tidak didukung di browser ini.');
   }
 });
@@ -2928,16 +3077,17 @@ document.addEventListener('change', async e => {
     saveTema(`Video "${file.name || 'MP4'}" diterapkan.`);
     return;
   }
-  if (e.target.id === 'bg-overlay-range') {
-    const val = Math.min(85, Math.max(0, Number(e.target.value) || 0));
-    st.tema = { ...(st.tema || {}), bgOverlay: val };
-    saveTema('Kegelapan overlay diperbarui.');
-    return;
-  }
-  if (e.target.id === 'card-trans-range') {
-    const val = Math.min(95, Math.max(0, Number(e.target.value) || 0));
-    st.tema = { ...(st.tema || {}), cardTrans: val };
-    saveTema('Transparansi kartu diperbarui.');
+  if (e.target.id === 'restore-file') {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const txt = await file.text();
+      const box = $('#restore-txt');
+      if (box) box.value = txt;
+      flash(`File "${file.name}" dimuat. Klik "Pulihkan cadangan" untuk menerapkan.`);
+    } catch (err) {
+      flash('Gagal membaca file cadangan.');
+    }
     return;
   }
   if (e.target.id === 'filter-kelas') { fKelas = e.target.value; render(); return; }
