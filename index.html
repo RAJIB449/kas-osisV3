@@ -85,11 +85,13 @@ html, body {
 .sw.on { border-color: var(--text); box-shadow: 0 0 0 2px var(--card) inset; }
 
 .bg-sw {
-  min-width: 72px;
-  height: 44px;
-  padding: 0 10px;
-  border-radius: 12px;
+  min-width: 104px;
+  height: 54px;
+  padding: 5px 10px 5px 6px;
+  gap: 8px;
+  border-radius: 14px;
   border: 2px solid var(--line);
+  background: color-mix(in srgb, var(--card) 72%, transparent);
   cursor: pointer;
   font: inherit;
   font-size: .78rem;
@@ -97,11 +99,22 @@ html, body {
   color: var(--text);
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  transition: transform .15s, border-color .2s, box-shadow .2s;
+  justify-content: flex-start;
+  transition: transform .18s cubic-bezier(.2,.8,.2,1), border-color .2s, box-shadow .2s, background .2s;
 }
+.bg-sw:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--blue) 55%, var(--line)); }
 .bg-sw:active { transform: scale(.95); }
-.bg-sw.on { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(37,99,235,.22); }
+.bg-sw.on { border-color: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 24%, transparent); background: color-mix(in srgb, var(--blue) 10%, var(--card)); }
+.bg-thumb {
+  width: 34px;
+  height: 38px;
+  border-radius: 9px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255,255,255,.35);
+  box-shadow: 0 2px 6px rgba(15,23,42,.18);
+  position: relative;
+  overflow: hidden;
+}
 .bg-glass {
   backdrop-filter: blur(12px) saturate(140%);
   -webkit-backdrop-filter: blur(12px) saturate(140%);
@@ -389,16 +402,60 @@ aside {
 }
 
 .brand { font-weight: 700; color: var(--blue); font-size: 1.15rem; padding: 0 12px 18px; }
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--blue), color-mix(in srgb, var(--blue) 60%, #38bdf8));
+  color: #ffffff;
+  font-weight: 800;
+  font-size: .85rem;
+  letter-spacing: .5px;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--blue) 35%, transparent);
+  flex-shrink: 0;
+}
+.role-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--blue) 12%, transparent);
+  color: var(--blue);
+  margin-bottom: 3px;
+}
 .nav { display: flex; flex-direction: column; gap: 4px; }
 .topbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 20px 0;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+@media (min-width: 900px) {
+  .topbar {
+    padding: 16px 24px 8px;
+    border-bottom: 0;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 main {
-  padding: 12px 20px 110px;
+  padding: 12px 14px 96px;
   max-width: 1040px;
   width: 100%;
   margin: 0 auto;
@@ -460,8 +517,17 @@ nav.bottom [data-go] { flex: 1; text-align: center; font-size: .72rem; padding: 
   to { opacity: 1; transform: none; }
 }
 
-.hero .muted { color: rgba(255,255,255,.88); }
-.hero h1 { font-size: 2.1rem; margin: 6px 0; }
+.hero {
+  background:
+    radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.28) 0, transparent 42%),
+    radial-gradient(circle at 12% 90%, rgba(255, 255, 255, 0.16) 0, transparent 48%),
+    linear-gradient(135deg, color-mix(in srgb, var(--blue) calc(100% - var(--card-trans, 48) * 0.55%), transparent), color-mix(in srgb, var(--blue2) 65%, #38bdf8)) !important;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--blue) 28%, rgba(15, 23, 42, 0.16));
+}
+.hero .muted { color: rgba(255,255,255,.9); }
+.hero h1 { font-size: 2.2rem; margin: 6px 0; letter-spacing: -.02em; }
 
 .stats {
   display: grid;
@@ -469,7 +535,13 @@ nav.bottom [data-go] { flex: 1; text-align: center; font-size: .72rem; padding: 
   gap: 12px;
   margin-bottom: 16px;
 }
-.stat { margin: 0; }
+.stat {
+  margin: 0;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.stat:hover {
+  transform: translateY(-2px);
+}
 .stat b { display: block; font-size: 1.2rem; margin-top: 4px; }
 
 .row {
@@ -617,10 +689,33 @@ th { color: var(--muted); font-weight: 600; font-size: .72rem; }
 
 .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 
+@media (max-width: 600px) {
+  h1 { font-size: 1.28rem; }
+  .hero { padding: 16px 14px; }
+  .hero h1 { font-size: 1.68rem; }
+  .card { padding: 13px; border-radius: 16px; margin-bottom: 12px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 12px; }
+  .stat { padding: 12px; }
+  .stat b { font-size: 1.04rem; }
+  .row { padding: 11px 0; gap: 8px; }
+  .arow { padding: 11px 0; gap: 9px; }
+  .head { margin: 4px 0 14px; gap: 8px; }
+  input, select, .sel-btn { font-size: 16px; min-height: 42px; }
+  .btn { min-height: 40px; }
+  .btn.sm { min-height: 36px; padding: 8px 11px; }
+  .seg { min-height: 36px; padding: 7px 10px; }
+  .ico { padding: 8px 9px; min-height: 34px; }
+  .amt { width: 100%; max-width: 150px; }
+  .dd-menu { max-width: calc(100vw - 20px); max-height: 50dvh; }
+  .kw { margin: 10px; padding: 16px; max-height: 86dvh; }
+  .chartbox { height: 205px; }
+  #toast { max-width: calc(100vw - 28px); white-space: normal; text-align: center; line-height: 1.35; }
+}
+
 #toast {
   position: fixed;
   left: 50%;
-  bottom: 96px;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   transform: translate(-50%, 20px);
   background: var(--text);
   color: var(--bg);
@@ -726,16 +821,23 @@ th { color: var(--muted); font-weight: 600; font-size: .72rem; }
 
 <div id="app" class="app" hidden>
   <aside>
-    <div class="brand">Kas OSIS SMPN</div>
+    <div class="brand">
+      <div class="brand-badge">
+        <span class="brand-icon">OS</span>
+        <span>Kas OSIS SMPN</span>
+      </div>
+    </div>
     <nav class="nav" id="side"></nav>
   </aside>
   <div class="main-col">
     <header class="topbar">
       <div>
-        <div class="muted" id="who"></div>
-        <div id="org" style="font-weight:600"></div>
+        <div class="role-chip" id="who"></div>
+        <div id="org" style="font-weight:700;font-size:1.05rem;letter-spacing:-.01em"></div>
       </div>
-      <button class="ico" id="logout" type="button">Keluar</button>
+      <div class="right">
+        <button class="btn ghost sm" id="logout" type="button" style="color:var(--bad);border-color:color-mix(in srgb, var(--bad) 28%, var(--line))">Keluar</button>
+      </div>
     </header>
     <main id="view"></main>
   </div>
@@ -1272,14 +1374,22 @@ function vPengaturan() {
       <button class="btn danger" data-act="reset">Reset data</button>
     </div>`;
 }
-
-const PRESET = [['#2563eb', 'Biru'], ['#16a34a', 'Hijau'], ['#7c3aed', 'Ungu'], ['#dc2626', 'Merah'], ['#ea580c', 'Oranye'], ['#0d9488', 'Teal']];
+const PRESET = [['#2563eb', 'Biru'], ['#16a34a', 'Hijau'], ['#7c3aed', 'Ungu'], ['#dc2626', 'Merah'], ['#ea580c', 'Oranye'], ['#0d9488', 'Teal'], ['#64748b', 'Abu-abu']];
 const BG_PRESET = [
-  ['default', 'Bawaan', ''],
-  ['grid', 'Kotak Halus', 'radial-gradient(circle at 1px 1px, rgba(100,116,139,.18) 1px, transparent 0)'],
-  ['aurora', 'Fajar Biru', 'radial-gradient(at 15% 15%, rgba(37,99,235,.16) 0, transparent 50%), radial-gradient(at 85% 20%, rgba(14,165,233,.14) 0, transparent 50%)'],
-  ['warm', 'Hangat', 'radial-gradient(at 20% 10%, rgba(245,158,11,.15) 0, transparent 50%), radial-gradient(at 80% 80%, rgba(234,88,12,.12) 0, transparent 50%)'],
-  ['mint', 'Segar', 'radial-gradient(at 15% 20%, rgba(16,185,129,.15) 0, transparent 50%), radial-gradient(at 85% 75%, rgba(20,184,166,.12) 0, transparent 50%)']
+  ['default', 'Bawaan', '', 'linear-gradient(135deg, #e2e8f0, #f8fafc)', 'cover'],
+  ['gray', 'Abu-abu Klasik', 'radial-gradient(at 18% 20%, rgba(100,116,139,.24) 0, transparent 52%), radial-gradient(at 84% 78%, rgba(148,163,184,.22) 0, transparent 52%), linear-gradient(135deg, rgba(203,213,225,.22), rgba(100,116,139,.14))', 'linear-gradient(135deg, #94a3b8, #cbd5e1, #64748b)', 'cover'],
+  ['slate', 'Slate Mist', 'radial-gradient(at 15% 22%, rgba(71,85,105,.38) 0, transparent 54%), radial-gradient(at 85% 26%, rgba(148,163,184,.30) 0, transparent 52%), radial-gradient(at 50% 88%, rgba(51,65,85,.32) 0, transparent 58%)', 'linear-gradient(135deg, #475569, #94a3b8, #334155)', 'cover'],
+  ['grid', 'Kotak Halus', 'linear-gradient(to right, rgba(37,99,235,.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(37,99,235,.09) 1px, transparent 1px)', 'linear-gradient(135deg, #dbeafe, #eff6ff)', '24px 24px'],
+  ['dots', 'Polkadot', 'radial-gradient(rgba(37,99,235,.26) 1.6px, transparent 1.6px), radial-gradient(rgba(16,185,129,.22) 1.6px, transparent 1.6px)', 'radial-gradient(circle at 30% 30%, #60a5fa, #34d399)', '24px 24px'],
+  ['diag', 'Garis Miring', 'repeating-linear-gradient(135deg, rgba(37,99,235,.10) 0, rgba(37,99,235,.10) 9px, transparent 9px, transparent 24px)', 'repeating-linear-gradient(135deg, #3b82f6 0, #3b82f6 5px, #bfdbfe 5px, #bfdbfe 12px)', 'auto'],
+  ['ocean-wave', 'Ombak Biru', 'radial-gradient(at 10% 15%, rgba(14,165,233,.42) 0, transparent 50%), radial-gradient(at 88% 82%, rgba(37,99,235,.38) 0, transparent 52%), linear-gradient(125deg, rgba(56,189,248,.22), rgba(29,78,216,.24))', 'linear-gradient(135deg, #0284c7, #38bdf8, #1d4ed8)', 'cover'],
+  ['aurora', 'Aurora Biru', 'radial-gradient(at 12% 18%, rgba(37,99,235,.40) 0, transparent 52%), radial-gradient(at 88% 22%, rgba(6,182,212,.36) 0, transparent 52%), radial-gradient(at 52% 92%, rgba(129,140,248,.34) 0, transparent 58%)', 'linear-gradient(135deg, #2563eb, #06b6d4, #818cf8)', 'cover'],
+  ['rainbow-flow', 'Aurora Pelangi', 'radial-gradient(at 18% 22%, rgba(236,72,153,.34) 0, transparent 50%), radial-gradient(at 82% 24%, rgba(56,189,248,.34) 0, transparent 50%), radial-gradient(at 50% 85%, rgba(16,185,129,.30) 0, transparent 55%)', 'linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4, #10b981)', 'cover'],
+  ['sunset', 'Sunset Glow', 'radial-gradient(at 15% 20%, rgba(251,146,60,.42) 0, transparent 52%), radial-gradient(at 85% 25%, rgba(244,63,94,.34) 0, transparent 52%), linear-gradient(135deg, rgba(251,191,36,.22), rgba(244,63,94,.22))', 'linear-gradient(135deg, #fb923c, #f43f5e, #facc15)', 'cover'],
+  ['lavender', 'Lavender Mesh', 'radial-gradient(at 18% 18%, rgba(168,85,247,.40) 0, transparent 52%), radial-gradient(at 82% 78%, rgba(236,72,153,.32) 0, transparent 52%), radial-gradient(at 65% 25%, rgba(99,102,241,.26) 0, transparent 50%)', 'linear-gradient(135deg, #a855f7, #ec4899, #818cf8)', 'cover'],
+  ['mint', 'Emerald Wave', 'radial-gradient(at 15% 20%, rgba(16,185,129,.38) 0, transparent 52%), radial-gradient(at 85% 75%, rgba(20,184,166,.32) 0, transparent 52%), radial-gradient(at 55% 50%, rgba(132,204,22,.20) 0, transparent 55%)', 'linear-gradient(135deg, #10b981, #14b8a6, #84cc16)', 'cover'],
+  ['cyber', 'Neon Pulse', 'radial-gradient(at 20% 20%, rgba(217,70,239,.34) 0, transparent 50%), radial-gradient(at 80% 30%, rgba(34,211,238,.34) 0, transparent 50%), radial-gradient(at 50% 85%, rgba(59,130,246,.32) 0, transparent 55%)', 'linear-gradient(135deg, #d946ef, #22d3ee, #3b82f6)', 'cover'],
+  ['midnight', 'Midnight Deep', 'radial-gradient(at 20% 20%, rgba(59,130,246,.42) 0, transparent 55%), radial-gradient(at 82% 78%, rgba(139,92,246,.34) 0, transparent 55%), linear-gradient(180deg, rgba(15,23,42,.24), rgba(2,6,23,.44))', 'linear-gradient(135deg, #0f172a, #1d4ed8, #4c1d95)', 'cover']
 ];
 function shade(h, f) {
   const n = parseInt(h.slice(1), 16);
@@ -1365,7 +1475,7 @@ function applyTema() {
   const cardTrans = Math.min(95, Math.max(0, Number(t.cardTrans ?? 48)));
   r.style.setProperty('--card-trans', String(cardTrans));
   r.dataset.mode = t.mode || 'system';
-
+  delete r.dataset.forceMobile;
   const bgId = t.bgPreset || 'default';
   const customUrl = isSafeBgUrl(t.bgUrl) ? t.bgUrl.trim() : '';
   const rawVideoUrl = (t.bgVideoLocal && activeLocalVideoUrl) ? activeLocalVideoUrl : (t.bgVideoUrl || '');
@@ -1387,8 +1497,12 @@ function applyTema() {
     vidEl.hidden = false;
     vidEl.style.display = 'block';
     vidEl.muted = true;
+    vidEl.defaultMuted = true;
     vidEl.loop = true;
     vidEl.playsInline = true;
+    vidEl.setAttribute('playsinline', '');
+    vidEl.setAttribute('webkit-playsinline', '');
+    vidEl.setAttribute('muted', '');
     scrimEl.hidden = false;
     scrimEl.style.display = 'block';
     scrimEl.style.background = `rgba(15, 23, 42, ${overlayAlpha})`;
@@ -1437,8 +1551,8 @@ function applyTema() {
       document.body.style.backgroundAttachment = 'fixed';
     } else if (presetObj[2]) {
       document.body.style.backgroundImage = presetObj[2];
-      document.body.style.backgroundSize = bgId === 'grid' ? '22px 22px' : 'cover';
-      document.body.style.backgroundPosition = 'center';
+      document.body.style.backgroundSize = presetObj[4] || (bgId === 'grid' ? '24px 24px' : 'cover');
+      document.body.style.backgroundPosition = bgId === 'dots' ? '0 0, 12px 12px' : 'center';
       document.body.style.backgroundAttachment = 'fixed';
     } else {
       document.body.style.backgroundImage = 'none';
@@ -1474,7 +1588,7 @@ function vTema() {
   const sw = PRESET.map(([c, n]) => `<button class="sw ${cur === c ? 'on' : ''}" data-act="warna" data-c="${c}" title="${n}" style="background:${c}"></button>`).join('');
   const modes = [['system', 'Ikuti perangkat'], ['light', 'Terang'], ['dark', 'Gelap']]
     .map(([v, l]) => `<button class="seg ${mode === v ? 'on' : ''}" data-act="mode" data-m="${v}">${l}</button>`).join('');
-  const bgSw = BG_PRESET.map(([id, label]) => `<button type="button" class="bg-sw ${bgPreset === id && !t.bgUrl && !t.bgVideoUrl && !t.bgVideoLocal ? 'on' : ''}" data-act="bg-preset" data-bg="${id}">${esc(label)}</button>`).join('');
+  const bgSw = BG_PRESET.map(([id, label, , thumbBg]) => `<button type="button" class="bg-sw ${bgPreset === id && !t.bgUrl && !t.bgVideoUrl && !t.bgVideoLocal ? 'on' : ''}" data-act="bg-preset" data-bg="${id}"><span class="bg-thumb" style="background:${esc(thumbBg)}"></span><span>${esc(label)}</span></button>`).join('');
   const localVideoBadge = t.bgVideoLocal ? `<div class="muted" style="margin:-6px 0 10px;font-size:.82rem">✅ Video lokal tersimpan: <b>${esc(t.bgVideoName || 'video.mp4')}</b></div>` : '';
   return `
     <div class="card">
@@ -2730,6 +2844,14 @@ document.addEventListener('change', async e => {
   if (e.target.id === 'tgl-absen') { tglAbsen = toIso(e.target.value) || tglAbsen; render(); return; }
   if (e.target.id === 'kelas-absen') { kelasAbsen = e.target.value; render(); return; }
 });
+
+document.addEventListener('touchstart', () => {
+  const vidEl = $('#bg-video');
+  if (vidEl && !vidEl.hidden && vidEl.paused && vidEl.src) {
+    const p = vidEl.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  }
+}, { passive: true });
 
 if (window.Chart) {
   Chart.defaults.color = '#94a3b8';
