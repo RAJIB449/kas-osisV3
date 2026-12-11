@@ -2049,6 +2049,30 @@ function vTargetForm() {
     <label>Jumlah target (Rp)<input type='number' name='jumlah' min='0' value='${t.jumlah || 0}'></label>
     <button class='btn'>Simpan target</button></form>`;
 }
+function vRingkasanAkses() {
+  if (!isAdmin()) return '';
+  ensureExtra();
+  const counts = { admin: 0, bendahara: 0, sekretaris: 0, anggota: 0, pembina: 0 };
+  st.akses.forEach(x => {
+    if (counts[x.role] !== undefined) counts[x.role]++;
+  });
+  const pinStatus = st.adminPinHash ? 'PIN Kustom Aktif' : 'PIN Bawaan Terpasang';
+  const lockedCount = [...loginAttempts.values()].filter(v => v.lockedUntil > Date.now()).length;
+  return `<div class='card'>
+    <h2>Ringkasan Hak Akses &amp; Keamanan</h2>
+    <p class='muted' style='margin-top:0'>Rekap cepat pengurus terdaftar dan status keamanan sesi admin.</p>
+    <div class='proof-grid'>
+      <div class='proof-item'><small>Total Diundang</small><b>${st.akses.length} akun</b></div>
+      <div class='proof-item'><small>Bendahara &amp; Sekretaris</small><b>${counts.bendahara} Bend · ${counts.sekretaris} Sek</b></div>
+      <div class='proof-item'><small>Anggota &amp; Pembina</small><b>${counts.anggota} Ang · ${counts.pembina} Pem</b></div>
+      <div class='proof-item'><small>Status PIN Admin</small><b class='ok'>${pinStatus}</b></div>
+    </div>
+    <div class='row' style='padding-bottom:4px'>
+      <div><b>Kunci percobaan login</b><br><small class='muted'>${lockedCount ? `${lockedCount} akun sedang dibatasi sementara` : 'Tidak ada akun terkunci'}</small></div>
+      <button type='button' class='btn ghost sm' data-act='buka-kunci-login'>Buka kunci login</button>
+    </div>
+  </div>`;
+}
 function vKegiatan() {
   const rows = st.kegiatan.map(k => {
     const total = st.trx.filter(t => t.keg === k.id && t.jenis === 'keluar').reduce((s, t) => s + t.jumlah, 0);
@@ -2626,7 +2650,7 @@ const views = {
   pengaturan: () => `
     <div class="head"><h1>Pengaturan</h1></div>
     <div class="grid2" style="margin-bottom:16px">
-      <div>${vPengaturan()}${vTargetForm()}</div>
+      <div>${vPengaturan()}${vTargetForm()}${vRingkasanAkses()}</div>
       <div>${vAkses()}</div>
     </div>
     ${vTema()}
@@ -2797,6 +2821,13 @@ document.addEventListener('click', async e => {
     const snap = saveLocalBackupSnapshot('Manual oleh ' + (st.user || 'Pengguna'));
     render();
     flash(snap ? `Cadangan lokal tersimpan (${snap.siswaCount} siswa, ${snap.trxCount} transaksi).` : 'Gagal menyimpan cadangan lokal.');
+    return;
+  }
+  if (act === 'buka-kunci-login') {
+    if (!isAdmin()) return flash('Hanya admin yang dapat membuka kunci login.');
+    loginAttempts.clear();
+    render();
+    flash('Pembatasan percobaan login berhasil dibersihkan.');
     return;
   }
   if (act === 'pulihkan-lokal') {
