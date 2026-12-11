@@ -766,6 +766,7 @@ function vBeranda() {
   const kas = calcKas();
   const lunasCount = state.siswa.filter(s => s.iuranLunas).length;
   const pctTarget = Math.max(0, Math.min(100, Math.round((kas.saldo / Math.max(1, state.targetKas)) * 100)));
+  const activeSessions = Array.isArray(state.sessions) ? state.sessions : [];
   const recentTx = state.transaksi.slice(0, 5);
   const recentLogs = state.logs.slice(0, 6);
 
@@ -804,9 +805,33 @@ function vBeranda() {
         <b>${state.siswa.length} Orang</b>
       </div>
       <div class="card stat">
-        <span class="muted small">Iuran Lunas</span>
-        <b>${lunasCount} / ${state.siswa.length}</b>
+        <span class="muted small">Pengguna Aktif</span>
+        <b>${activeSessions.length || 1} Orang</b>
       </div>
+    </div>
+
+    <div class="card">
+      <div class="head" style="margin-top:0">
+        <h3 style="margin:0;font-size:1rem">Sedang Menjalankan Website (${activeSessions.length || 1})</h3>
+        <button class="btn ghost sm" data-go="pengaturan">Detail Sesi</button>
+      </div>
+      ${activeSessions.length ? activeSessions.map(s => `
+        <div class="row">
+          <div>
+            <div style="font-weight:600">${escapeHtml(s.nama)}</div>
+            <div class="muted small">${escapeHtml(roleLabel(s.role))} • Halaman: ${escapeHtml(s.route)}</div>
+          </div>
+          <span class="ok small">Aktif</span>
+        </div>
+      `).join('') : `
+        <div class="row">
+          <div>
+            <div style="font-weight:600">${escapeHtml(session ? session.nama : 'Pengguna Saat Ini')}</div>
+            <div class="muted small">${escapeHtml(session ? roleLabel(session.role) : 'Sesi Lokal')} • Halaman: ${escapeHtml(route)}</div>
+          </div>
+          <span class="ok small">Aktif</span>
+        </div>
+      `}
     </div>
 
     <div class="grid2">
@@ -1123,6 +1148,14 @@ function vLaporan() {
 function vPengaturan() {
   const kas = calcKas();
   const activeSessions = Array.isArray(state.sessions) ? state.sessions : [];
+  const lastLog = state.logs && state.logs.length ? state.logs[0] : null;
+  const roleSummary = {
+    admin: 'Akses penuh, PIN & pengaturan',
+    bendahara: 'Kas masuk/keluar & LPJ',
+    sekretaris: 'Data siswa, iuran & absensi',
+    anggota: 'Mode baca-saja kas & kegiatan',
+    pembina: 'Mode pantau & laporan LPJ'
+  };
 
   return `
     <div class="head">
@@ -1157,7 +1190,7 @@ function vPengaturan() {
 
         <div class="card">
           <h3 style="margin:0 0 6px;font-size:1rem">Sesi Aktif Pengguna Website</h3>
-          <p class="muted small" style="margin:0 0 10px">Menampilkan jumlah perangkat/pengguna aktif (<b>${activeSessions.length}</b>) beserta nama dan perannya.</p>
+          <p class="muted small" style="margin:0 0 10px">Sedang menjalankan website: <b>${activeSessions.length || 1} orang</b>.</p>
           ${activeSessions.length ? activeSessions.map(s => `
             <div class="row">
               <div>
@@ -1166,9 +1199,27 @@ function vPengaturan() {
               </div>
               <span class="ok small">Aktif</span>
             </div>
-          `).join('') : `<div class="muted small">Belum ada sesi tercatat.</div>`}
+          `).join('') : `
+            <div class="row">
+              <div>
+                <div style="font-weight:600">${escapeHtml(session ? session.nama : 'Pengguna Saat Ini')}</div>
+                <div class="muted small">${escapeHtml(session ? roleLabel(session.role) : 'Sesi Lokal')} • Halaman: ${escapeHtml(route)}</div>
+              </div>
+              <span class="ok small">Aktif</span>
+            </div>
+          `}
           <div style="margin-top:10px">
             <button id="refresh-sessions-btn" type="button" class="btn ghost sm">Perbarui Sesi Aktif</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 6px;font-size:1rem">Ringkasan Kas &amp; Aktivitas Terkini</h3>
+          <div class="row"><span>Saldo Kas</span><b>${rupiah(kas.saldo)}</b></div>
+          <div class="row"><span>Siswa &amp; Transaksi</span><b>${state.siswa.length} siswa • ${state.transaksi.length} tx</b></div>
+          <div class="row">
+            <span>Aktivitas Terakhir</span>
+            <span class="small muted">${lastLog ? `${escapeHtml(lastLog.aksi)} (${escapeHtml(lastLog.waktu)})` : 'Belum ada aktivitas'}</span>
           </div>
         </div>
       </div>
@@ -1193,6 +1244,19 @@ function vPengaturan() {
           ${canManageSettings() ? `
             <button id="reset-demo-btn" type="button" class="btn danger sm">Reset Data ke Awal</button>
           ` : ''}
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 6px;font-size:1rem">Ringkasan Hak Akses &amp; Keamanan</h3>
+          ${Object.entries(roleSummary).map(([rk, desc]) => `
+            <div class="row">
+              <div>
+                <div style="font-weight:600">${escapeHtml(roleLabel(rk))}</div>
+                <div class="muted small">${escapeHtml(desc)}</div>
+              </div>
+              <span class="small ${session && session.role === rk ? 'ok' : 'muted'}">${session && session.role === rk ? 'Peran Anda' : 'Terdaftar'}</span>
+            </div>
+          `).join('')}
         </div>
 
         ${canManageSettings() ? `
