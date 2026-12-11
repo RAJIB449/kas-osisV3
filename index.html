@@ -2073,6 +2073,31 @@ function vRingkasanAkses() {
     </div>
   </div>`;
 }
+function vRingkasanKasPengaturan() {
+  if (!isAdmin()) return '';
+  ensureExtra();
+  const bulanIni = bKey();
+  const masukBulan = sumBulan('masuk', bulanIni);
+  const keluarBulan = sumBulan('keluar', bulanIni);
+  const logTerbaru = st.log && st.log[0];
+  return `<div class='card'>
+    <h2>Ringkasan Kas &amp; Aktivitas</h2>
+    <p class='muted' style='margin-top:0'>Cuplikan kondisi kas periode <b>${esc(bLabel(bulanIni))}</b> dan jejak aksi terbaru.</p>
+    <div class='proof-grid'>
+      <div class='proof-item'><small>Saldo Kas</small><b class='ok'>${rp(saldo())}</b></div>
+      <div class='proof-item'><small>Siswa &amp; Kelas</small><b>${st.siswa.length} siswa · ${st.kelasList.length} kelas</b></div>
+      <div class='proof-item'><small>Masuk / Keluar Bulan Ini</small><b>${rp(masukBulan)} / ${rp(keluarBulan)}</b></div>
+      <div class='proof-item'><small>Total Transaksi</small><b>${st.trx.length} catatan</b></div>
+    </div>
+    <div class='row' style='padding-bottom:4px'>
+      <div>
+        <b>Aktivitas terakhir</b><br>
+        <small class='muted'>${logTerbaru ? `${esc(logTerbaru.aksi)} · ${esc(logTerbaru.oleh)} (${esc(logTerbaru.waktu)})` : 'Belum ada log aktivitas tercatat'}</small>
+      </div>
+      <button type='button' class='btn ghost sm' data-go='laporan'>Lihat laporan</button>
+    </div>
+  </div>`;
+}
 function vKegiatan() {
   const rows = st.kegiatan.map(k => {
     const total = st.trx.filter(t => t.keg === k.id && t.jenis === 'keluar').reduce((s, t) => s + t.jumlah, 0);
@@ -2650,7 +2675,7 @@ const views = {
   pengaturan: () => `
     <div class="head"><h1>Pengaturan</h1></div>
     <div class="grid2" style="margin-bottom:16px">
-      <div>${vPengaturan()}${vTargetForm()}${vRingkasanAkses()}</div>
+      <div>${vPengaturan()}${vTargetForm()}${vRingkasanAkses()}${vRingkasanKasPengaturan()}</div>
       <div>${vAkses()}</div>
     </div>
     ${vTema()}
