@@ -12,7 +12,7 @@
 :root {
   --blue: #2563eb;
   --blue2: #1d4ed8;
-  --bg: #f5f7fb;
+  --bg: #f4f7fc;
   --card: #ffffff;
   --text: #0f172a;
   --muted: #64748b;
@@ -20,39 +20,40 @@
   --ok: #16a34a;
   --warn: #d97706;
   --bad: #dc2626;
-  --shadow: 0 1px 2px rgba(15,23,42,.06), 0 4px 16px rgba(15,23,42,.04);
+  --card-trans: 48;
+  --shadow: 0 10px 30px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.55);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0b1020;
-    --card: #131b2e;
+    --bg: #090e1c;
+    --card: #121a2f;
     --text: #e2e8f0;
     --muted: #94a3b8;
-    --line: #243047;
-    --shadow: none;
+    --line: #23304a;
+    --shadow: 0 12px 32px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     color-scheme: dark;
   }
 }
 
 :root[data-mode="light"] {
-  --bg: #f5f7fb;
+  --bg: #f4f7fc;
   --card: #ffffff;
   --text: #0f172a;
   --muted: #64748b;
   --line: #e2e8f0;
-  --shadow: 0 1px 2px rgba(15,23,42,.06), 0 4px 16px rgba(15,23,42,.04);
+  --shadow: 0 10px 30px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.55);
   color-scheme: light;
 }
 
 :root[data-mode="dark"] {
-  --bg: #0b1020;
-  --card: #131b2e;
+  --bg: #090e1c;
+  --card: #121a2f;
   --text: #e2e8f0;
   --muted: #94a3b8;
-  --line: #243047;
-  --shadow: none;
+  --line: #23304a;
+  --shadow: 0 12px 32px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   color-scheme: dark;
 }
 
@@ -73,23 +74,41 @@ html, body {
   -webkit-tap-highlight-color: transparent;
 }
 
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--muted) 35%, transparent);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--muted) 55%, transparent);
+}
+
 .sw {
   width: 34px;
   height: 34px;
   border-radius: 50%;
   border: 2px solid transparent;
   cursor: pointer;
-  transition: transform .15s;
+  transition: transform .18s ease, box-shadow .2s ease;
 }
 .sw:active { transform: scale(.9); }
-.sw.on { border-color: var(--text); box-shadow: 0 0 0 2px var(--card) inset; }
+.sw.on {
+  border-color: var(--text);
+  box-shadow: 0 0 0 2px var(--card) inset, 0 4px 12px rgba(15, 23, 42, 0.18);
+}
 
 .bg-sw {
-  min-width: 72px;
-  height: 44px;
-  padding: 0 10px;
+  min-width: 92px;
+  height: 46px;
+  padding: 0 13px;
   border-radius: 12px;
-  border: 2px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--text) 16%, rgba(255, 255, 255, 0.35));
   cursor: pointer;
   font: inherit;
   font-size: .78rem;
@@ -98,14 +117,20 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform .15s, border-color .2s, box-shadow .2s;
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--card) 75%, transparent);
+  transition: transform .16s ease, border-color .2s ease, box-shadow .2s ease;
 }
 .bg-sw:active { transform: scale(.95); }
-.bg-sw.on { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(37,99,235,.22); }
-.bg-glass {
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
+.bg-sw.on {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .22);
 }
+
+.bg-glass {
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+}
+
 .bg-video-layer {
   position: fixed;
   inset: 0;
@@ -115,12 +140,14 @@ html, body {
   pointer-events: none;
   z-index: 0;
 }
+
 .bg-video-scrim {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 1;
 }
+
 body.has-bg-video,
 body.has-bg-video .app,
 body.has-bg-video .main-col,
@@ -128,6 +155,7 @@ body.has-bg-video main,
 body.has-bg-video #view {
   background: transparent !important;
 }
+
 body.has-bg-video .app,
 body.has-bg-video .main-col,
 body.has-bg-video main,
@@ -136,41 +164,41 @@ body.has-bg-video nav.bottom {
   position: relative;
   z-index: 2;
 }
+
 body.has-bg-video aside {
   position: relative;
   z-index: 2;
-  background: color-mix(in srgb, var(--card) 78%, transparent);
+  background: transparent;
 }
+
 body.has-bg-video .topbar,
 body.has-bg-video nav.bottom {
-  background: color-mix(in srgb, var(--card) 82%, transparent);
+  background: color-mix(in srgb, var(--card) 76%, transparent);
 }
-.card {
+
+.card,
+.sidebar-nav-card {
   position: relative;
   overflow: hidden;
-  --trans-alpha: calc(var(--card-trans, 48) * 1%);
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, calc(0.28 - (var(--card-trans, 48) * 0.0018))),
+    rgba(255, 255, 255, calc(0.30 - (var(--card-trans, 48) * 0.0018))),
     rgba(255, 255, 255, calc(0.10 - (var(--card-trans, 48) * 0.0008)))
   ), color-mix(
     in srgb,
     var(--card) calc(100% - var(--card-trans, 48) * 1%),
     transparent
   );
-  border: 1px solid color-mix(in srgb, var(--text) 16%, rgba(255, 255, 255, 0.35));
+  border: 1px solid color-mix(in srgb, var(--text) 15%, rgba(255, 255, 255, 0.38));
   border-top-color: rgba(255, 255, 255, 0.62);
-  border-radius: 18px;
-  padding: 18px;
-  box-shadow:
-    0 8px 28px rgba(15, 23, 42, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  margin-bottom: 16px;
+  box-shadow: var(--shadow);
   backdrop-filter: blur(18px) saturate(165%);
   -webkit-backdrop-filter: blur(18px) saturate(165%);
-  animation: rise .35s ease both;
+  transition: border-color .22s ease, box-shadow .24s ease, transform .24s ease;
 }
-.card::before {
+
+.card::before,
+.sidebar-nav-card::before {
   content: "";
   position: absolute;
   inset: 0 0 auto 0;
@@ -178,30 +206,170 @@ body.has-bg-video nav.bottom {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent);
   pointer-events: none;
 }
-.card > * {
+
+.card > *,
+.sidebar-nav-card > * {
   position: relative;
   z-index: 1;
 }
+
+.card {
+  border-radius: 20px;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+  animation: rise .42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(min(var(--card-i, 0), 6) * 28ms);
+  will-change: transform, opacity;
+}
+
+.card > h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.card > h2:only-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--blue) 30%, var(--line));
+  box-shadow:
+    0 14px 34px rgba(15, 23, 42, 0.13),
+    inset 0 1px 0 rgba(255, 255, 255, 0.56);
+}
+
+.sidebar-nav-card {
+  border-radius: 20px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 @keyframes rise {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 .hero {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--blue) calc(100% - var(--card-trans, 48) * 0.55%), transparent), rgba(96, 165, 250, calc(0.85 - var(--card-trans, 48) * 0.0055))) !important;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--blue) calc(100% - var(--card-trans, 48) * 0.55%), transparent),
+    rgba(96, 165, 250, calc(0.86 - var(--card-trans, 48) * 0.0055))
+  ) !important;
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  padding: 24px 26px;
 }
+
+@media (max-width: 599px) {
+  .card {
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--blue) 30%, var(--line));
+  box-shadow:
+    0 14px 34px rgba(15, 23, 42, 0.13),
+    inset 0 1px 0 rgba(255, 255, 255, 0.56);
+}
+
+.card > h2:first-child,
+.card > form > h2:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+}
+
+.card > p:last-child,
+.card > .row:last-child,
+.card > .arow:last-child,
+.card > .actions:last-child {
+  margin-bottom: 0;
+}
+
+.sidebar-nav-card {
+  border-radius: 20px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.hero {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--blue) calc(100% - var(--card-trans, 48) * 0.55%), transparent),
+    rgba(96, 165, 250, calc(0.86 - var(--card-trans, 48) * 0.0055))
+  ) !important;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  padding: 24px 22px;
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--blue) 30%, var(--line));
+  box-shadow:
+    0 14px 34px rgba(15, 23, 42, 0.13),
+    inset 0 1px 0 rgba(255, 255, 255, 0.56);
+}
+
+.sidebar-nav-card {
+  border-radius: 20px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.hero {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--blue) calc(100% - var(--card-trans, 48) * 0.55%), transparent),
+    rgba(96, 165, 250, calc(0.86 - var(--card-trans, 48) * 0.0055))
+  ) !important;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.30);
+}
+
 .modal-ov {
   position: fixed;
   inset: 0;
-  background: rgba(15,23,42,.55);
+  background: rgba(15, 23, 42, .55);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 18px;
   z-index: 45;
 }
+
 .modal-box {
   width: 100%;
   max-width: 440px;
@@ -210,17 +378,19 @@ body.has-bg-video nav.bottom {
   background: var(--card);
   color: var(--text);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 18px;
   padding: 20px;
   box-shadow: var(--shadow);
 }
+
 .edit-panel {
   margin-top: 10px;
   padding-top: 12px;
   border-top: 1px dashed var(--line);
 }
+
 .sql-box {
-  background: rgba(15,23,42,.06);
+  background: rgba(15, 23, 42, .06);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 12px;
@@ -233,14 +403,36 @@ body.has-bg-video nav.bottom {
 }
 
 button {
-  transition: transform .15s, background .2s, color .2s, box-shadow .2s, opacity .2s;
+  transition: transform .15s ease, background .2s ease, color .2s ease, box-shadow .2s ease, opacity .2s ease, border-color .2s ease;
 }
 button:active { transform: scale(.96); }
 
-#view.pg { animation: pg .3s cubic-bezier(.2,.8,.2,1) both; }
+#view {
+  min-width: 0;
+  overflow: visible;
+  will-change: opacity, transform;
+  transition: opacity .24s cubic-bezier(0.22, 1, 0.36, 1), transform .3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#view.leaving {
+  opacity: 0;
+  transform: translate3d(0, 5px, 0);
+}
+#view.pg {
+  animation: pg .52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 @keyframes pg {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+  0% { opacity: 0; transform: translate3d(0, 8px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html, body { scroll-behavior: auto; }
+  #view, #view.leaving, #view.pg, .card, button, .dd-menu {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
 }
 
 .kw-ov { align-items: center; }
@@ -288,18 +480,20 @@ button:active { transform: scale(.96); }
   padding: 11px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--card);
+  background: color-mix(in srgb, var(--card) 84%, transparent);
   color: var(--text);
   font: inherit;
   font-size: .95rem;
   text-align: left;
   cursor: pointer;
   box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   transition: transform .15s, border-color .2s, box-shadow .2s, background .2s;
 }
 .dd-wrap.inline .sel-btn { width: auto; padding: 9px 12px; font-size: .88rem; }
 .sel-btn::after { content: '▾'; color: var(--blue); font-size: .9rem; line-height: 1; transition: transform .2s; }
-.dd-wrap.open .sel-btn { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,.16); }
+.dd-wrap.open .sel-btn { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, .16); }
 .dd-wrap.open .sel-btn::after { transform: rotate(180deg); }
 
 .dd-menu {
@@ -312,13 +506,15 @@ button:active { transform: scale(.96); }
   padding: 6px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: var(--card);
+  background: color-mix(in srgb, var(--card) 95%, transparent);
   color: var(--text);
-  box-shadow: 0 12px 32px rgba(15,23,42,.22);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, .22);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
   opacity: 0;
   transform: translateY(-6px) scale(.98);
   pointer-events: none;
-  transition: opacity .18s ease, transform .2s cubic-bezier(.2,.8,.2,1);
+  transition: opacity .18s ease, transform .2s cubic-bezier(.2, .8, .2, 1);
 }
 .dd-menu.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
 
@@ -339,14 +535,14 @@ button:active { transform: scale(.96); }
   cursor: pointer;
   transition: background .15s, color .15s;
 }
-.dd-opt:hover { background: rgba(37,99,235,.09); color: var(--blue); }
-.dd-opt.on { background: rgba(37,99,235,.14); color: var(--blue); font-weight: 600; }
+.dd-opt:hover { background: rgba(37, 99, 235, .09); color: var(--blue); }
+.dd-opt.on { background: rgba(37, 99, 235, .14); color: var(--blue); font-weight: 600; }
 .dd-opt.on::after { content: '✓'; font-weight: 700; }
 
 .sheet-ov {
   position: fixed;
   inset: 0;
-  background: rgba(15,23,42,.45);
+  background: rgba(15, 23, 42, .45);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -355,8 +551,8 @@ button:active { transform: scale(.96); }
 
 [hidden] { display: none !important; }
 
-h1 { font-size: 1.5rem; margin: 0; }
-h2 { font-size: 1rem; margin: 0 0 12px; }
+h1 { font-size: 1.5rem; margin: 0; letter-spacing: -0.02em; }
+h2 { font-size: 1rem; margin: 0 0 12px; letter-spacing: -0.01em; }
 .muted { color: var(--muted); font-size: .9rem; }
 .ok { color: var(--ok); }
 .warn { color: var(--warn); }
@@ -369,17 +565,16 @@ h2 { font-size: 1rem; margin: 0 0 12px; }
   overflow: visible;
 }
 @media (min-width: 900px) {
-  .app { display: grid; grid-template-columns: 230px minmax(0, 1fr); }
+  .app { display: grid; grid-template-columns: 244px minmax(0, 1fr); }
 }
 
 aside {
   display: none;
-  padding: 24px 16px;
-  border-right: 1px solid var(--line);
-  background: var(--card);
+  padding: 22px 14px;
+  background: transparent;
 }
 @media (min-width: 900px) {
-  aside { display: flex; flex-direction: column; }
+  aside { display: flex; flex-direction: column; align-items: stretch; }
 }
 
 .main-col {
@@ -388,13 +583,23 @@ aside {
   overflow: visible;
 }
 
-.brand { font-weight: 700; color: var(--blue); font-size: 1.15rem; padding: 0 12px 18px; }
+.brand {
+  font-weight: 700;
+  color: var(--blue);
+  font-size: 1.15rem;
+  padding: 6px 10px 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  margin-bottom: 4px;
+}
+
 .nav { display: flex; flex-direction: column; gap: 4px; }
+
 .topbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 16px 20px 0;
+  gap: 12px;
 }
 
 main {
@@ -434,9 +639,9 @@ main {
   cursor: pointer;
   transition: transform .15s, background .2s, color .2s;
 }
-[data-go]:hover { background: var(--line); }
+[data-go]:hover { background: color-mix(in srgb, var(--line) 75%, transparent); color: var(--text); }
 [data-go]:active { transform: scale(.97); }
-[data-go].active { color: var(--blue); background: rgba(37,99,235,.12); font-weight: 600; }
+[data-go].active { color: var(--blue); background: rgba(37, 99, 235, .14); font-weight: 600; }
 
 nav.bottom {
   position: fixed;
@@ -445,9 +650,11 @@ nav.bottom {
   bottom: 0;
   display: flex;
   justify-content: space-around;
-  background: var(--card);
+  background: color-mix(in srgb, var(--card) 82%, transparent);
   border-top: 1px solid var(--line);
   padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
   z-index: 5;
 }
 nav.bottom [data-go] { flex: 1; text-align: center; font-size: .72rem; padding: 6px 2px; }
@@ -455,13 +662,53 @@ nav.bottom [data-go] { flex: 1; text-align: center; font-size: .72rem; padding: 
   nav.bottom { display: none; }
 }
 
-@keyframes rise {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
+.hero .muted { color: rgba(255, 255, 255, .9); }
+.hero h1 { font-size: 2.15rem; margin: 8px 0 10px; font-weight: 800; }
 
-.hero .muted { color: rgba(255,255,255,.88); }
-.hero h1 { font-size: 2.1rem; margin: 6px 0; }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.stat {
+  margin: 0;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+.stat b { display: block; font-size: 1.24rem; margin-top: 2px; letter-spacing: -0.015em; }
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 4px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+}
+.row:first-child { border-top: 0; padding-top: 2px; }
+.row:last-child { padding-bottom: 2px; }
+.right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.arow {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 4px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+}
+.arow:first-child { border-top: 0; padding-top: 2px; }
+.arow:last-child { padding-bottom: 2px; }
+.ctrl { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+@media (max-width: 560px) {
+  .card { padding: 16px; border-radius: 18px; }
+  .hero { padding: 20px; }
+  .row { grid-template-columns: 1fr; gap: 8px; }
+  .right { justify-content: flex-start; }
+}
 
 .stats {
   display: grid;
@@ -472,36 +719,73 @@ nav.bottom [data-go] { flex: 1; text-align: center; font-size: .72rem; padding: 
 .stat { margin: 0; }
 .stat b { display: block; font-size: 1.2rem; margin-top: 4px; }
 
+#view:not([data-r="beranda"]) {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  align-items: start;
+}
+@media (min-width: 760px) {
+  #view:not([data-r="beranda"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  #view:not([data-r="beranda"]) > .head,
+  #view:not([data-r="beranda"]) > .stats,
+  #view:not([data-r="beranda"]) > .actions {
+    grid-column: 1 / -1;
+  }
+}
+#view:not([data-r="beranda"]) > .card {
+  margin-bottom: 0;
+  height: 100%;
+}
+
 .row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
+  padding: 13px 2px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
   flex-wrap: wrap;
 }
-.row:first-child { border-top: 0; }
+.row:first-child { border-top: 0; padding-top: 2px; }
+.row:last-child { padding-bottom: 2px; }
 .right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.arow { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
-.arow:first-child { border-top: 0; }
-.ctrl { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.arow {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 2px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+}
+.arow:first-child { border-top: 0; padding-top: 2px; }
+.arow:last-child { padding-bottom: 2px; }
+.ctrl { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-input, select {
+input, select, textarea {
   width: 100%;
   padding: 11px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: transparent;
+  background: color-mix(in srgb, var(--card) 55%, transparent);
   color: var(--text);
   font: inherit;
   margin-top: 4px;
-  transition: border-color .2s, box-shadow .2s;
+  transition: border-color .2s, box-shadow .2s, background .2s;
 }
-input:focus, select:focus {
+input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: var(--blue);
-  box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--blue) 70%, transparent);
+  outline-offset: 2px;
 }
 label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 12px; }
 
@@ -519,18 +803,39 @@ label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 1
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: transform .15s, background .2s;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.22);
+  transition: transform .15s, background .2s, box-shadow .2s;
 }
-.btn:hover { background: var(--blue2); }
+.btn:hover {
+  background: var(--blue2);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+}
 .btn:active { transform: scale(.97); }
 .btn.sm { padding: 7px 12px; font-size: .85rem; }
-.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
-.btn.danger { background: var(--bad); }
+.btn.ghost {
+  background: color-mix(in srgb, var(--card) 60%, transparent);
+  color: var(--text);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.btn.ghost:hover {
+  background: rgba(37, 99, 235, 0.08);
+  border-color: color-mix(in srgb, var(--blue) 45%, var(--line));
+}
+.btn.danger {
+  background: var(--bad);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(220, 38, 38, 0.24);
+}
+.btn.danger:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 6px 16px rgba(220, 38, 38, 0.32);
+}
 .btn.wide { width: 100%; }
 
 .seg {
   border: 1px solid var(--line);
-  background: transparent;
+  background: color-mix(in srgb, var(--card) 55%, transparent);
   color: var(--muted);
   border-radius: 8px;
   padding: 5px 10px;
@@ -549,11 +854,13 @@ label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 1
   border-radius: 999px;
   padding: 4px 10px;
   font-size: .8rem;
+  font-weight: 600;
   white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
-.pill.lunas { background: rgba(22,163,74,.12); color: var(--ok); border-color: transparent; }
-.pill.sebagian { background: rgba(217,119,6,.12); color: var(--warn); border-color: transparent; }
-.pill.belum { background: rgba(220,38,38,.08); color: var(--bad); border-color: transparent; }
+.pill.lunas { background: rgba(22, 163, 74, .14); color: var(--ok); border-color: transparent; }
+.pill.sebagian { background: rgba(217, 119, 6, .14); color: var(--warn); border-color: transparent; }
+.pill.belum { background: rgba(220, 38, 38, .10); color: var(--bad); border-color: transparent; }
 
 .ico {
   background: none;
@@ -587,8 +894,19 @@ label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 1
 .scroll { overflow-x: auto; margin: 0 -4px; }
 table { width: 100%; border-collapse: collapse; font-size: .78rem; }
 .nw { white-space: nowrap; }
-th, td { padding: 7px 3px; border-top: 1px solid var(--line); text-align: left; }
-th { color: var(--muted); font-weight: 600; font-size: .72rem; }
+th, td { padding: 7px 4px; border-top: 1px solid var(--line); text-align: left; }
+th {
+  position: sticky;
+  top: 0;
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: .72rem;
+}
+tbody tr:hover td {
+  background: rgba(37, 99, 235, 0.04);
+}
 .r { text-align: right; }
 
 .chartbox { position: relative; height: 240px; }
@@ -611,9 +929,40 @@ th { color: var(--muted); font-weight: 600; font-size: .72rem; }
   place-items: center;
   padding: 24px 20px;
 }
-.login form { width: 100%; max-width: 380px; }
+.login form { width: 100%; max-width: 390px; padding: 24px; }
 
-.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+.set-group {
+  padding: 12px 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+}
+.set-group:first-of-type {
+  border-top: 0;
+  padding-top: 4px;
+}
+.set-title {
+  margin: 0 0 8px;
+  font-size: .86rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.set-hint {
+  margin: 6px 0 0;
+  font-size: .78rem;
+  color: var(--muted);
+}
+.range-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.range-val {
+  font-weight: 600;
+  font-size: .82rem;
+  color: var(--text);
+}
 
 #toast {
   position: fixed;
@@ -673,7 +1022,6 @@ th { color: var(--muted); font-weight: 600; font-size: .72rem; }
     overflow: visible !important;
   }
 
-  /* Jika sedang membuka kuitansi, cetak khusus kuitansi saja */
   body.printing-kw * { visibility: hidden; }
   body.printing-kw .kw, body.printing-kw .kw * { visibility: visible; }
   body.printing-kw .kw {
@@ -704,7 +1052,7 @@ th { color: var(--muted); font-weight: 600; font-size: .72rem; }
     <h1>Kas OSIS SMPN</h1>
     <p class="muted">Masuk memakai nama &amp; peran yang diundang admin</p>
     <label>Nama
-      <input name="nama" required placeholder="Contoh: Raka Pratama">
+      <input name="nama" required placeholder="Masukkan nama yang diundang">
     </label>
     <label>Peran
       <select name="role">
@@ -719,16 +1067,15 @@ th { color: var(--muted); font-weight: 600; font-size: .72rem; }
       <input type="password" name="pin" inputmode="numeric" maxlength="12" placeholder="Kosongkan bila tanpa PIN">
     </label>
     <button class="btn wide">Masuk</button>
-    <p class="muted" style="margin-top:12px;margin-bottom:0;font-size:.8rem">
-      Undangan awal uji coba: <b>Raka Pratama</b> (Admin), <b>Siti Aisyah</b> (Bendahara), <b>Budi Santoso</b> (Sekretaris), <b>Dina Rahma</b> (Anggota OSIS), <b>Pak Hendra</b> (Pembina).
-    </p>
   </form>
 </div>
 
 <div id="app" class="app" hidden>
   <aside>
-    <div class="brand">Kas OSIS SMPN</div>
-    <nav class="nav" id="side"></nav>
+    <div class="sidebar-nav-card">
+      <div class="brand">Kas OSIS SMPN</div>
+      <nav class="nav" id="side"></nav>
+    </div>
   </aside>
   <div class="main-col">
     <header class="topbar">
@@ -844,13 +1191,7 @@ function seedData() {
     absen: {
       [tglHariIni]: { 's-1': 'H', 's-2': 'I', 's-3': 'H', 's-4': 'S' }
     },
-    akses: [
-      { nama: 'Raka Pratama', role: 'admin', pinHash: '' },
-      { nama: 'Siti Aisyah', role: 'bendahara', pinHash: '' },
-      { nama: 'Budi Santoso', role: 'sekretaris', pinHash: '' },
-      { nama: 'Dina Rahma', role: 'anggota', pinHash: '' },
-      { nama: 'Pak Hendra', role: 'pembina', pinHash: '' }
-    ],
+    akses: [],
     kegiatan: [
       { id: 'k-1', nama: 'Rapat Pleno OSIS', tgl: prevMonth + '-18' }
     ],
@@ -867,8 +1208,47 @@ function fresh() {
     kelasV3: true,
     user: '',
     role: '',
+    tema: {
+      primary: '#2563eb',
+      mode: 'system',
+      bgPreset: 'default',
+      bgUrl: '',
+      bgVideoUrl: '',
+      glass: true,
+      bgOverlay: 36,
+      cardTrans: 48
+    },
     ...seedData()
   };
+}
+
+const memStorage = new Map();
+function safeStorageGet(storeName, key) {
+  try {
+    const store = storeName === 'session' ? window.sessionStorage : window.localStorage;
+    if (store) return store.getItem(key);
+  } catch (e) {}
+  return memStorage.has(`${storeName}:${key}`) ? memStorage.get(`${storeName}:${key}`) : null;
+}
+
+function safeStorageSet(storeName, key, val) {
+  try {
+    const store = storeName === 'session' ? window.sessionStorage : window.localStorage;
+    if (store) {
+      store.setItem(key, val);
+      return true;
+    }
+  } catch (e) {}
+  memStorage.set(`${storeName}:${key}`, val);
+  return false;
+}
+
+function safeStorageRemove(storeName, key) {
+  try {
+    const store = storeName === 'session' ? window.sessionStorage : window.localStorage;
+    if (store) store.removeItem(key);
+  } catch (e) {}
+  memStorage.delete(`${storeName}:${key}`);
 }
 
 function unlockScroll() {
@@ -883,7 +1263,8 @@ function unlockScroll() {
 
 function load() {
   try {
-    const s = JSON.parse(localStorage.getItem(KEY));
+    const raw = safeStorageGet('local', KEY);
+    const s = raw ? JSON.parse(raw) : null;
     if (s) {
       if (!s.kelasV3) { s.kelasList = [...KELAS]; s.kelasV3 = true; }
       if (s.org === 'OSIS SMPN Contoh') s.org = 'OSIS SMPN';
@@ -895,12 +1276,8 @@ function load() {
 
 function save() {
   if (lastAct) { addLog(lastAct); lastAct = ''; }
-  try {
-    const { user, role, ...shared } = st;
-    localStorage.setItem(KEY, JSON.stringify({ ...shared, user: '', role: '' }));
-  } catch (e) {
-    flash('Penyimpanan browser tidak tersedia.');
-  }
+  const shared = payloadState();
+  safeStorageSet('local', KEY, JSON.stringify({ ...shared, user: '', role: '' }));
   saveDb();
 }
 
@@ -909,7 +1286,6 @@ let route = 'beranda', qSiswa = '', qTrx = '', fKelas = 'semua', fTrx = 'semua',
 let editingSiswaId = '', editingTrxId = '', editingLogId = '';
 const loginAttempts = new Map();
 
-// ---------- Keamanan PIN & Anti-Brute Force ----------
 async function hashPin(pin) {
   const clean = String(pin || '').trim();
   if (!clean) return '';
@@ -927,7 +1303,6 @@ async function hashPin(pin) {
   return 'fnv1a-' + (h >>> 0).toString(16);
 }
 
-// ---------- Data & perhitungan ----------
 const isAdmin = () => st.role === 'admin';
 const sumJ = j => st.trx.filter(t => t.jenis === j).reduce((s, t) => s + t.jumlah, 0);
 const saldo = () => sumJ('masuk') - sumJ('keluar');
@@ -947,19 +1322,13 @@ const kelasOf = k => st.siswa.filter(s => s.kelas === k);
 
 function flash(t) {
   const el = $('#toast');
+  if (!el) return;
   el.textContent = t;
   el.classList.add('show');
   clearTimeout(flash.t);
   flash.t = setTimeout(() => el.classList.remove('show'), 2400);
 }
-function sure(b) {
-  if (b.dataset.armed) return true;
-  b.dataset.armed = '1';
-  const lbl = b.textContent;
-  b.textContent = 'Yakin?';
-  setTimeout(() => { b.dataset.armed = ''; b.textContent = lbl; }, 3000);
-  return false;
-}
+
 function kelasSelect(id, val, withAll) {
   const opts = (withAll ? [['semua', 'Semua kelas']] : []).concat(st.kelasList.map(k => [k, k]));
   return `<select id="${id}" style="width:auto">${opts.map(([v, l]) => `<option value="${esc(v)}" ${val === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
@@ -999,7 +1368,6 @@ function trxRow(t, edit) {
   </div>`;
 }
 
-// ---------- Halaman ----------
 function vBeranda() {
   const b = bKey(), n = st.siswa.length;
   const lunas = st.siswa.filter(s => statusOf(s.id, b) === 'lunas').length;
@@ -1032,7 +1400,7 @@ function vBeranda() {
 
 function siswaList() {
   const list = st.siswa
-    .filter(s => (fKelas === 'semua' || s.kelas === fKelas) && (!qSiswa || (s.nama + ' ' + s.kelas).toLowerCase().includes(qSiswa.toLowerCase())))
+    .filter(s => (fKelas === 'semua' || s.kelas === fKelas) && (!qSiswa || (s.nama + ' ' + s.kelas + ' ' + (s.catatan || '')).toLowerCase().includes(qSiswa.toLowerCase())))
     .sort((a, b) => a.kelas.localeCompare(b.kelas) || a.nama.localeCompare(b.nama));
   if (!list.length) return '<p class="muted">Tidak ada siswa yang cocok.</p>';
   const b = bKey();
@@ -1097,7 +1465,7 @@ function vSiswa() {
     <form id="f-csv-siswa" class="card">
       <h2>Import / Export CSV Siswa</h2>
       <p class="muted">Format tiap baris: <code>Nama Siswa, VII A</code> (atau pisahkan dengan titik koma). Anda juga bisa mengunduh CSV data saat ini.</p>
-      <textarea id="csv-siswa-input" rows="4" placeholder="Contoh:&#10;Ahmad Fauzi, VII A&#10;Nadia Kusuma, VIII B" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:.82rem"></textarea>
+      <textarea id="csv-siswa-input" rows="4" placeholder="Contoh:&#10;Ahmad Fauzi, VII A&#10;Nadia Kusuma, VIII B"></textarea>
       <div class="actions">
         <button type="submit" class="btn sm">Import daftar siswa</button>
         <button type="button" class="btn ghost sm" data-act="export-csv-siswa">Unduh CSV siswa</button>
@@ -1107,7 +1475,7 @@ function vSiswa() {
     <div class="head">
       <h1>Siswa <span class="muted">(${st.siswa.length})</span></h1>
       <div class="ctrl">
-        <input id="search-siswa" placeholder="Cari nama" value="${esc(qSiswa)}" style="width:min(200px,100%);margin:0">
+        <input id="search-siswa" placeholder="Cari nama / catatan" value="${esc(qSiswa)}" style="width:min(200px,100%);margin:0">
         ${kelasSelect('filter-kelas', fKelas, true)}
       </div>
     </div>
@@ -1275,20 +1643,22 @@ function vPengaturan() {
     <form id="f-set" class="card">
       <h2>Umum</h2>
       <label>Nama organisasi<input name="org" value="${esc(st.org)}"></label>
-      <label>Iuran per bulan (Rp)<input type="number" name="iuran" min="0" value="${st.iuran}"></label>
-      <label>Daftar kelas (pisahkan dengan koma)<input name="kelas" value="${esc(st.kelasList.join(', '))}"></label>
-      <button class="btn">Simpan pengaturan</button>
+      <div class="row2">
+        <label>Iuran per bulan (Rp)<input type="number" name="iuran" min="0" value="${st.iuran}"></label>
+        <label>Daftar kelas (pisahkan dengan koma)<input name="kelas" value="${esc(st.kelasList.join(', '))}"></label>
+      </div>
+      <div class="actions"><button class="btn">Simpan pengaturan</button></div>
     </form>
     <div class="card">
       <h2>Keamanan &amp; Kebijakan RLS Supabase</h2>
-      <p class="muted">Aktifkan Row Level Security (RLS) pada tabel <code>kas_osis_state</code> di SQL Editor Supabase agar akses terbatasi pada baris OSIS yang digunakan:</p>
+      <p class="muted" style="margin-top:0">Aktifkan Row Level Security (RLS) pada tabel <code>kas_osis_state</code> di SQL Editor Supabase agar akses terbatasi pada baris OSIS yang digunakan:</p>
       <div class="sql-box">${esc(rlsSql)}</div>
       <div class="actions"><button type="button" class="btn ghost sm" data-act="salin-rls">Salin SQL RLS</button></div>
     </div>
     <div class="card">
       <h2>Zona berbahaya</h2>
-      <p class="muted">Menghapus semua siswa, absensi, dan transaksi. Tindakan ini tidak bisa dibatalkan.</p>
-      <button class="btn danger" data-act="reset">Reset data</button>
+      <p class="muted" style="margin-top:0">Menghapus semua siswa, absensi, dan transaksi. Tindakan ini tidak bisa dibatalkan.</p>
+      <div class="actions"><button type="button" class="btn danger" data-act="reset">Reset data</button></div>
     </div>`;
 }
 
@@ -1296,14 +1666,17 @@ const PRESET = [['#2563eb', 'Biru'], ['#16a34a', 'Hijau'], ['#7c3aed', 'Ungu'], 
 const BG_PRESET = [
   ['default', 'Bawaan', ''],
   ['grid', 'Kotak Halus', 'radial-gradient(circle at 1px 1px, rgba(100,116,139,.18) 1px, transparent 0)'],
+  ['abu', 'Abu-abu', 'radial-gradient(at 25% 20%, rgba(148,163,184,.12) 0, transparent 55%), radial-gradient(at 78% 72%, rgba(100,116,139,.09) 0, transparent 58%)'],
   ['aurora', 'Fajar Biru', 'radial-gradient(at 15% 15%, rgba(37,99,235,.16) 0, transparent 50%), radial-gradient(at 85% 20%, rgba(14,165,233,.14) 0, transparent 50%)'],
   ['warm', 'Hangat', 'radial-gradient(at 20% 10%, rgba(245,158,11,.15) 0, transparent 50%), radial-gradient(at 80% 80%, rgba(234,88,12,.12) 0, transparent 50%)'],
   ['mint', 'Segar', 'radial-gradient(at 15% 20%, rgba(16,185,129,.15) 0, transparent 50%), radial-gradient(at 85% 75%, rgba(20,184,166,.12) 0, transparent 50%)']
 ];
+
 function shade(h, f) {
   const n = parseInt(h.slice(1), 16);
   return '#' + [16, 8, 0].map(s => Math.round(((n >> s) & 255) * f).toString(16).padStart(2, '0')).join('');
 }
+
 function isSafeBgUrl(raw) {
   const u = String(raw || '').trim();
   if (!u) return false;
@@ -1315,6 +1688,7 @@ function isSafeBgUrl(raw) {
     return false;
   }
 }
+
 function applyTema() {
   const t = st.tema || {};
   const p = t.primary || '#2563eb';
@@ -1390,8 +1764,8 @@ function applyTema() {
       document.body.style.backgroundAttachment = 'fixed';
     } else if (presetObj[2]) {
       document.body.style.backgroundImage = presetObj[2];
-      document.body.style.backgroundSize = bgId === 'grid' ? '22px 22px' : 'cover';
-      document.body.style.backgroundPosition = 'center';
+      document.body.style.backgroundSize = presetObj[3] || 'cover';
+      document.body.style.backgroundPosition = bgId === 'dots' ? '0 0, 13px 13px' : 'center';
       document.body.style.backgroundAttachment = 'fixed';
     } else {
       document.body.style.backgroundImage = 'none';
@@ -1400,13 +1774,13 @@ function applyTema() {
       document.body.style.backgroundAttachment = '';
     }
   }
+
   const glassOn = st.tema?.glass !== false;
-  const cardTransVal = Math.min(95, Math.max(0, Number(st.tema?.cardTrans ?? 48)));
-  const opaquePct = Math.max(0, 100 - cardTransVal);
-  const sheenAlpha = Math.max(0.04, (0.32 - (cardTransVal * 0.0022))).toFixed(3);
-  document.querySelectorAll('.card').forEach(c => {
+  const opaquePct = Math.max(0, 100 - cardTrans);
+  const sheenAlpha = Math.max(0.04, (0.32 - (cardTrans * 0.0022))).toFixed(3);
+  document.querySelectorAll('.card, .sidebar-nav-card').forEach(c => {
     if (c.classList.contains('hero')) {
-      c.style.opacity = String(Math.max(0.35, 1 - (cardTransVal * 0.005)));
+      c.style.opacity = String(Math.max(0.35, 1 - (cardTrans * 0.005)));
       return;
     }
     c.style.background = `linear-gradient(145deg, rgba(255, 255, 255, ${sheenAlpha}), rgba(255, 255, 255, 0.04)), color-mix(in srgb, var(--card) ${opaquePct}%, transparent)`;
@@ -1416,7 +1790,14 @@ function applyTema() {
     else c.classList.remove('bg-glass');
   });
 }
-function saveTema(msg = 'Tampilan disimpan.') { save(); applyTema(); render(); flash(msg); }
+
+function saveTema(msg = 'Tampilan disimpan.', shouldRender = true) {
+  save();
+  applyTema();
+  if (shouldRender) render();
+  flash(msg);
+}
+
 function vTema() {
   const t = st.tema || {};
   const cur = t.primary || '#2563eb', mode = t.mode || 'system';
@@ -1424,93 +1805,139 @@ function vTema() {
   const glassOn = t.glass !== false;
   const overlayVal = Math.min(85, Math.max(0, Number(t.bgOverlay ?? 36)));
   const cardTransVal = Math.min(95, Math.max(0, Number(t.cardTrans ?? 48)));
-  const sw = PRESET.map(([c, n]) => `<button class="sw ${cur === c ? 'on' : ''}" data-act="warna" data-c="${c}" title="${n}" style="background:${c}"></button>`).join('');
+  const sw = PRESET.map(([c, n]) => `<button type="button" class="sw ${cur === c ? 'on' : ''}" data-act="warna" data-c="${c}" title="${n}" style="background:${c}"></button>`).join('');
   const modes = [['system', 'Ikuti perangkat'], ['light', 'Terang'], ['dark', 'Gelap']]
-    .map(([v, l]) => `<button class="seg ${mode === v ? 'on' : ''}" data-act="mode" data-m="${v}">${l}</button>`).join('');
-  const bgSw = BG_PRESET.map(([id, label]) => `<button type="button" class="bg-sw ${bgPreset === id && !t.bgUrl && !t.bgVideoUrl ? 'on' : ''}" data-act="bg-preset" data-bg="${id}">${esc(label)}</button>`).join('');
+    .map(([v, l]) => `<button type="button" class="seg ${mode === v ? 'on' : ''}" data-act="mode" data-m="${v}">${l}</button>`).join('');
+  const bgSw = BG_PRESET.map(([id, label, imgCss, sizeCss]) => {
+    const previewStyle = imgCss
+      ? `background-color: var(--card); background-image: ${imgCss}; background-size: ${sizeCss || 'cover'};`
+      : `background-color: var(--card);`;
+    return `<button type="button" class="bg-sw ${bgPreset === id && !t.bgUrl && !t.bgVideoUrl ? 'on' : ''}" data-act="bg-preset" data-bg="${id}" style="${previewStyle}">${esc(label)}</button>`;
+  }).join('');
   return `
     <div class="card">
       <h2>Tampilan &amp; Background</h2>
-      <p class="muted">Warna utama</p>
-      <div class="ctrl">${sw}<input type="color" id="warna-custom" value="${cur}" style="width:44px;height:36px;padding:2px;margin:0"></div>
-      <p class="muted" style="margin-top:14px">Mode</p>
-      <div class="ctrl">${modes}</div>
-      <label style="margin-top:14px">Tingkat transparansi kartu (${cardTransVal}%)
-        <input id="card-trans-range" type="range" min="0" max="95" step="5" value="${cardTransVal}" style="padding:4px 0;box-shadow:none">
-      </label>
-      <p class="muted" style="margin-top:14px">Gaya background</p>
-      <div class="ctrl">${bgSw}</div>
-      <label style="margin-top:14px">URL gambar background (opsional, https://...)
-        <input id="bg-url-input" type="url" value="${esc(t.bgUrl || '')}" placeholder="https://contoh.com/gambar.jpg">
-      </label>
-      <label>URL video MP4 background (opsional, https://...mp4)
-        <input id="bg-video-url-input" type="url" value="${esc(t.bgVideoUrl && !t.bgVideoUrl.startsWith('blob:') ? t.bgVideoUrl : '')}" placeholder="https://contoh.com/latar.mp4">
-      </label>
-      <label>Atau pilih file video MP4 dari perangkat (lokal)
-        <input id="bg-video-file-input" type="file" accept="video/mp4,video/webm" style="padding:8px">
-      </label>
-      <label>Kegelapan overlay gambar / video background (${overlayVal}%)
-        <input id="bg-overlay-range" type="range" min="0" max="85" step="5" value="${overlayVal}" style="padding:4px 0;box-shadow:none">
-      </label>
-      <div class="actions">
-        <button type="button" class="btn sm" data-act="bg-url-apply">Terapkan gambar</button>
-        <button type="button" class="btn sm" data-act="bg-video-apply">Terapkan video MP4</button>
-        <button type="button" class="btn ghost sm" data-act="bg-video-clear">Hapus video</button>
-        <button type="button" class="btn ghost sm" data-act="bg-glass">${glassOn ? 'Matikan efek kaca' : 'Aktifkan efek kaca'}</button>
-        <button type="button" class="btn ghost sm" data-act="tema-reset">Kembalikan default</button>
+      <div class="set-group">
+        <div class="set-title">Warna utama &amp; mode</div>
+        <div class="row2">
+          <div>
+            <span class="muted" style="font-size:.82rem">Warna aksen</span>
+            <div class="ctrl" style="margin-top:6px">${sw}<input type="color" id="warna-custom" value="${cur}" style="width:42px;height:34px;padding:2px;margin:0"></div>
+          </div>
+          <div>
+            <span class="muted" style="font-size:.82rem">Mode tampilan</span>
+            <div class="ctrl" style="margin-top:6px">${modes}</div>
+          </div>
+        </div>
+      </div>
+      <div class="set-group">
+        <div class="set-title">Gaya background &amp; transparansi</div>
+        <div class="ctrl">${bgSw}</div>
+        <div class="row2" style="margin-top:12px">
+          <label style="margin-bottom:0">
+            <span class="range-row"><span>Transparansi kartu</span><span class="range-val">${cardTransVal}%</span></span>
+            <input id="card-trans-range" type="range" min="0" max="95" step="5" value="${cardTransVal}" style="padding:4px 0;box-shadow:none">
+          </label>
+          <label style="margin-bottom:0">
+            <span class="range-row"><span>Kegelapan overlay</span><span class="range-val">${overlayVal}%</span></span>
+            <input id="bg-overlay-range" type="range" min="0" max="85" step="5" value="${overlayVal}" style="padding:4px 0;box-shadow:none">
+          </label>
+        </div>
+      </div>
+      <div class="set-group">
+        <div class="set-title">Gambar &amp; video latar belakang</div>
+        <div class="row2">
+          <label style="margin-bottom:0">URL gambar background (https://...)
+            <input id="bg-url-input" type="url" value="${esc(t.bgUrl || '')}" placeholder="https://contoh.com/gambar.jpg">
+          </label>
+          <label style="margin-bottom:0">URL video MP4 / WebM (https://...)
+            <input id="bg-video-url-input" type="url" value="${esc(t.bgVideoUrl && !t.bgVideoUrl.startsWith('blob:') ? t.bgVideoUrl : '')}" placeholder="https://contoh.com/latar.mp4">
+          </label>
+        </div>
+        <label style="margin-top:10px;margin-bottom:0">Atau pilih file video MP4 / WebM dari perangkat (lokal)
+          <input id="bg-video-file-input" type="file" accept="video/mp4,video/webm,video/ogg" style="padding:8px">
+        </label>
+        <p class="set-hint">Gunakan tautan langsung atau file lokal untuk menampilkan latar belakang dinamis di balik kartu.</p>
+        <div class="actions" style="margin-top:12px">
+          <button type="button" class="btn sm" data-act="bg-url-apply">Terapkan gambar</button>
+          <button type="button" class="btn sm" data-act="bg-video-apply">Terapkan video</button>
+          <button type="button" class="btn ghost sm" data-act="bg-video-clear">Hapus video</button>
+          <button type="button" class="btn ghost sm" data-act="bg-glass">${glassOn ? 'Matikan efek kaca' : 'Aktifkan efek kaca'}</button>
+          <button type="button" class="btn ghost sm" data-act="tema-reset">Kembalikan default</button>
+        </div>
       </div>
     </div>`;
 }
+
 function vAlat() {
   const kb = (new TextEncoder().encode(JSON.stringify(payloadState())).length / 1024).toFixed(1);
   const kelasOpts = st.kelasList.map(k => `<option>${esc(k)}</option>`).join('');
   const info = `<div class="card"><h2>Ringkasan data</h2>
     <div class="stats">${stat('Siswa', String(st.siswa.length))}${stat('Transaksi', String(st.trx.length))}${stat('Hari absensi', String(Object.keys(st.absen).length))}${stat('Ukuran data', kb + ' KB')}</div></div>`;
   const backup = `<div class="card"><h2>Cadangan data</h2>
-    <p class="muted">Salin seluruh data kas ke clipboard, lalu simpan di catatan atau pesan Anda.</p>
-    <div class="actions"><button class="btn" data-act="cadangan-salin">Salin cadangan</button></div></div>`;
+    <p class="muted" style="margin-top:0">Salin seluruh data kas ke clipboard, lalu simpan di catatan atau pesan Anda.</p>
+    <div class="actions"><button type="button" class="btn" data-act="cadangan-salin">Salin cadangan</button></div></div>`;
   const pindah = isAdmin() ? `<div class="card"><h2>Pindah kelas massal</h2>
-    <p class="muted">Untuk kenaikan kelas. Semua siswa di kelas asal dipindahkan ke kelas tujuan.</p>
+    <p class="muted" style="margin-top:0">Untuk kenaikan kelas. Semua siswa di kelas asal dipindahkan ke kelas tujuan.</p>
     <div class="row2"><label>Dari kelas<select id="pk-asal">${kelasOpts}</select></label><label>Ke kelas<select id="pk-tujuan">${kelasOpts}</select></label></div>
-    <div class="actions"><button class="btn" data-act="pindah-kelas">Pindahkan</button></div></div>` : '';
+    <div class="actions"><button type="button" class="btn" data-act="pindah-kelas">Pindahkan</button></div></div>` : '';
   const bersih = isAdmin() ? `<div class="card"><h2>Bersihkan absensi lama</h2>
-    <p class="muted">Hapus catatan absensi sebelum tanggal tertentu. Pembayaran tidak ikut terhapus.</p>
+    <p class="muted" style="margin-top:0">Hapus catatan absensi sebelum tanggal tertentu. Pembayaran tidak ikut terhapus.</p>
     <label>Hapus absensi sebelum<input id="absen-sebelum" value="${tglLabel(today())}" placeholder="DD-MM-YYYY" inputmode="numeric"></label>
-    <div class="actions"><button class="btn ghost" data-act="bersih-absen">Bersihkan</button></div></div>` : '';
+    <div class="actions"><button type="button" class="btn ghost" data-act="bersih-absen">Bersihkan</button></div></div>` : '';
   const restore = isAdmin() ? `<div class="card"><h2>Pulihkan dari cadangan</h2>
-    <p class="muted">Tempel teks cadangan di bawah. Semua data saat ini akan diganti.</p>
-    <textarea id="restore-txt" rows="3" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:.8rem"></textarea>
-    <div class="actions"><button class="btn danger" data-act="pulihkan">Pulihkan</button></div></div>` : '';
+    <p class="muted" style="margin-top:0">Tempel teks cadangan di bawah. Semua data saat ini akan diganti.</p>
+    <textarea id="restore-txt" rows="3"></textarea>
+    <div class="actions"><button type="button" class="btn danger" data-act="pulihkan">Pulihkan</button></div></div>` : '';
   return info + backup + pindah + bersih + restore;
 }
 
-// ---------- Database (Supabase) ----------
 let dbReady = false, syncTimer = null, rtChannel = null, pollTimer = null;
 
-function hasWebSocketSupport() {
-  if (isSandboxedFrame()) return false;
+function isValidHttpUrl(str) {
   try {
-    if (typeof window === "undefined" || typeof window.WebSocket !== "function") {
-      return false;
-    }
-    return true;
+    const u = new URL(str);
+    return u.protocol === "https:" || u.protocol === "http:";
   } catch (e) {
     return false;
   }
 }
 
+function hasWebSocketSupport() {
+  if (isSandboxedFrame()) return false;
+  try {
+    return typeof window !== "undefined" && typeof window.WebSocket === "function";
+  } catch (e) {
+    return false;
+  }
+}
+
+function payloadStateFromObj(obj) {
+  const { user, role, ...shared } = obj;
+  const cleanTema = shared.tema && typeof shared.tema === "object"
+    ? {
+        ...shared.tema,
+        bgVideoUrl: String(shared.tema.bgVideoUrl || "").startsWith("blob:") ? "" : shared.tema.bgVideoUrl
+      }
+    : shared.tema;
+  return { ...shared, tema: cleanTema };
+}
+
 function payloadState() {
-  const { user, role, ...shared } = st;
-  return shared;
+  return payloadStateFromObj(st);
 }
 
 async function applyRemoteSnapshot(remote) {
-  if (!remote) return;
+  if (!remote || typeof remote !== "object") return;
+  const currentLocalBlobVideo = String(st.tema?.bgVideoUrl || "").startsWith("blob:") ? st.tema.bgVideoUrl : "";
   const { user, role, ...incoming } = { ...fresh(), ...remote };
-  if (JSON.stringify(payloadState()) === JSON.stringify(incoming)) return;
+  if (currentLocalBlobVideo && (!incoming.tema || !incoming.tema.bgVideoUrl)) {
+    incoming.tema = { ...(incoming.tema || {}), bgVideoUrl: currentLocalBlobVideo };
+  }
+  if (JSON.stringify(payloadState()) === JSON.stringify(payloadStateFromObj(incoming))) return;
   st = { ...incoming, user: st.user, role: st.role };
   ensureExtra();
-  try { localStorage.setItem(KEY, JSON.stringify({ ...payloadState(), user: '', role: '' })); } catch (e) {}
+  safeStorageSet('local', KEY, JSON.stringify({ ...payloadState(), user: '', role: '' }));
   applyTema();
   render();
 }
@@ -1526,11 +1953,15 @@ async function loadFromDb() {
 
   const curUser = st.user;
   const curRole = st.role;
+  const currentLocalBlobVideo = String(st.tema?.bgVideoUrl || "").startsWith("blob:") ? st.tema.bgVideoUrl : "";
 
-  if (data?.data) {
+  if (data?.data && typeof data.data === "object") {
     st = { ...fresh(), ...data.data, user: curUser, role: curRole };
+    if (currentLocalBlobVideo && (!st.tema || !st.tema.bgVideoUrl)) {
+      st.tema = { ...(st.tema || {}), bgVideoUrl: currentLocalBlobVideo };
+    }
     ensureExtra();
-    try { localStorage.setItem(KEY, JSON.stringify({ ...payloadState(), user: '', role: '' })); } catch (e) {}
+    safeStorageSet('local', KEY, JSON.stringify({ ...payloadState(), user: '', role: '' }));
     return true;
   }
 
@@ -1542,16 +1973,19 @@ async function loadFromDb() {
 
 async function flushToDb() {
   if (!dbReady) return;
-  const { error } = await sb
-    .from("kas_osis_state")
-    .upsert(
-      { id: ROW_ID, data: payloadState(), updated_at: new Date().toISOString() },
-      { onConflict: "id" }
-    );
+  try {
+    const { error } = await sb
+      .from("kas_osis_state")
+      .upsert(
+        { id: ROW_ID, data: payloadState(), updated_at: new Date().toISOString() },
+        { onConflict: "id" }
+      );
 
-  if (error) {
-    console.error("Supabase save error:", error.message);
-    flash("Gagal menyimpan ke Supabase.");
+    if (error) {
+      flash("Sinkronisasi cloud tertunda; data aman di penyimpanan lokal.");
+    }
+  } catch (e) {
+    flash("Sinkronisasi cloud tertunda; data aman di penyimpanan lokal.");
   }
 }
 
@@ -1616,10 +2050,9 @@ function watchDb() {
   }
 }
 
-// ---------- Sesi & undangan ----------
 function bacaSesiLokal() {
   try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
+    const raw = safeStorageGet('session', SESSION_KEY);
     if (!raw) return null;
     const s = JSON.parse(raw);
     if (!s || !s.nama || !s.role) return null;
@@ -1630,14 +2063,12 @@ function bacaSesiLokal() {
 }
 
 function simpanSesiLokal(sesi) {
-  try {
-    if (!sesi || !sesi.nama || !sesi.role) {
-      sessionStorage.removeItem(SESSION_KEY);
-      localStorage.removeItem(SESSION_KEY);
-      return;
-    }
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ nama: sesi.nama, role: sesi.role }));
-  } catch (e) {}
+  if (!sesi || !sesi.nama || !sesi.role) {
+    safeStorageRemove('session', SESSION_KEY);
+    safeStorageRemove('local', SESSION_KEY);
+    return;
+  }
+  safeStorageSet('session', SESSION_KEY, JSON.stringify({ nama: sesi.nama, role: sesi.role }));
 }
 
 async function verifikasiUndangan(nama, role, pin) {
@@ -1683,7 +2114,7 @@ async function boot() {
   applyTema();
   ensureExtra();
   const sesiAwal = bacaSesiLokal();
-  const hasConfig = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("...") && SUPABASE_KEY && !SUPABASE_KEY.startsWith("TEMPEL_");
+  const hasConfig = isValidHttpUrl(SUPABASE_URL) && SUPABASE_KEY && !SUPABASE_KEY.startsWith("TEMPEL_");
 
   if (hasConfig) {
     dbReady = true;
@@ -1691,7 +2122,7 @@ async function boot() {
       await loadFromDb();
       watchDb();
     } catch (e) {
-      console.error(e);
+      // Aman berjalan di pratinjau meskipun koneksi Supabase dibatasi jaringan/sandbox
     }
   }
 
@@ -1705,7 +2136,6 @@ async function boot() {
   init();
 }
 
-// ---------- Modal Konfirmasi ----------
 function confirmModal({ title, message, confirmText = 'Lanjutkan', danger = true }) {
   return new Promise(resolve => {
     const ov = document.createElement('div');
@@ -1733,7 +2163,6 @@ function confirmModal({ title, message, confirmText = 'Lanjutkan', danger = true
   });
 }
 
-// ---------- Fitur tambahan ----------
 let lastAct = '';
 const LOG_LABEL = {
   catat: 'Mencatat pembayaran', lunasi: 'Melunasi tagihan',
@@ -1750,12 +2179,14 @@ const FORM_LOG = {
   'f-keg': 'Menambah kegiatan', 'f-target': 'Mengubah target kas',
   'f-akses': 'Mengundang pengurus', 'f-csv-siswa': 'Mengimpor CSV siswa'
 };
+
 function ensureExtra() {
-  st.kegiatan = st.kegiatan || [];
-  st.target = st.target || { nama: '', jumlah: 0 };
-  st.log = st.log || [];
+  st.kegiatan = Array.isArray(st.kegiatan) ? st.kegiatan : [];
+  st.target = st.target && typeof st.target === 'object' ? st.target : { nama: '', jumlah: 0 };
+  st.log = Array.isArray(st.log) ? st.log : [];
   st.akses = Array.isArray(st.akses) ? st.akses : [];
 }
+
 function addLog(text) {
   st.log.unshift({
     id: uid(), urut: Date.now(),
@@ -1764,6 +2195,7 @@ function addLog(text) {
   });
   st.log = st.log.slice(0, 200);
 }
+
 function vTarget() {
   const t = st.target || {};
   if (!t.jumlah) return '';
@@ -1773,6 +2205,7 @@ function vTarget() {
     <p>${rp(now)} dari ${rp(t.jumlah)} <b>(${pct}%)</b></p>
     <div class='bar'><i style='width:${pct}%'></i></div></div>`;
 }
+
 function vTargetForm() {
   if (!isAdmin()) return '';
   const t = st.target || {};
@@ -1781,16 +2214,18 @@ function vTargetForm() {
     <label>Jumlah target (Rp)<input type='number' name='jumlah' min='0' value='${t.jumlah || 0}'></label>
     <button class='btn'>Simpan target</button></form>`;
 }
+
 function vKegiatan() {
   const rows = st.kegiatan.map(k => {
     const total = st.trx.filter(t => t.keg === k.id && t.jenis === 'keluar').reduce((s, t) => s + t.jumlah, 0);
-    return `<div class='row'><div><b>${esc(k.nama)}</b><br><small class='muted'>${tglLabel(k.tgl)}</small></div><div class='right'><span class='bad'>- ${rp(total)}</span><button class='ico' data-act='hapus-keg' data-id='${k.id}'>Hapus</button></div></div>`;
+    return `<div class='row'><div><b>${esc(k.nama)}</b><br><small class='muted'>${tglLabel(k.tgl)}</small></div><div class='right'><span class='bad'>- ${rp(total)}</span><button type='button' class='ico' data-act='hapus-keg' data-id='${k.id}'>Hapus</button></div></div>`;
   }).join('') || `<p class='muted'>Belum ada kegiatan.</p>`;
   return `<form id='f-keg' class='card'><h2>Kegiatan</h2><p class='muted'>Kaitkan pengeluaran dengan kegiatan, misalnya study tour.</p>
     <div class='row2'><label>Nama kegiatan<input name='nama' required></label><label>Tanggal<input name='tgl' value='${tglLabel(today())}' placeholder='DD-MM-YYYY' inputmode='numeric'></label></div>
     <button class='btn'>Tambah kegiatan</button></form>
     <div class='card'>${rows}</div>`;
 }
+
 function vLog() {
   if (!isAdmin()) return '';
   const rows = st.log.slice(0, 30).map(l => {
@@ -1838,7 +2273,7 @@ function vAkses() {
   const rows = st.akses.map((x, i) => `
     <div class='row'>
       <div><b>${esc(x.nama)}</b><br><small class='muted'>${esc(ROLE_LABEL[x.role] || x.role)}${x.pinHash ? ' · PIN aktif' : ' · Tanpa PIN'}</small></div>
-      <button class='ico' data-act='hapus-akses' data-i='${i}'>Hapus</button>
+      <button type='button' class='ico' data-act='hapus-akses' data-i='${i}'>Hapus</button>
     </div>`).join('') || `<p class='muted'>Belum ada nama yang diundang.</p>`;
   const opts = ['admin', 'bendahara', 'sekretaris', 'anggota', 'pembina']
     .map(r => `<option value='${r}'>${ROLE_LABEL[r]}</option>`).join('');
@@ -1850,7 +2285,7 @@ function vAkses() {
     <form id='f-akses' class='card'>
       <h2>Undang nama &amp; atur peran</h2>
       <div class='row2'>
-        <label>Nama<input name='nama' required placeholder='Contoh: Siti Aisyah'></label>
+        <label>Nama<input name='nama' required placeholder='Nama pengurus / anggota'></label>
         <label>Peran<select name='role'>${opts}</select></label>
       </div>
       <label>PIN keamanan (opsional)<input type='password' name='pin' inputmode='numeric' maxlength='12' placeholder='Kosongkan bila tanpa PIN'></label>
@@ -1858,7 +2293,6 @@ function vAkses() {
     </form>`;
 }
 
-// ---------- Pemilih pilihan kustom ----------
 let activeMenu = null, activeWrap = null;
 function closeDropdownMenu() {
   if (activeMenu) {
@@ -1873,6 +2307,7 @@ function closeDropdownMenu() {
   }
   unlockScroll();
 }
+
 function positionDropdownMenu(btn, menu) {
   const r = btn.getBoundingClientRect();
   const pad = 12;
@@ -1892,6 +2327,7 @@ function positionDropdownMenu(btn, menu) {
     menu.style.top = Math.min(window.innerHeight - mh - pad, r.bottom + 6) + 'px';
   }
 }
+
 function toggleDropdownMenu(sel, wrap, btn, sync) {
   const sameOpen = activeWrap === wrap && activeMenu;
   closeDropdownMenu();
@@ -1926,7 +2362,9 @@ function toggleDropdownMenu(sel, wrap, btn, sync) {
     }
   });
 }
+
 function enhanceSelects(root) {
+  if (!root) return;
   root.querySelectorAll('select:not([data-ui])').forEach(sel => {
     sel.dataset.ui = '1';
     sel.classList.add('native-hidden');
@@ -1947,6 +2385,7 @@ function enhanceSelects(root) {
     wrap.appendChild(btn);
   });
 }
+
 document.addEventListener('click', e => {
   if (activeMenu && !e.target.closest('.dd-menu') && !e.target.closest('.dd-wrap')) {
     closeDropdownMenu();
@@ -1958,7 +2397,6 @@ document.addEventListener('keydown', e => {
 window.addEventListener('scroll', closeDropdownMenu, { passive: true });
 window.addEventListener('resize', closeDropdownMenu, { passive: true });
 
-// ---------- Kuitansi ----------
 const SATUAN_KW = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
 function terbilang(n) {
   n = Math.floor(n);
@@ -1973,6 +2411,7 @@ function terbilang(n) {
   if (n < 1e9) return terbilang(Math.floor(n / 1e6)) + ' juta' + (n % 1e6 ? ' ' + terbilang(n % 1e6) : '');
   return terbilang(Math.floor(n / 1e9)) + ' miliar' + (n % 1e9 ? ' ' + terbilang(n % 1e9) : '');
 }
+
 function showKuitansi(id) {
   const t = st.trx.find(x => x.id === id);
   if (!t) return flash('Transaksi tidak ditemukan.');
@@ -1991,17 +2430,18 @@ function showKuitansi(id) {
     <p class='kw-amt'>${rp(t.jumlah)}</p>
     <p>${tglLabel(t.tgl)}</p>
     <div class='kw-sign'><div>Bendahara</div><div class='kw-line'></div><div>${esc(st.user)}</div></div>
-    <div class='kw-act no-print'><button class='btn' data-act='cetak-kw'>Cetak / simpan PDF</button><button class='btn ghost' data-act='tutup-kw'>Tutup</button></div>
+    <div class='kw-act no-print'><button type='button' class='btn' data-act='cetak-kw'>Cetak / simpan PDF</button><button type='button' class='btn ghost' data-act='tutup-kw'>Tutup</button></div>
   </div>`;
   document.body.appendChild(ov);
 }
+
 const views = {
   beranda: vBeranda,
   siswa: vSiswa,
   absensi: vAbsensi,
   transaksi: vTransaksi,
   laporan: vLaporan,
-  pengaturan: () => vTema() + vPengaturan() + vAlat() + vTargetForm() + vAkses()
+  pengaturan: () => vPengaturan() + vAlat() + vTargetForm() + vAkses() + vTema()
 };
 
 function drawChart() {
@@ -2009,16 +2449,32 @@ function drawChart() {
   if (!c || !window.Chart) return;
   const keys = lastN(6);
   if (chart) chart.destroy();
+  const primaryCol = getComputedStyle(document.documentElement).getPropertyValue('--blue').trim() || '#2563eb';
   chart = new Chart(c, {
     type: 'bar',
     data: {
       labels: keys.map(shortLabel),
       datasets: [
-        { label: 'Pemasukan', data: keys.map(k => sumBulan('masuk', k)), backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--blue').trim() || '#2563eb', borderRadius: 6 },
+        { label: 'Pemasukan', data: keys.map(k => sumBulan('masuk', k)), backgroundColor: primaryCol, borderRadius: 6 },
         { label: 'Pengeluaran', data: keys.map(k => sumBulan('keluar', k)), backgroundColor: '#cbd5e1', borderRadius: 6 }
       ]
     },
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+  });
+}
+
+function applyCardStagger() {
+  const v = $('#view');
+  if (!v) return;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cards = v.querySelectorAll('.card');
+  cards.forEach((c, idx) => {
+    c.style.setProperty('--card-i', String(Math.min(idx, 6)));
+    if (!reduced) {
+      c.style.animation = 'none';
+      void c.offsetWidth;
+      c.style.animation = '';
+    }
   });
 }
 
@@ -2028,22 +2484,27 @@ function render() {
   if (!st.user || !st.role) {
     $('#login').hidden = false;
     $('#app').hidden = true;
+    enhanceSelects($('#login'));
+    applyTema();
     return;
   }
   $('#login').hidden = true;
   $('#app').hidden = false;
   $('#org').textContent = st.org;
   $('#who').textContent = st.user + ' · ' + (ROLE_LABEL[st.role] || st.role);
-  const btn = (id, label, icon, br) => `<button data-go="${id}" class="${route === id ? 'active' : ''}">${icon}${br ? '<br>' : ' '}${label}</button>`;
+  const btn = (id, label, icon, br) => `<button type="button" data-go="${id}" class="${route === id ? 'active' : ''}">${icon}${br ? '<br>' : ' '}${label}</button>`;
   $('#side').innerHTML = navFor().map(([id, l, i]) => btn(id, l, i, false)).join('');
   $('#bottom').innerHTML = navFor().map(([id, l, i]) => btn(id, l, i, true)).join('');
   if (!navFor().some(x => x[0] === route)) route = 'beranda';
-  $('#view').innerHTML = views[route]();
+  const v = $('#view');
+  const routeChanged = v.dataset.r !== route;
+  v.classList.remove('leaving');
+  v.innerHTML = views[route]();
   if (route === 'beranda') drawChart();
-  enhanceSelects($('#view'));
+  enhanceSelects(v);
   applyTema();
-  if ($('#view').dataset.r !== route) {
-    const v = $('#view');
+  if (routeChanged) {
+    applyCardStagger();
     v.classList.remove('pg');
     void v.offsetWidth;
     v.classList.add('pg');
@@ -2051,11 +2512,34 @@ function render() {
   }
 }
 
+let navSwitchTimer = null;
+function navigateTo(nextRoute) {
+  if (!nextRoute) return;
+  if (nextRoute === route) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  route = nextRoute;
+  const v = $('#view');
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (navSwitchTimer) clearTimeout(navSwitchTimer);
+  if (!v || v.hidden || reduced) {
+    render();
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    return;
+  }
+  v.classList.add('leaving');
+  navSwitchTimer = setTimeout(() => {
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 150);
+}
+
 function init() {
   render();
   if (st.user && st.role) {
     $('#view').innerHTML = '<div class="sk"></div><div class="sk"></div>';
-    setTimeout(() => { render(); applyTema(); }, 350);
+    setTimeout(() => { render(); applyTema(); }, 250);
   }
 }
 
@@ -2070,7 +2554,7 @@ function catat(id, b, jumlah) {
 
 document.addEventListener('click', async e => {
   const go = e.target.closest('[data-go]');
-  if (go) { route = go.dataset.go; render(); window.scrollTo({ top: 0, behavior: 'auto' }); return; }
+  if (go) { navigateTo(go.dataset.go); return; }
 
   const logoutBtn = e.target.closest('#logout');
   if (logoutBtn) {
@@ -2088,6 +2572,10 @@ document.addEventListener('click', async e => {
   if (act === 'warna') { st.tema = { ...(st.tema || {}), primary: b.dataset.c }; saveTema(); return; }
   if (act === 'mode') { st.tema = { ...(st.tema || {}), mode: b.dataset.m }; saveTema(); return; }
   if (act === 'bg-preset') {
+    const prevUrl = st.tema?.bgVideoUrl || '';
+    if (prevUrl.startsWith('blob:')) {
+      try { URL.revokeObjectURL(prevUrl); } catch (err) {}
+    }
     st.tema = { ...(st.tema || {}), bgPreset: b.dataset.bg, bgUrl: '', bgVideoUrl: '' };
     saveTema('Background diperbarui.');
     return;
@@ -2103,23 +2591,23 @@ document.addEventListener('click', async e => {
   if (act === 'bg-video-apply') {
     const inp = $('#bg-video-url-input');
     const val = (inp ? inp.value : '').trim();
-    if (!val) return flash('Masukkan tautan video MP4 atau pilih file video.');
+    if (!val) return flash('Masukkan tautan video MP4 / WebM atau pilih file video.');
     if (!isSafeBgUrl(val)) return flash('Gunakan tautan video valid (http/https).');
     st.tema = { ...(st.tema || {}), bgVideoUrl: val, bgUrl: '', bgPreset: 'video' };
-    saveTema('Video MP4 background diterapkan.');
+    saveTema('Video background diterapkan.');
     return;
   }
   if (act === 'bg-video-clear') {
     const prevUrl = st.tema?.bgVideoUrl || '';
     if (prevUrl.startsWith('blob:')) {
-      try { URL.revokeObjectURL(prevUrl); } catch (e) {}
+      try { URL.revokeObjectURL(prevUrl); } catch (err) {}
     }
     st.tema = { ...(st.tema || {}), bgVideoUrl: '', bgPreset: 'default' };
     saveTema('Video background dihapus.');
     return;
   }
   if (act === 'bg-glass') {
-    const curGlass = !!(st.tema && st.tema.glass);
+    const curGlass = st.tema?.glass !== false;
     st.tema = { ...(st.tema || {}), glass: !curGlass };
     saveTema(!curGlass ? 'Efek kaca aktif.' : 'Efek kaca nonaktif.');
     return;
@@ -2127,7 +2615,7 @@ document.addEventListener('click', async e => {
   if (act === 'tema-reset') {
     const prevUrl = st.tema?.bgVideoUrl || '';
     if (prevUrl.startsWith('blob:')) {
-      try { URL.revokeObjectURL(prevUrl); } catch (e) {}
+      try { URL.revokeObjectURL(prevUrl); } catch (err) {}
     }
     st.tema = { primary: '#2563eb', mode: 'system', bgPreset: 'default', bgUrl: '', bgVideoUrl: '', glass: true, bgOverlay: 36, cardTrans: 48 };
     saveTema('Tampilan dikembalikan ke bawaan.');
@@ -2181,7 +2669,7 @@ document.addEventListener('click', async e => {
     a.click();
     a.remove();
     setTimeout(() => {
-      try { URL.revokeObjectURL(url); } catch (e) {}
+      try { URL.revokeObjectURL(url); } catch (err) {}
     }, 1000);
     flash('CSV siswa berhasil diunduh.');
     return;
@@ -2558,10 +3046,11 @@ document.addEventListener('input', e => {
     st.tema = { ...(st.tema || {}), cardTrans: val };
     document.documentElement.style.setProperty('--card-trans', String(val));
     const lbl = e.target.closest('label');
-    if (lbl && lbl.firstChild) lbl.firstChild.textContent = `Tingkat transparansi kartu (${val}%)`;
+    const valEl = lbl && lbl.querySelector('.range-val');
+    if (valEl) valEl.textContent = `${val}%`;
     const opaquePct = Math.max(0, 100 - val);
     const sheenAlpha = Math.max(0.04, (0.32 - (val * 0.0022))).toFixed(3);
-    document.querySelectorAll('.card').forEach(c => {
+    document.querySelectorAll('.card, .sidebar-nav-card').forEach(c => {
       if (c.classList.contains('hero')) {
         c.style.opacity = String(Math.max(0.35, 1 - (val * 0.005)));
         return;
@@ -2572,7 +3061,8 @@ document.addEventListener('input', e => {
   }
   if (e.target.id === 'search-siswa') {
     qSiswa = e.target.value;
-    $('#list-siswa').innerHTML = siswaList();
+    const box = $('#list-siswa');
+    if (box) box.innerHTML = siswaList();
   }
   if (e.target.id === 'search-trx') {
     qTrx = e.target.value;
@@ -2585,18 +3075,19 @@ document.addEventListener('input', e => {
     }
   }
 });
+
 document.addEventListener('change', e => {
   const id = e.target.id;
   if (id === 'warna-custom') { st.tema = { ...(st.tema || {}), primary: e.target.value }; saveTema(); return; }
   if (id === 'bg-video-file-input') {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
-    if (!/^video\/(mp4|webm|ogg)$/i.test(file.type) && !/\.mp4$/i.test(file.name)) {
-      return flash('Pilih file video berformat MP4.');
+    if (!/^video\/(mp4|webm|ogg)$/i.test(file.type) && !/\.(mp4|webm|ogg)$/i.test(file.name)) {
+      return flash('Pilih file video MP4, WebM, atau OGG.');
     }
     const prevUrl = st.tema?.bgVideoUrl || '';
     if (prevUrl.startsWith('blob:')) {
-      try { URL.revokeObjectURL(prevUrl); } catch (e) {}
+      try { URL.revokeObjectURL(prevUrl); } catch (err) {}
     }
     const blobUrl = URL.createObjectURL(file);
     st.tema = { ...(st.tema || {}), bgVideoUrl: blobUrl, bgUrl: '', bgPreset: 'video' };
@@ -2604,13 +3095,12 @@ document.addEventListener('change', e => {
     return;
   }
   if (id === 'bg-overlay-range') {
-    st.tema = { ...(st.tema || {}), bgOverlay: Math.min(85, Math.max(0, Number(e.target.value) || 0)) };
+    const val = Math.min(85, Math.max(0, Number(e.target.value) || 0));
+    const lbl = e.target.closest('label');
+    const valEl = lbl && lbl.querySelector('.range-val');
+    if (valEl) valEl.textContent = `${val}%`;
+    st.tema = { ...(st.tema || {}), bgOverlay: val };
     saveTema('Kegelapan overlay diperbarui.');
-    return;
-  }
-  if (id === 'card-trans-range') {
-    st.tema = { ...(st.tema || {}), cardTrans: Math.min(95, Math.max(0, Number(e.target.value) || 0)) };
-    saveTema('Transparansi kartu diperbarui.');
     return;
   }
   if (id === 'filter-kelas') { fKelas = e.target.value; render(); }
