@@ -5,6 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>Kas OSIS SMPN</title>
+<meta name="description" content="Sistem informasi manajemen kas, pencatatan iuran siswa, absensi kegiatan, dan laporan pertanggungjawaban (LPJ) OSIS SMPN.">
+<meta name="keywords" content="Kas OSIS SMPN, OSIS SMPN, Kas OSIS, Bendahara OSIS SMPN, Laporan Kas OSIS">
+<meta name="author" content="OSIS SMPN">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://kas-osis-smpn-4-majalengka.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Kas OSIS SMPN">
+<meta property="og:title" content="Kas OSIS SMPN">
+<meta property="og:description" content="Sistem informasi pencatatan kas, iuran anggota, absensi, dan laporan keuangan OSIS SMPN.">
+<meta property="og:url" content="https://kas-osis-smpn-4-majalengka.vercel.app/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Kas OSIS SMPN">
+<meta name="twitter:description" content="Aplikasi pencatatan kas, iuran siswa, absensi, dan laporan keuangan OSIS SMPN.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Kas OSIS SMPN",
+  "alternateName": ["OSIS SMPN", "Aplikasi Kas OSIS SMPN"],
+  "url": "https://kas-osis-smpn-4-majalengka.vercel.app/",
+  "description": "Aplikasi web manajemen kas, pencatatan iuran siswa, absensi rapat/kegiatan, dan rekap laporan pertanggungjawaban OSIS SMPN.",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "All",
+  "inLanguage": "id-ID",
+  "publisher": {
+    "@type": "Organization",
+    "name": "OSIS SMPN"
+  }
+}
+</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" onerror="window.__chartLoadFailed=true"></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; }
@@ -670,7 +701,8 @@ aside {
 .brand {
   font-weight: 700;
   color: var(--blue);
-  font-size: 1.15rem;
+  font-size: 1.05rem;
+  line-height: 1.25;
   padding: 6px 10px 10px;
   border-bottom: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
   margin-bottom: 4px;
@@ -998,7 +1030,16 @@ tbody tr:hover td {
   place-items: center;
   padding: 24px 20px;
 }
-.login form { width: 100%; max-width: 390px; padding: 24px; }
+.login form { width: 100%; max-width: 410px; padding: 24px; }
+
+.seo-about {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  font-size: .78rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
 
 .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
 .set-group {
@@ -1225,7 +1266,7 @@ tbody tr:hover td {
 </head>
 <body>
 
-<div id="login" class="login">
+<main id="login" class="login" aria-label="Halaman Masuk Kas OSIS SMPN">
   <form id="f-login" class="card">
     <h1>Kas OSIS SMPN</h1>
     <p class="muted">Masuk memakai nama &amp; peran yang diundang admin</p>
@@ -1242,8 +1283,12 @@ tbody tr:hover td {
       </select>
     </label>
     <button class="btn wide">Masuk</button>
+    <section class="seo-about">
+      <strong>Sistem Kas &amp; Absensi OSIS SMPN</strong><br>
+      Portal pengelolaan iuran anggota, pencatatan pemasukan dan pengeluaran kas, absensi rapat OSIS, serta rekap laporan pertanggungjawaban (LPJ).
+    </section>
   </form>
-</div>
+</main>
 
 <div id="app" class="app" hidden>
   <aside>
@@ -1476,8 +1521,6 @@ function fresh() {
     iuran: 5000,
     kelasList: [...KELAS],
     kelasV3: true,
-    user: '',
-    role: '',
     tema: {
       primary: '#2563eb',
       mode: 'system',
@@ -1488,47 +1531,91 @@ function fresh() {
       bgOverlay: 36,
       cardTrans: 48
     },
-    ...seedData()
+    ...seedData(),
+    user: '',
+    role: ''
   };
 }
 
-const memStorage = new Map();
-function safeStorageGet(storeName, key) {
+const memoryStore = { local: {}, session: {} };
+
+function getStorageArea(kind) {
   try {
-    const store = storeName === 'session' ? window.sessionStorage : window.localStorage;
-    if (store) return store.getItem(key);
-  } catch (e) {}
-  return memStorage.has(`${storeName}:${key}`) ? memStorage.get(`${storeName}:${key}`) : null;
+    const area = kind === 'session' ? window.sessionStorage : window.localStorage;
+    if (!area) return null;
+    const testKey = '__kas_osis_test__';
+    area.setItem(testKey, '1');
+    area.removeItem(testKey);
+    return area;
+  } catch (e) {
+    return null;
+  }
 }
 
-function safeStorageSet(storeName, key, val) {
-  try {
-    const store = storeName === 'session' ? window.sessionStorage : window.localStorage;
-    if (store) {
-      store.setItem(key, val);
-      return true;
-    }
-  } catch (e) {}
-  memStorage.set(`${storeName}:${key}`, val);
-  return false;
+function safeStorageGet(kind, key) {
+  const area = getStorageArea(kind);
+  if (area) {
+    try {
+      const val = area.getItem(key);
+      if (val !== null) return val;
+    } catch (e) {}
+  }
+  return Object.prototype.hasOwnProperty.call(memoryStore[kind], key) ? memoryStore[kind][key] : null;
 }
 
-function safeStorageRemove(storeName, key) {
-  try {
-    const store = storeName === 'session' ? window.sessionStorage : window.localStorage;
-    if (store) store.removeItem(key);
-  } catch (e) {}
-  memStorage.delete(`${storeName}:${key}`);
+function safeStorageSet(kind, key, val) {
+  memoryStore[kind][key] = String(val);
+  const area = getStorageArea(kind);
+  if (area) {
+    try {
+      area.setItem(key, String(val));
+    } catch (e) {}
+  }
+}
+
+function safeStorageRemove(kind, key) {
+  delete memoryStore[kind][key];
+  const area = getStorageArea(kind);
+  if (area) {
+    try {
+      area.removeItem(key);
+    } catch (e) {}
+  }
 }
 
 function unlockScroll() {
-  document.documentElement.style.overflowY = 'auto';
-  document.documentElement.style.overflowX = 'hidden';
-  document.documentElement.style.position = 'static';
-  document.body.style.overflowY = 'auto';
-  document.body.style.overflowX = 'hidden';
-  document.body.style.position = 'static';
-  document.body.style.touchAction = 'auto';
+  document.body.style.overflow = '';
+  document.documentElement.style.overflow = '';
+}
+
+const ROLE_LABEL = {
+  admin: 'Admin',
+  bendahara: 'Bendahara',
+  sekretaris: 'Sekretaris',
+  anggota: 'Anggota OSIS',
+  pembina: 'Pembina'
+};
+
+function isAdmin() { return st.role === 'admin'; }
+function canMoney() { return st.role === 'admin' || st.role === 'bendahara'; }
+function canAttend() { return st.role === 'admin' || st.role === 'sekretaris' || st.role === 'pembina'; }
+function canEditData() { return st.role === 'admin' || st.role === 'bendahara' || st.role === 'sekretaris'; }
+
+function navFor() {
+  if (st.role === 'anggota') {
+    return NAV.filter(([id]) => ['beranda', 'siswa', 'laporan'].includes(id));
+  }
+  if (st.role === 'pembina') {
+    return NAV.filter(([id]) => ['beranda', 'absensi', 'laporan'].includes(id));
+  }
+  return NAV;
+}
+
+function resolveActiveReportMonth() {
+  const cur = bKey();
+  if (st.trx.some(t => t.tgl && t.tgl.startsWith(cur))) return cur;
+  const months = [...new Set(st.trx.map(t => (t.tgl || '').slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m)))].sort();
+  return months[months.length - 1] || cur;
 }
 
 function load() {
@@ -1537,174 +1624,178 @@ function load() {
     const s = raw ? JSON.parse(raw) : null;
     if (s) {
       if (!s.kelasV3) { s.kelasList = [...KELAS]; s.kelasV3 = true; }
-      if (s.org === 'OSIS SMPN Contoh') s.org = 'OSIS SMPN';
+      if (!s.org || s.org === 'OSIS SMPN Contoh' || s.org === 'OSIS SMPN 4 Majalengka') s.org = 'OSIS SMPN';
       return { ...fresh(), ...s, user: '', role: '' };
     }
   } catch (e) {}
   return fresh();
 }
 
+let st = load();
+ensureExtra();
+
+let route = 'beranda';
+let bulanLap = resolveActiveReportMonth();
+let tglAbsen = today();
+let kelasAbsen = 'Semua';
+let fKelas = 'Semua';
+let fTrx = 'semua';
+let qSiswa = '';
+let qTrx = '';
+let editingSiswaId = '';
+let editingTrxId = '';
+let editingLogId = '';
+let chart = null;
+let toastTimer = null;
+
+function flash(msg) {
+  const el = $('#toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
 function save() {
-  if (lastAct) { addLog(lastAct); lastAct = ''; }
-  const shared = payloadState();
-  safeStorageSet('local', KEY, JSON.stringify({ ...shared, user: '', role: '' }));
+  ensureExtra();
+  if (lastAct && st.user) {
+    addLog(lastAct);
+    lastAct = '';
+  }
+  safeStorageSet('local', KEY, JSON.stringify({ ...payloadState(), user: '', role: '' }));
   saveDb();
 }
 
-let st = load();
-let route = 'beranda', qSiswa = '', qTrx = '', fKelas = 'semua', fTrx = 'semua', bulanLap = bKey(), tglAbsen = today(), kelasAbsen = 'semua', chart = null;
-let editingSiswaId = '', editingTrxId = '', editingLogId = '';
-
-function resolveActiveReportMonth() {
-  const cur = bKey();
-  const hasCurTrx = st.trx.some(t => t.tgl && t.tgl.startsWith(cur));
-  const hasCurAbsen = Object.keys(st.absen || {}).some(k => k.startsWith(cur));
-  if (hasCurTrx || hasCurAbsen) return cur;
-  const monthSet = new Set();
-  st.trx.forEach(t => { if (t.tgl && /^\d{4}-\d{2}/.test(t.tgl)) monthSet.add(t.tgl.slice(0, 7)); });
-  Object.keys(st.absen || {}).forEach(k => { if (/^\d{4}-\d{2}/.test(k)) monthSet.add(k.slice(0, 7)); });
-  const sorted = [...monthSet].sort();
-  return sorted.length ? sorted[sorted.length - 1] : cur;
+function sumJ(jenis) {
+  return st.trx.filter(t => t.jenis === jenis).reduce((s, t) => s + (Number(t.jumlah) || 0), 0);
 }
 
-const isAdmin = () => st.role === 'admin';
-const ROLE_LABEL = {
-  admin: 'Admin',
-  bendahara: 'Bendahara',
-  sekretaris: 'Sekretaris',
-  anggota: 'Anggota OSIS',
-  pembina: 'Pembina'
-};
-const canMoney = () => ['admin', 'bendahara'].includes(st.role);
-const canAttend = () => ['admin', 'sekretaris'].includes(st.role);
-const canEditData = () => ['admin', 'sekretaris'].includes(st.role);
-const navFor = () => {
-  if (!st.role) return [];
-  if (st.role === 'anggota') return NAV.filter(([id]) => ['beranda', 'laporan'].includes(id));
-  if (st.role === 'pembina') return NAV.filter(([id]) => ['beranda', 'absensi', 'laporan'].includes(id));
-  return NAV;
-};
-const sumJ = j => st.trx.filter(t => t.jenis === j).reduce((s, t) => s + t.jumlah, 0);
-const saldo = () => sumJ('masuk') - sumJ('keluar');
-const sumBulan = (j, k) => st.trx.filter(t => t.jenis === j && t.tgl.startsWith(k)).reduce((s, t) => s + t.jumlah, 0);
-const paidOf = (id, b) => st.trx.filter(t => t.ref === id + '|' + b).reduce((s, t) => s + t.jumlah, 0);
-const sisaOf = (id, b) => Math.max(0, st.iuran - paidOf(id, b));
-const statusOf = (id, b) => {
-  const p = paidOf(id, b);
-  return p >= st.iuran ? 'lunas' : p > 0 ? 'sebagian' : 'belum';
-};
-const pillOf = (id, b) => {
-  const s = statusOf(id, b);
-  const label = { lunas: 'Lunas', sebagian: 'Sebagian', belum: 'Belum bayar' }[s];
-  return `<span class="pill ${s}">${label}</span>`;
-};
-const kelasOf = k => st.siswa.filter(s => s.kelas === k);
-
-function flash(t) {
-  const el = $('#toast');
-  if (!el) return;
-  el.textContent = t;
-  el.classList.add('show');
-  clearTimeout(flash.t);
-  flash.t = setTimeout(() => el.classList.remove('show'), 2400);
+function sumBulan(jenis, bulan) {
+  return st.trx.filter(t => t.jenis === jenis && (t.tgl || '').startsWith(bulan)).reduce((s, t) => s + (Number(t.jumlah) || 0), 0);
 }
 
-function kelasSelect(id, val, withAll) {
-  const opts = (withAll ? [['semua', 'Semua kelas']] : []).concat(st.kelasList.map(k => [k, k]));
-  return `<select id="${id}" style="width:auto">${opts.map(([v, l]) => `<option value="${esc(v)}" ${val === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+function saldo() {
+  return sumJ('masuk') - sumJ('keluar');
 }
 
-const stat = (label, val, cls = '') => `
-  <div class="card stat"><span class="muted">${label}</span>
-  <b class="${cls}">${typeof val === 'number' ? rp(val) : esc(val)}</b></div>`;
+function paidOf(siswaId, bulan) {
+  return st.trx
+    .filter(t => t.jenis === 'masuk' && t.ref === siswaId + '|' + bulan)
+    .reduce((s, t) => s + (Number(t.jumlah) || 0), 0);
+}
 
-function trxRow(t, edit) {
-  const auto = !!t.ref;
-  const who = auto ? st.siswa.find(s => s.id === t.ref.split('|')[0]) : null;
-  const isEditing = editingTrxId === t.id;
-  const allowMoneyEdit = edit && canMoney();
-  return `<div class="row">
-    <div><b>${esc(t.ket)}</b><br><small class="muted">${tglLabel(t.tgl)}${who ? ' · ' + esc(who.nama) : ''}</small></div>
-    <div class="right">
-      <span class="${t.jenis === 'masuk' ? 'ok' : 'bad'}">${t.jenis === 'masuk' ? '+' : '-'} ${rp(t.jumlah)}</span>
-      ${t.ref ? `<button type="button" class='ico' data-act='kuitansi' data-id='${t.id}'>Kuitansi</button>` : ''}
-      ${allowMoneyEdit ? `<button type="button" class="ico" style="color:var(--blue)" data-act="edit-trx-toggle" data-id="${t.id}">${isEditing ? 'Tutup' : 'Edit'}</button>` : ''}
-      ${allowMoneyEdit ? `<button type="button" class="ico" data-act="hapus-trx" data-id="${t.id}">Hapus</button>` : ''}
-    </div>
-    ${isEditing ? `
-      <form class="edit-panel f-edit-trx" data-trx-id="${t.id}" style="width:100%">
-        <div class="row2">
-          <label>Tanggal<input name="tgl" value="${tglLabel(t.tgl)}" placeholder="DD-MM-YYYY" inputmode="numeric"></label>
-          <label>Jenis<select name="jenis"><option value="masuk" ${t.jenis === 'masuk' ? 'selected' : ''}>Pemasukan</option><option value="keluar" ${t.jenis === 'keluar' ? 'selected' : ''}>Pengeluaran</option></select></label>
-        </div>
-        <div class="row2">
-          <label>Keterangan<input name="ket" value="${esc(t.ket)}" required></label>
-          <label>Jumlah (Rp)<input type="number" name="jumlah" min="1" value="${t.jumlah}" required></label>
-        </div>
-        <div class="actions">
-          <button type="submit" class="btn sm">Simpan perubahan</button>
-          <button type="button" class="btn ghost sm" data-act="edit-trx-toggle" data-id="${t.id}">Batal</button>
-        </div>
-      </form>` : ''}
-  </div>`;
+function sisaOf(siswaId, bulan) {
+  return Math.max(0, (Number(st.iuran) || 0) - paidOf(siswaId, bulan));
+}
+
+function statusOf(siswaId, bulan) {
+  const tagihan = Number(st.iuran) || 0;
+  const paid = paidOf(siswaId, bulan);
+  if (tagihan <= 0 || paid >= tagihan) return 'lunas';
+  if (paid > 0) return 'sebagian';
+  return 'belum';
+}
+
+function pillOf(siswaId, bulan) {
+  const code = statusOf(siswaId, bulan);
+  const label = { lunas: 'Lunas', sebagian: 'Sebagian', belum: 'Belum bayar' }[code];
+  return `<span class="pill ${code}">${esc(label)}</span>`;
+}
+
+function kelasOf(k) {
+  return st.siswa.filter(s => s.kelas === k);
+}
+
+function stat(label, val, cls = '') {
+  return `<div class="card stat"><span class="muted">${esc(label)}</span><b class="${cls}">${esc(val)}</b></div>`;
 }
 
 function vBeranda() {
-  const b = bKey(), n = st.siswa.length;
-  const lunas = st.siswa.filter(s => statusOf(s.id, b) === 'lunas').length;
-  const terkumpul = st.siswa.reduce((s, x) => s + paidOf(x.id, b), 0);
-  const tunggakan = st.siswa.reduce((s, x) => s + sisaOf(x.id, b), 0);
-  const pct = n ? Math.round(lunas / n * 100) : 0;
-  const ab = st.absen[today()] || {};
-  const hadir = Object.values(ab).filter(v => v === 'H').length;
-  const recent = [...st.trx].sort((a, c) => c.tgl.localeCompare(a.tgl)).slice(0, 5);
+  const b = bKey();
+  const masukB = sumBulan('masuk', b);
+  const keluarB = sumBulan('keluar', b);
+  const lunasCount = st.siswa.filter(s => statusOf(s.id, b) === 'lunas').length;
+  const recent = [...st.trx].sort((a, c) => (c.tgl || '').localeCompare(a.tgl || '')).slice(0, 6);
+  const recentHtml = recent.length
+    ? recent.map(t => `<div class="row"><div><b>${esc(t.ket)}</b><br><small class="muted">${tglLabel(t.tgl)}</small></div><span class="${t.jenis === 'masuk' ? 'ok' : 'bad'}" style="font-weight:600">${t.jenis === 'masuk' ? '+' : '-'} ${rp(t.jumlah)}</span></div>`).join('')
+    : `<p class="muted">Belum ada transaksi tercatat.</p>`;
+
   return `
     <div class="card hero">
-      <span class="muted">Saldo kas saat ini</span>
-      <h1>${rp(saldo())}</h1>
-      <span class="muted">${esc(st.org)}</span>
+      <div class="muted">Portal Keuangan &amp; Absensi · ${esc(st.org)}</div>
+      <h1>${esc(rp(saldo()))}</h1>
+      <div class="muted">Saldo kas aktif · Iuran bulanan ${esc(rp(st.iuran))} / siswa</div>
+    </div>
+    <div class="stats">
+      ${stat('Masuk (' + shortLabel(b) + ')', '+' + rp(masukB), 'ok')}
+      ${stat('Keluar (' + shortLabel(b) + ')', '-' + rp(keluarB), 'bad')}
+      ${stat('Siswa Lunas (' + shortLabel(b) + ')', `${lunasCount}/${st.siswa.length}`, lunasCount === st.siswa.length && st.siswa.length ? 'ok' : '')}
+      ${stat('Total Siswa', String(st.siswa.length))}
     </div>
     ${vTarget()}
-    <div class="stats">
-      ${stat('Total pemasukan', sumJ('masuk'), 'ok')}
-      ${stat('Total pengeluaran', sumJ('keluar'), 'bad')}
-      ${stat('Terkumpul ' + bLabel(b), terkumpul, 'ok')}
-      ${stat('Tunggakan bulan ini', tunggakan, 'warn')}
-      ${stat('Lunas bulan ini', `${lunas}/${n} (${pct}%)`)}
-      ${stat('Hadir hari ini', `${hadir}/${n}`)}
+    <div class="card">
+      <h2>Grafik Pemasukan &amp; Pengeluaran (6 Bulan)</h2>
+      <div class="chartbox"><canvas id="ch"></canvas></div>
     </div>
-    <div class="card"><h2>Arus kas 6 bulan terakhir</h2><div class="chartbox"><canvas id="ch"></canvas></div></div>
-    <div class="card"><h2>Transaksi terbaru</h2>
-      ${recent.length ? recent.map(t => trxRow(t, false)).join('') : '<p class="muted">Belum ada transaksi.</p>'}
+    <div class="card">
+      <h2>Transaksi Terbaru</h2>
+      ${recentHtml}
     </div>`;
 }
 
 function siswaList() {
-  const list = st.siswa
-    .filter(s => (fKelas === 'semua' || s.kelas === fKelas) && (!qSiswa || (s.nama + ' ' + s.kelas + ' ' + (s.catatan || '')).toLowerCase().includes(qSiswa.toLowerCase())))
-    .sort((a, b) => a.kelas.localeCompare(b.kelas) || a.nama.localeCompare(b.nama));
-  if (!list.length) return '<p class="muted">Tidak ada siswa yang cocok.</p>';
   const b = bKey();
-  return list.map(s => {
+  const q = (qSiswa || '').trim().toLowerCase();
+  const filtered = [...st.siswa]
+    .filter(s => (fKelas === 'Semua' || s.kelas === fKelas))
+    .filter(s => !q || s.nama.toLowerCase().includes(q) || s.kelas.toLowerCase().includes(q) || (s.catatan || '').toLowerCase().includes(q))
+    .sort((a, c) => a.kelas.localeCompare(c.kelas) || a.nama.localeCompare(c.nama));
+
+  if (!filtered.length) return `<p class="muted">Tidak ada data siswa yang cocok.</p>`;
+
+  return filtered.map(s => {
+    const paid = paidOf(s.id, b);
+    const sisa = sisaOf(s.id, b);
     const isEditing = editingSiswaId === s.id;
-    return `
-    <div class="row">
-      <div><b>${esc(s.nama)}</b><br><small class="muted">${esc(s.kelas)} · dibayar ${rp(paidOf(s.id, b))} dari ${rp(st.iuran)}</small>${s.catatan ? `<br><small class='muted'>📝 ${esc(s.catatan)}</small>` : ''}</div>
-      <div class="right">
-        ${pillOf(s.id, b)}
-        <button type="button" class="ico" style="color:var(--blue)" data-act="riwayat-siswa" data-id="${s.id}" data-b="${b}">Riwayat</button>
-        ${canEditData() ? `<button type="button" class="ico" style="color:var(--blue)" data-act="edit-siswa-toggle" data-id="${s.id}">${isEditing ? 'Tutup' : 'Edit'}</button>` : ''}
-        ${canEditData() ? `<button type="button" class="ico" data-act="hapus-siswa" data-id="${s.id}">Hapus</button>` : ''}
+    const kelasOpts = st.kelasList.map(k => `<option ${k === s.kelas ? 'selected' : ''}>${esc(k)}</option>`).join('');
+    const payCtrl = canMoney() && sisa > 0
+      ? `<input type="number" min="1" data-amt="${s.id}" class="amt" placeholder="Nominal" value="${sisa}">
+         <button type="button" class="btn sm" data-act="catat" data-id="${s.id}" data-b="${b}">Catat</button>
+         <button type="button" class="btn ghost sm" data-act="lunasi" data-id="${s.id}" data-b="${b}">Lunasi</button>`
+      : '';
+    const waCtrl = sisa > 0
+      ? `<button type="button" class="btn ghost sm" data-act="salin-wa-siswa" data-id="${s.id}" data-b="${b}">Salin WA</button>
+         <button type="button" class="btn ghost sm" data-act="buka-wa-siswa" data-id="${s.id}" data-b="${b}">WA</button>`
+      : '';
+    const editCtrl = canEditData()
+      ? `<button type="button" class="ico" style="color:var(--blue)" data-act="edit-siswa-toggle" data-id="${s.id}">${isEditing ? 'Tutup' : 'Edit'}</button>
+         <button type="button" class="ico" data-act="hapus-siswa" data-id="${s.id}">Hapus</button>`
+      : '';
+
+    return `<div class="arow">
+      <div class="row" style="border-top:0;padding:0">
+        <div>
+          <b>${esc(s.nama)}</b> <small class="muted">· ${esc(s.kelas)}</small>
+          <br><small class="muted">Bulan ini: <b class="ok">${rp(paid)}</b> / ${rp(st.iuran)}${sisa > 0 ? ` · Sisa <b class="warn">${rp(sisa)}</b>` : ''}${s.catatan ? ` · <i>${esc(s.catatan)}</i>` : ''}</small>
+        </div>
+        <div class="right">${pillOf(s.id, b)}</div>
+      </div>
+      <div class="ctrl">
+        ${payCtrl}
+        <button type="button" class="btn ghost sm" data-act="riwayat-siswa" data-id="${s.id}" data-b="${b}">Riwayat</button>
+        ${waCtrl}
+        ${editCtrl}
       </div>
       ${isEditing ? `
-        <form class="edit-panel f-edit-siswa" data-siswa-id="${s.id}" style="width:100%">
+        <form class="edit-panel f-edit-siswa" data-siswa-id="${s.id}">
           <div class="row2">
             <label>Nama siswa<input name="nama" value="${esc(s.nama)}" required></label>
-            <label>Kelas<select name="kelas">${st.kelasList.map(k => `<option value="${esc(k)}" ${s.kelas === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></label>
+            <label>Kelas<select name="kelas">${kelasOpts}</select></label>
           </div>
           <label>Catatan<input name="catatan" value="${esc(s.catatan || '')}" placeholder="Catatan opsional"></label>
           <div class="actions">
-            <button type="submit" class="btn sm">Simpan siswa</button>
+            <button type="submit" class="btn sm">Simpan perubahan</button>
             <button type="button" class="btn ghost sm" data-act="edit-siswa-toggle" data-id="${s.id}">Batal</button>
           </div>
         </form>` : ''}
@@ -1712,751 +1803,354 @@ function siswaList() {
   }).join('');
 }
 
-function rekapAbsenSiswa(bulan) {
-  const keys = Object.keys(st.absen).filter(k => k.startsWith(bulan));
-  const rows = st.siswa
-    .filter(s => kelasAbsen === 'semua' || s.kelas === kelasAbsen)
-    .sort((a, b) => a.kelas.localeCompare(b.kelas) || a.nama.localeCompare(b.nama))
-    .map(s => {
-      const cnt = { H: 0, I: 0, S: 0, A: 0 };
-      keys.forEach(tgl => {
-        const code = st.absen[tgl] && st.absen[tgl][s.id];
-        if (code && cnt[code] !== undefined) cnt[code]++;
-      });
-      return `<tr>
-        <td class="nw"><b>${esc(s.nama)}</b></td>
-        <td class="nw">${esc(s.kelas)}</td>
-        <td class="r ok">${cnt.H}</td>
-        <td class="r">${cnt.I}</td>
-        <td class="r warn">${cnt.S}</td>
-        <td class="r bad">${cnt.A}</td>
-      </tr>`;
-    }).join('');
-  return `
-    <div class="card">
-      <h2>Rekap kehadiran per siswa · ${bLabel(bulan)}</h2>
-      <div class="scroll"><table>
-        <thead><tr><th>Nama</th><th>Kelas</th><th class="r">H</th><th class="r">I</th><th class="r">S</th><th class="r">A</th></tr></thead>
-        <tbody>${rows || '<tr><td colspan="6" class="muted">Belum ada data siswa.</td></tr>'}</tbody>
-      </table></div>
-    </div>`;
-}
-
 function vSiswa() {
-  const csvBox = canEditData() ? `
+  const b = bKey();
+  const kelasOpts = st.kelasList.map(k => `<option>${esc(k)}</option>`).join('');
+  const filterOpts = ['Semua', ...st.kelasList].map(k => `<option ${fKelas === k ? 'selected' : ''}>${esc(k)}</option>`).join('');
+  const addForm = canEditData() ? `
+    <form id="f-siswa" class="card">
+      <h2>Tambah Siswa</h2>
+      <div class="row2">
+        <label>Nama lengkap<input name="nama" required placeholder="Nama siswa"></label>
+        <label>Kelas<select name="kelas">${kelasOpts}</select></label>
+      </div>
+      <button class="btn">Tambah siswa</button>
+    </form>
     <form id="f-csv-siswa" class="card">
-      <h2>Import / Export CSV Siswa</h2>
-      <p class="muted">Format tiap baris: <code>Nama Siswa, VII A</code> (atau pisahkan dengan titik koma). Anda juga bisa mengunduh CSV data saat ini.</p>
-      <textarea id="csv-siswa-input" rows="4" placeholder="Contoh:&#10;Ahmad Fauzi, VII A&#10;Nadia Kusuma, VIII B"></textarea>
+      <h2>Impor Siswa Massal (CSV)</h2>
+      <p class="muted" style="margin-top:0">Format per baris: <code>Nama,Kelas,Catatan</code></p>
+      <label>Data CSV
+        <textarea name="csv-siswa-input" id="csv-siswa-input" rows="3" placeholder="Ahmad Fauzi,VII A,Lunas&#10;Budi Santoso,VII B,"></textarea>
+      </label>
       <div class="actions">
-        <button type="submit" class="btn sm">Import daftar siswa</button>
+        <button type="submit" class="btn sm">Impor siswa</button>
         <button type="button" class="btn ghost sm" data-act="export-csv-siswa">Unduh CSV siswa</button>
       </div>
     </form>` : '';
+
+  const noteForm = canEditData() && st.siswa.length ? `
+    <form id="f-catatan" class="card">
+      <h2>Catatan Siswa</h2>
+      <div class="row2">
+        <label>Pilih siswa<select name="siswa">${st.siswa.map(s => `<option value="${s.id}">${esc(s.nama)} (${esc(s.kelas)})</option>`).join('')}</select></label>
+        <label>Catatan<input name="catatan" placeholder="Mis. Beasiswa / Cicilan"></label>
+      </div>
+      <button class="btn ghost sm">Simpan catatan</button>
+    </form>` : '';
+
   return `
     <div class="head">
-      <h1>Siswa <span class="muted">(${st.siswa.length})</span></h1>
-      <div class="ctrl">
-        <input id="search-siswa" placeholder="Cari nama / catatan" value="${esc(qSiswa)}" style="width:min(200px,100%);margin:0">
-        ${kelasSelect('filter-kelas', fKelas, true)}
-      </div>
+      <div><h1>Data Siswa &amp; Iuran</h1><span class="muted">Periode ${esc(bLabel(b))} · Tagihan ${esc(rp(st.iuran))}</span></div>
     </div>
-    <form id="f-siswa" class="card">
-      <h2>Tambah siswa</h2>
-      <div class="row2">
-        <label>Nama<input name="nama" required></label>
-        <label>Kelas<select name="kelas">${st.kelasList.map(k => `<option>${esc(k)}</option>`).join('')}</select></label>
+    ${addForm}
+    ${noteForm}
+    <div class="card">
+      <h2>Daftar Siswa</h2>
+      <div class="row2" style="margin-bottom:10px">
+        <label style="margin-bottom:0">Cari nama / kelas<input id="search-siswa" value="${esc(qSiswa)}" placeholder="Ketik nama atau kelas..."></label>
+        <label style="margin-bottom:0">Filter kelas<select id="filter-kelas">${filterOpts}</select></label>
       </div>
-      <button class="btn">Tambah</button>
-    </form>
-    <form id='f-catatan' class='card'><h2>Catatan siswa</h2>
-      <div class='row2'><label>Siswa<select name='siswa'>${[...st.siswa].sort((a, b) => a.nama.localeCompare(b.nama)).map(s => `<option value='${s.id}'>${esc(s.nama)} (${esc(s.kelas)})</option>`).join('')}</select></label>
-      <label>Catatan<input name='catatan' placeholder='Mis. cicilan disepakati per minggu'></label></div>
-      <button class='btn'>Simpan catatan</button></form>
-    ${csvBox}
-    <div class="card"><h2>Status iuran ${bLabel(bKey())}</h2><div id="list-siswa">${siswaList()}</div></div>`;
+      <div id="list-siswa">${siswaList()}</div>
+    </div>`;
 }
 
 function vAbsensi() {
   const ab = st.absen[tglAbsen] || {};
-  const list = st.siswa.filter(s => kelasAbsen === 'semua' || s.kelas === kelasAbsen)
-    .sort((a, b) => a.kelas.localeCompare(b.kelas) || a.nama.localeCompare(b.nama));
-  const cnt = { H: 0, I: 0, S: 0, A: 0 };
-  list.forEach(s => { if (ab[s.id]) cnt[ab[s.id]]++; });
-  const b = bKeyOf(tglAbsen);
-  const rows = list.map(s => {
-    const paid = paidOf(s.id, b), sisa = sisaOf(s.id, b);
-    return `
-    <div class="arow">
-      <div class="row" style="border:0;padding:0">
-        <div><b>${esc(s.nama)}</b> <small class="muted">${esc(s.kelas)}</small></div>
-        ${pillOf(s.id, b)}
-      </div>
-      <div class="ctrl">
-        ${Object.entries(ABSEN).map(([c, l]) => `<button class="seg ${ab[s.id] === c ? 'on' : ''}" data-act="hadir" data-id="${s.id}" data-code="${c}">${c} ${l}</button>`).join('')}
-      </div>
-      <div class="ctrl">
-        <small class="muted">Bayar ${rp(paid)} · sisa ${rp(sisa)}</small>
-        <input type="number" min="1" class="amt" data-amt="${s.id}" placeholder="Nominal">
-        <button class="btn sm" data-act="catat" data-id="${s.id}" data-b="${b}">Catat</button>
-        ${sisa > 0 ? `<button class="btn sm ghost" data-act="lunasi" data-id="${s.id}" data-b="${b}">Lunasi</button>` : ''}
-      </div>
-    </div>`;
-  }).join('');
+  const kelasOpts = ['Semua', ...st.kelasList].map(k => `<option ${kelasAbsen === k ? 'selected' : ''}>${esc(k)}</option>`).join('');
+  const list = [...st.siswa]
+    .filter(s => kelasAbsen === 'Semua' || s.kelas === kelasAbsen)
+    .sort((a, c) => a.kelas.localeCompare(c.kelas) || a.nama.localeCompare(c.nama));
+
+  const counts = { H: 0, I: 0, S: 0, A: 0 };
+  list.forEach(s => {
+    const code = ab[s.id];
+    if (code && counts[code] !== undefined) counts[code]++;
+  });
+
+  const rows = list.length
+    ? list.map(s => {
+        const cur = ab[s.id] || '';
+        const btns = Object.entries(ABSEN).map(([code, lbl]) => {
+          const on = cur === code;
+          return `<button type="button" class="seg ${on ? 'on' : ''}" data-act="hadir" data-id="${s.id}" data-code="${code}" ${canAttend() ? '' : 'disabled'}>${code} · ${lbl}</button>`;
+        }).join('');
+        return `<div class="arow">
+          <div class="row" style="border-top:0;padding:0">
+            <div><b>${esc(s.nama)}</b> <small class="muted">· ${esc(s.kelas)}</small></div>
+            <span class="pill ${cur === 'H' ? 'lunas' : cur === 'A' ? 'belum' : cur ? 'sebagian' : ''}">${cur ? ABSEN[cur] : 'Belum absen'}</span>
+          </div>
+          <div class="ctrl">${btns}</div>
+        </div>`;
+      }).join('')
+    : `<p class="muted">Belum ada siswa untuk filter kelas ini.</p>`;
+
   return `
     <div class="head">
-      <h1>Absensi</h1>
-      <div class="ctrl">
-        <input id="tgl-absen" value="${tglLabel(tglAbsen)}" placeholder="DD-MM-YYYY" inputmode="numeric" style="width:auto;margin:0">
-        ${kelasSelect('kelas-absen', kelasAbsen, true)}
-      </div>
+      <div><h1>Absensi Kegiatan</h1><span class="muted">Tanggal ${esc(tglLabel(tglAbsen))}</span></div>
     </div>
     <div class="stats">
-      ${stat('Hadir', String(cnt.H), 'ok')}
-      ${stat('Izin', String(cnt.I))}
-      ${stat('Sakit', String(cnt.S), 'warn')}
-      ${stat('Alpa', String(cnt.A), 'bad')}
+      ${stat('Hadir (H)', String(counts.H), 'ok')}
+      ${stat('Izin (I)', String(counts.I), 'warn')}
+      ${stat('Sakit (S)', String(counts.S), 'warn')}
+      ${stat('Alpa (A)', String(counts.A), counts.A ? 'bad' : '')}
     </div>
     <div class="card">
-      <h2>Daftar hadir dan pembayaran · ${tglLabel(tglAbsen)}</h2>
-      <p class="muted" style="margin-top:0">Ketuk kode kehadiran untuk menandai. Isi nominal untuk mencatat cicilan, misalnya Rp 3.000.</p>
-      ${rows || '<p class="muted">Belum ada siswa di kelas ini.</p>'}
+      <h2>Filter Absensi</h2>
+      <div class="row2">
+        <label style="margin-bottom:0">Tanggal (DD-MM-YYYY)<input id="tgl-absen" value="${tglLabel(tglAbsen)}" placeholder="DD-MM-YYYY" inputmode="numeric"></label>
+        <label style="margin-bottom:0">Kelas<select id="kelas-absen">${kelasOpts}</select></label>
+      </div>
     </div>
-    ${rekapAbsenSiswa(b)}`;
+    <div class="card">
+      <h2>Daftar Kehadiran</h2>
+      ${rows}
+    </div>`;
 }
 
 function vTransaksi() {
-  const list = st.trx
-    .filter(t => {
-      if (fTrx !== 'semua' && t.jenis !== fTrx) return false;
-      if (qTrx) {
-        const who = t.ref ? (st.siswa.find(s => s.id === t.ref.split('|')[0])?.nama || '') : '';
-        const hay = `${t.ket} ${who} ${tglLabel(t.tgl)} ${t.jumlah}`.toLowerCase();
-        if (!hay.includes(qTrx.toLowerCase())) return false;
-      }
-      return true;
-    })
-    .sort((a, b) => b.tgl.localeCompare(a.tgl));
-  const opts = [['semua', 'Semua'], ['masuk', 'Pemasukan'], ['keluar', 'Pengeluaran']]
-    .map(([v, l]) => `<option value="${v}" ${fTrx === v ? 'selected' : ''}>${l}</option>`).join('');
+  const kegOpts = `<option value="">-- Tanpa kegiatan --</option>` + st.kegiatan.map(k => `<option value="${esc(k.id)}">${esc(k.nama)} (${tglLabel(k.tgl)})</option>`).join('');
+  const addTrxForm = canMoney() ? `
+    <form id="f-trx" class="card">
+      <h2>Catat Transaksi Kas</h2>
+      <div class="row2">
+        <label>Jenis<select name="jenis"><option value="masuk">Pemasukan</option><option value="keluar">Pengeluaran</option></select></label>
+        <label>Tanggal<input name="tgl" value="${tglLabel(today())}" placeholder="DD-MM-YYYY" inputmode="numeric"></label>
+      </div>
+      <div class="row2">
+        <label>Jumlah (Rp)<input type="number" name="jumlah" min="1" required placeholder="10000"></label>
+        <label>Kegiatan terkait<select name="keg">${kegOpts}</select></label>
+      </div>
+      <label>Keterangan<input name="ket" placeholder="Mis. Dana kas / Konsumsi rapat"></label>
+      <button class="btn">Simpan transaksi</button>
+    </form>` : '';
+
+  const q = (qTrx || '').trim().toLowerCase();
+  const list = [...st.trx]
+    .filter(t => fTrx === 'semua' || t.jenis === fTrx)
+    .filter(t => !q || (t.ket || '').toLowerCase().includes(q) || (t.tgl || '').includes(q))
+    .sort((a, c) => (c.tgl || '').localeCompare(a.tgl || ''));
+
+  const rowsHtml = list.length
+    ? list.map(t => {
+        const isEditing = editingTrxId === t.id;
+        const kegObj = t.keg ? st.kegiatan.find(k => k.id === t.keg) : null;
+        return `<div class="arow">
+          <div class="row" style="border-top:0;padding:0">
+            <div>
+              <b>${esc(t.ket)}</b>${kegObj ? ` <small class="muted">[${esc(kegObj.nama)}]</small>` : ''}
+              <br><small class="muted">${tglLabel(t.tgl)} · ${t.jenis === 'masuk' ? 'Pemasukan' : 'Pengeluaran'}</small>
+            </div>
+            <div class="right">
+              <span class="${t.jenis === 'masuk' ? 'ok' : 'bad'}" style="font-weight:700">${t.jenis === 'masuk' ? '+' : '-'} ${rp(t.jumlah)}</span>
+              ${t.jenis === 'masuk' ? `<button type="button" class="ico" style="color:var(--blue)" data-act="kuitansi" data-id="${t.id}">Kuitansi</button>` : ''}
+              ${canMoney() ? `<button type="button" class="ico" style="color:var(--blue)" data-act="edit-trx-toggle" data-id="${t.id}">${isEditing ? 'Tutup' : 'Edit'}</button>
+              <button type="button" class="ico" data-act="hapus-trx" data-id="${t.id}">Hapus</button>` : ''}
+            </div>
+          </div>
+          ${isEditing ? `
+            <form class="edit-panel f-edit-trx" data-trx-id="${t.id}">
+              <div class="row2">
+                <label>Jenis<select name="jenis"><option value="masuk" ${t.jenis === 'masuk' ? 'selected' : ''}>Pemasukan</option><option value="keluar" ${t.jenis === 'keluar' ? 'selected' : ''}>Pengeluaran</option></select></label>
+                <label>Tanggal<input name="tgl" value="${tglLabel(t.tgl)}" placeholder="DD-MM-YYYY" inputmode="numeric"></label>
+              </div>
+              <div class="row2">
+                <label>Jumlah (Rp)<input type="number" name="jumlah" min="1" value="${t.jumlah}" required></label>
+                <label>Keterangan<input name="ket" value="${esc(t.ket)}" required></label>
+              </div>
+              <div class="actions">
+                <button type="submit" class="btn sm">Simpan transaksi</button>
+                <button type="button" class="btn ghost sm" data-act="edit-trx-toggle" data-id="${t.id}">Batal</button>
+              </div>
+            </form>` : ''}
+        </div>`;
+      }).join('')
+    : `<p class="muted">Belum ada transaksi yang sesuai filter.</p>`;
+
   return `
     <div class="head">
-      <h1>Transaksi</h1>
-      <div class="ctrl">
-        <input id="search-trx" placeholder="Cari keterangan / nama" value="${esc(qTrx)}" style="width:min(210px,100%);margin:0">
-        <select id="filter-trx" style="width:auto">${opts}</select>
-      </div>
+      <div><h1>Kas &amp; Transaksi</h1><span class="muted">Saldo saat ini: <b>${esc(rp(saldo()))}</b></span></div>
     </div>
-    <form id="f-trx" class="card">
-      <h2>Catat transaksi manual</h2>
-      <div class="row2">
-        <label>Tanggal<input name="tgl" value="${tglLabel(today())}" placeholder="DD-MM-YYYY" inputmode="numeric"></label>
-        <label>Jenis<select name="jenis"><option value="masuk">Pemasukan</option><option value="keluar">Pengeluaran</option></select></label>
-      </div>
-      <label>Kegiatan (opsional)<select name='keg'><option value=''>Tidak terkait kegiatan</option>${st.kegiatan.map(k => `<option value='${k.id}'>${esc(k.nama)}</option>`).join('')}</select></label>
-      <label>Keterangan<input name="ket" placeholder="Mis. Beli spidol"></label>
-      <label>Jumlah (Rp)<input type="number" name="jumlah" min="1" required></label>
-      <button class="btn">Simpan transaksi</button>
-    </form>
+    ${addTrxForm}
     ${vKegiatan()}
-    <div class="card">${list.length ? list.map(t => trxRow(t, true)).join('') : '<p class="muted">Belum ada transaksi.</p>'}</div>`;
+    <div class="card">
+      <h2>Riwayat Transaksi</h2>
+      <div class="row2" style="margin-bottom:10px">
+        <label style="margin-bottom:0">Cari keterangan<input id="search-trx" value="${esc(qTrx)}" placeholder="Ketik keterangan..."></label>
+        <label style="margin-bottom:0">Jenis transaksi<select id="filter-trx"><option value="semua" ${fTrx === 'semua' ? 'selected' : ''}>Semua</option><option value="masuk" ${fTrx === 'masuk' ? 'selected' : ''}>Pemasukan</option><option value="keluar" ${fTrx === 'keluar' ? 'selected' : ''}>Pengeluaran</option></select></label>
+      </div>
+      ${rowsHtml}
+    </div>`;
 }
 
 function vLaporan() {
-  const monthPool = new Set([...lastN(12), bulanLap]);
-  st.trx.forEach(t => { if (t.tgl && /^\d{4}-\d{2}/.test(t.tgl)) monthPool.add(t.tgl.slice(0, 7)); });
-  const allMonths = [...monthPool].sort().reverse();
-  const m = sumBulan('masuk', bulanLap), k = sumBulan('keluar', bulanLap);
-  const opts = allMonths.map(x => `<option value="${x}" ${x === bulanLap ? 'selected' : ''}>${bLabel(x)}</option>`).join('');
-  const per = st.kelasList.map(kl => {
-    const ms = kelasOf(kl);
-    const L = ms.filter(s => statusOf(s.id, bulanLap) === 'lunas').length;
-    const S = ms.filter(s => statusOf(s.id, bulanLap) === 'sebagian').length;
-    const B = ms.length - L - S;
-    const terkumpul = ms.reduce((s, x) => s + paidOf(x.id, bulanLap), 0);
-    const tunggakan = ms.reduce((s, x) => s + sisaOf(x.id, bulanLap), 0);
-    return { kl, n: ms.length, L, S, B, terkumpul, tunggakan };
-  });
-  const tot = per.reduce((a, r) => ({
-    n: a.n + r.n, L: a.L + r.L, S: a.S + r.S, B: a.B + r.B,
-    terkumpul: a.terkumpul + r.terkumpul, tunggakan: a.tunggakan + r.tunggakan
-  }), { n: 0, L: 0, S: 0, B: 0, terkumpul: 0, tunggakan: 0 });
-  const debtors = st.siswa.map(s => ({ s, sisa: sisaOf(s.id, bulanLap) })).filter(x => x.sisa > 0).sort((a, b) => b.sisa - a.sisa);
-  const pct = tot.n ? Math.round(tot.L / tot.n * 100) : 0;
+  const months = [...new Set([bKey(), ...lastN(6), ...st.trx.map(t => (t.tgl || '').slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m))])].sort().reverse();
+  if (!months.includes(bulanLap)) bulanLap = months[0] || bKey();
+
+  const mBulan = sumBulan('masuk', bulanLap);
+  const kBulan = sumBulan('keluar', bulanLap);
+  const totKelas = { n: st.siswa.length, L: st.siswa.filter(s => statusOf(s.id, bulanLap) === 'lunas').length };
+  const pctLunas = totKelas.n ? Math.round((totKelas.L / totKelas.n) * 100) : 0;
+
+  const deb = st.siswa
+    .map(s => ({ s, sisa: sisaOf(s.id, bulanLap) }))
+    .filter(x => x.sisa > 0)
+    .sort((a, b) => a.s.kelas.localeCompare(b.s.kelas) || a.s.nama.localeCompare(b.s.nama));
+
+  const tunggakanRows = deb.length
+    ? deb.map(x => `<div class="row" style="padding:8px 2px">
+        <div><b>${esc(x.s.nama)}</b> <small class="muted">· ${esc(x.s.kelas)}</small></div>
+        <div class="right">
+          <span class="warn" style="font-weight:600">${rp(x.sisa)}</span>
+          <button type="button" class="btn ghost sm" data-act="salin-wa-siswa" data-id="${x.s.id}" data-b="${bulanLap}">Salin WA</button>
+          <button type="button" class="btn ghost sm" data-act="buka-wa-siswa" data-id="${x.s.id}" data-b="${bulanLap}">WA</button>
+        </div>
+      </div>`).join('')
+    : `<p class="muted" style="margin:6px 0 0">Tidak ada tunggakan. Semua siswa sudah lunas.</p>`;
+
+  const rekapRows = [...st.siswa]
+    .sort((a, c) => a.kelas.localeCompare(c.kelas) || a.nama.localeCompare(c.nama))
+    .map(s => `<tr>
+      <td>${esc(s.nama)}</td>
+      <td class="nw">${esc(s.kelas)}</td>
+      <td>${pillOf(s.id, bulanLap)}</td>
+      <td class="r nw">${rp(paidOf(s.id, bulanLap))}</td>
+      <td class="r nw">${rp(sisaOf(s.id, bulanLap))}</td>
+    </tr>`).join('') || `<tr><td colspan="5" class="muted">Belum ada data siswa.</td></tr>`;
+
   return `
-    <div class="head"><h1>Laporan</h1><select id="bulan-lap" style="width:auto">${opts}</select></div>
-    <div class="stats">
-      ${stat('Pemasukan', m, 'ok')}
-      ${stat('Pengeluaran', k, 'bad')}
-      ${stat('Saldo bulan ini', m - k)}
-      ${stat('Tunggakan', tot.tunggakan, 'warn')}
+    <div class="print-banner">
+      <b>${esc(st.org)}</b> · Laporan Kas &amp; Iuran Periode <b>${esc(bLabel(bulanLap))}</b> · Dicetak ${esc(tglLabel(today()))}
     </div>
-    ${vLaporanPertanggungjawaban(bulanLap, m, k, tot, pct)}
-    <div class="card">
-      <h2>Rekap per kelas <span class="muted">(angka uang dalam Rp)</span></h2>
-      <div class="scroll"><table>
-        <thead><tr><th>Kelas</th><th class="r">Siswa</th><th class="r">Lunas</th><th class="r">Sebagian</th><th class="r">Belum</th><th class="r">Terkumpul</th><th class="r">Tunggakan</th></tr></thead>
-        <tbody>
-          ${per.map(r => `<tr><td class="nw">${esc(r.kl)}</td><td class="r">${r.n}</td><td class="r ok">${r.L}</td><td class="r warn">${r.S}</td><td class="r bad">${r.B}</td><td class="r">${num(r.terkumpul)}</td><td class="r">${num(r.tunggakan)}</td></tr>`).join('')}
-          <tr><td><b>Total</b></td><td class="r"><b>${tot.n}</b></td><td class="r"><b>${tot.L}</b></td><td class="r"><b>${tot.S}</b></td><td class="r"><b>${tot.B}</b></td><td class="r"><b>${num(tot.terkumpul)}</b></td><td class="r"><b>${num(tot.tunggakan)}</b></td></tr>
-        </tbody>
-      </table></div>
-      <p class="muted">Persentase lunas: <b>${pct}%</b> (${tot.L} dari ${tot.n} siswa)</p>
-      <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="head">
+      <div><h1>Laporan &amp; Rekap Iuran</h1><span class="muted">Periode ${esc(bLabel(bulanLap))}</span></div>
+      <div class="ctrl no-print">
+        <select id="bulan-lap" style="width:auto">${months.map(m => `<option value="${m}" ${m === bulanLap ? 'selected' : ''}>${esc(bLabel(m))}</option>`).join('')}</select>
+        <button type="button" class="btn ghost sm" data-act="salin">Salin ringkasan</button>
+        <button type="button" class="btn ghost sm" data-act="tabel">Salin tabel</button>
+        <button type="button" class="btn sm" data-act="cetak">Cetak / PDF</button>
+      </div>
+    </div>
+    <div class="stats">
+      ${stat('Masuk Bulan Ini', '+' + rp(mBulan), 'ok')}
+      ${stat('Keluar Bulan Ini', '-' + rp(kBulan), 'bad')}
+      ${stat('Selisih Bulan Ini', rp(mBulan - kBulan), mBulan - kBulan >= 0 ? 'ok' : 'bad')}
+      ${stat('Siswa Lunas', `${totKelas.L}/${totKelas.n} (${pctLunas}%)`, pctLunas === 100 && totKelas.n ? 'ok' : '')}
     </div>
     <div class="card card-compact">
-      <h2>Daftar tunggakan (${debtors.length} siswa)</h2>
-      <div class="actions">
+      <h2>Daftar tunggakan (${deb.length} siswa)</h2>
+      <div class="actions no-print" style="margin-top:0;margin-bottom:8px">
         <button type="button" class="btn ghost sm" data-act="ingat">Salin pengingat</button>
         <button type="button" class="btn ghost sm" data-act="salin-wa">Salin WA</button>
         <button type="button" class="btn sm" data-act="buka-wa">Buka WA</button>
       </div>
-      ${debtors.length ? debtors.map(x => `<div class="row"><div><b>${esc(x.s.nama)}</b><br><small class="muted">${esc(x.s.kelas)}</small></div><div class="right"><span class="warn">${rp(x.sisa)}</span><button type="button" class="ico" style="color:var(--blue)" data-act="riwayat-siswa" data-id="${x.s.id}" data-b="${bulanLap}">Riwayat</button><button type="button" class="ico" style="color:var(--ok)" data-act="salin-wa-siswa" data-id="${x.s.id}" data-b="${bulanLap}">Salin WA</button><button type="button" class="ico" style="color:var(--blue)" data-act="buka-wa-siswa" data-id="${x.s.id}" data-b="${bulanLap}">WA</button></div></div>`).join('') : '<p class="muted">Tidak ada tunggakan. Semua siswa sudah lunas.</p>'}
+      ${tunggakanRows}
     </div>
-    <div class="card">
-      <h2>Rincian transaksi</h2>
-      ${st.trx.filter(t => t.tgl.startsWith(bulanLap)).sort((a, b) => b.tgl.localeCompare(a.tgl)).map(t => trxRow(t, false)).join('') || '<p class="muted">Tidak ada transaksi di bulan ini.</p>'}
+    <div class="card card-compact">
+      <h2>Rekap Iuran Siswa · ${esc(bLabel(bulanLap))}</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Nama</th><th>Kelas</th><th>Status</th><th class="r">Dibayar</th><th class="r">Sisa</th></tr></thead>
+          <tbody>${rekapRows}</tbody>
+        </table>
+      </div>
     </div>
-    ${vLog()}
-    <div class="actions no-print">
-      <button class="btn" data-act="cetak">Cetak laporan</button>
-      <button class="btn ghost" data-act="salin">Salin ringkasan</button>
-      <button class="btn ghost" data-act="tabel">Salin tabel (Excel)</button>
-    </div>`;
+    ${vLaporanPertanggungjawaban(bulanLap, mBulan, kBulan, totKelas, pctLunas)}
+    ${vLog()}`;
 }
 
 function vPengaturan() {
-  if (!isAdmin()) return `<div class="head"><h1>Pengaturan</h1></div><div class="card"><p class="muted">Pengaturan hanya bisa diubah oleh admin.</p></div>`;
+  const seoInfo = 'https://kas-osis-smpn-4-majalengka.vercel.app/';
   const rlsSql = `alter table public.kas_osis_state enable row level security;\ncreate policy "akses_baris_kas_osis" on public.kas_osis_state\nfor all using (id = 'osis-smpn-utama') with check (id = 'osis-smpn-utama');`;
-  return `
-    <div class="head"><h1>Pengaturan</h1></div>
+
+  const orgCard = isAdmin() ? `
     <form id="f-set" class="card">
-      <h2>Umum</h2>
-      <label>Nama organisasi<input name="org" value="${esc(st.org)}"></label>
-      <div class="row2">
-        <label>Iuran per bulan (Rp)<input type="number" name="iuran" min="0" value="${st.iuran}"></label>
-        <label>Daftar kelas (pisahkan dengan koma)<input name="kelas" value="${esc(st.kelasList.join(', '))}"></label>
-      </div>
-      <div class="actions"><button class="btn">Simpan pengaturan</button></div>
-    </form>
+      <h2>Pengaturan Organisasi &amp; Iuran</h2>
+      <label>Nama organisasi<input name="org" value="${esc(st.org)}" required></label>
+      <label>Tarif iuran bulanan (Rp)<input type="number" name="iuran" min="0" value="${st.iuran}"></label>
+      <label>Daftar kelas (pisahkan dengan koma)<textarea name="kelas" rows="2">${esc(st.kelasList.join(', '))}</textarea></label>
+      <button class="btn">Simpan pengaturan</button>
+    </form>` : `<div class="card"><h2>Informasi Organisasi</h2><p class="muted" style="margin:0">Organisasi: <b>${esc(st.org)}</b> · Tarif iuran: <b>${esc(rp(st.iuran))}</b></p></div>`;
+
+  return `
+    <div class="head">
+      <div><h1>Pengaturan</h1><span class="muted">Konfigurasi sistem, akses, dan tampilan</span></div>
+    </div>
+    ${orgCard}
     <div class="card">
-      <h2>Keamanan &amp; Kebijakan RLS Supabase</h2>
-      <p class="muted" style="margin-top:0">Aktifkan Row Level Security (RLS) pada tabel <code>kas_osis_state</code> di SQL Editor Supabase agar akses terbatasi pada baris OSIS yang digunakan:</p>
-      <div class="sql-box">${esc(rlsSql)}</div>
-      <div class="actions"><button type="button" class="btn ghost sm" data-act="salin-rls">Salin SQL RLS</button></div>
+      <h2>Indeks Pencarian Google &amp; URL Situs</h2>
+      <p class="muted" style="margin-top:0">Agar halaman dapat ditemukan saat dicari di Google tanpa mengetik tautan panjang, pastikan URL situs terdaftar di Google Search Console.</p>
+      <div style="font-size:.82rem;word-break:break-all;margin-bottom:10px"><b>URL:</b> ${esc(seoInfo)}</div>
+      <div class="actions">
+        <button type="button" class="btn ghost sm" data-act="salin-url-situs">Salin URL situs</button>
+        <button type="button" class="btn sm" data-act="buka-gsc">Buka Google Search Console</button>
+      </div>
     </div>
     <div class="card">
-      <h2>Zona berbahaya</h2>
-      <p class="muted" style="margin-top:0">Menghapus semua siswa, absensi, dan transaksi. Tindakan ini tidak bisa dibatalkan.</p>
-      <div class="actions"><button type="button" class="btn danger" data-act="reset">Reset data</button></div>
+      <h2>Kebijakan Row-Level Security (RLS) Supabase</h2>
+      <p class="muted" style="margin-top:0">Jalankan SQL berikut di SQL Editor Supabase jika mengaktifkan RLS pada tabel <code>kas_osis_state</code>.</p>
+      <div class="sql-box">${esc(rlsSql)}</div>
+      <div class="actions">
+        <button type="button" class="btn ghost sm" data-act="salin-rls">Salin SQL RLS</button>
+      </div>
     </div>`;
 }
 
 function vLaporanPertanggungjawaban(bulan, mBulan, kBulan, totKelas, pctLunas) {
-  const saldoKumulatif = saldo();
-  const totalMasukKumulatif = sumJ('masuk');
-  const totalKeluarKumulatif = sumJ('keluar');
-  const targetObj = st.target || {};
-  const targetNominal = Math.max(0, Number(targetObj.jumlah || 0));
-  const targetPct = targetNominal > 0 ? Math.min(100, Math.round((Math.max(0, saldoKumulatif) / targetNominal) * 100)) : null;
-
-  const kegBulan = st.kegiatan
-    .map(kg => {
-      const keluarKg = st.trx
-        .filter(t => t.keg === kg.id && t.jenis === 'keluar' && t.tgl.startsWith(bulan))
-        .reduce((s, t) => s + t.jumlah, 0);
-      return { ...kg, keluarKg };
-    })
-    .filter(kg => kg.tgl.startsWith(bulan) || kg.keluarKg > 0);
-
+  const totalMasukAll = sumJ('masuk');
+  const totalKeluarAll = sumJ('keluar');
+  const saldoKini = saldo();
+  const selisihBulan = mBulan - kBulan;
+  const totalTunggakanBulan = st.siswa.reduce((acc, s) => acc + sisaOf(s.id, bulan), 0);
+  const kegBulan = st.kegiatan.filter(k => (k.tgl || '').startsWith(bulan));
   const kegHtml = kegBulan.length
-    ? kegBulan.map(kg => `<div class="row"><div><b>${esc(kg.nama)}</b><br><small class="muted">${tglLabel(kg.tgl)}</small></div><span class="bad">- ${rp(kg.keluarKg)}</span></div>`).join('')
-    : '<p class="muted" style="margin:4px 0 0">Tidak ada kegiatan tercatat pada periode ini.</p>';
+    ? kegBulan.map(k => {
+        const realisasi = st.trx
+          .filter(t => t.keg === k.id && t.jenis === 'keluar')
+          .reduce((sum, t) => sum + (Number(t.jumlah) || 0), 0);
+        return `<div class="row" style="padding:7px 2px">
+          <div><b>${esc(k.nama)}</b> <small class="muted">· ${esc(tglLabel(k.tgl))}</small></div>
+          <span class="bad" style="font-weight:600">${rp(realisasi)}</span>
+        </div>`;
+      }).join('')
+    : `<p class="muted" style="margin:4px 0 0">Tidak ada kegiatan tercatat pada periode ${esc(bLabel(bulan))}.</p>`;
 
   return `
-    <div class="card" id="lpj-card">
+    <div class="card card-compact">
       <h2>Rekap Laporan Pertanggungjawaban (LPJ) · ${esc(bLabel(bulan))}</h2>
-      <p class="muted" style="margin-top:0">Organisasi: <b>${esc(st.org)}</b> · Periode pelaporan: <b>${esc(bLabel(bulan))}</b> · Disusun oleh: <b>${esc(st.user || '-')}</b> (${esc(ROLE_LABEL[st.role] || st.role || '-')})</p>
+      <p class="muted" style="margin-top:0">Ringkasan pertanggungjawaban keuangan <b>${esc(st.org)}</b> periode ${esc(bLabel(bulan))}.</p>
       <div class="lpj-grid">
-        <div class="lpj-box"><span>Saldo Kas Saat Ini</span><b class="${saldoKumulatif >= 0 ? 'ok' : 'bad'}">${rp(saldoKumulatif)}</b></div>
-        <div class="lpj-box"><span>Total Pemasukan (Kumulatif)</span><b class="ok">${rp(totalMasukKumulatif)}</b></div>
-        <div class="lpj-box"><span>Total Pengeluaran (Kumulatif)</span><b class="bad">${rp(totalKeluarKumulatif)}</b></div>
-        <div class="lpj-box"><span>Kepatuhan Iuran (${esc(shortLabel(bulan))})</span><b>${pctLunas}% (${totKelas.L}/${totKelas.n})</b></div>
+        <div class="lpj-box"><span>Saldo Kas Saat Ini</span><b class="${saldoKini >= 0 ? 'ok' : 'bad'}">${esc(rp(saldoKini))}</b></div>
+        <div class="lpj-box"><span>Pemasukan (${esc(shortLabel(bulan))})</span><b class="ok">+${esc(rp(mBulan))}</b></div>
+        <div class="lpj-box"><span>Pengeluaran (${esc(shortLabel(bulan))})</span><b class="bad">-${esc(rp(kBulan))}</b></div>
+        <div class="lpj-box"><span>Selisih Periode</span><b class="${selisihBulan >= 0 ? 'ok' : 'bad'}">${esc(rp(selisihBulan))}</b></div>
+        <div class="lpj-box"><span>Kumulatif Masuk / Keluar</span><b>${esc(rp(totalMasukAll))} / ${esc(rp(totalKeluarAll))}</b></div>
+        <div class="lpj-box"><span>Kepatuhan &amp; Tunggakan</span><b>${totKelas.L}/${totKelas.n} (${pctLunas}%) · ${esc(rp(totalTunggakanBulan))}</b></div>
       </div>
-      <div class="row" style="padding:8px 2px">
-        <div><b>Mutasi Periode ${esc(bLabel(bulan))}</b><br><small class="muted">Masuk ${rp(mBulan)} · Keluar ${rp(kBulan)}</small></div>
-        <span class="${mBulan - kBulan >= 0 ? 'ok' : 'bad'}" style="font-weight:700">Selisih ${rp(mBulan - kBulan)}</span>
-      </div>
-      ${targetNominal > 0 ? `<div class="row" style="padding:8px 2px"><div><b>Capaian Target Kas</b><br><small class="muted">${esc(targetObj.nama || 'Target Dana OSIS')}</small></div><b>${targetPct}% (${rp(Math.max(0, saldoKumulatif))} / ${rp(targetNominal)})</b></div>` : ''}
-      <div style="margin-top:10px">
-        <div class="set-title">Realisasi Kegiatan Terkait (${esc(bLabel(bulan))})</div>
+      <div style="margin-top:8px">
+        <div class="set-title">Realisasi Kegiatan Periode ${esc(bLabel(bulan))}</div>
         ${kegHtml}
       </div>
-      <div class="actions no-print" style="margin-top:12px">
-        <button type="button" class="btn ghost sm" data-act="salin-lpj">Salin teks LPJ</button>
-        <button type="button" class="btn ghost sm" data-act="cetak">Cetak LPJ</button>
-      </div>
       <div class="lpj-sign-grid">
-        <div><div>Mengetahui,</div><div class="lpj-sign-line"></div><b>Pembina / Admin</b></div>
-        <div><div>Disusun oleh,</div><div class="lpj-sign-line"></div><b>${esc(st.user || 'Pengurus OSIS')}</b></div>
+        <div><div>Mengetahui,</div><div><b>Pembina OSIS</b></div><div class="lpj-sign-line"></div><div class="muted">Pembina</div></div>
+        <div><div>Disusun oleh,</div><div><b>Bendahara OSIS</b></div><div class="lpj-sign-line"></div><div class="muted">${esc(st.user || 'Pengurus')}</div></div>
+      </div>
+      <div class="actions no-print">
+        <button type="button" class="btn ghost sm" data-act="salin-lpj">Salin teks LPJ</button>
+        <button type="button" class="btn sm" data-act="cetak">Cetak LPJ / PDF</button>
       </div>
     </div>`;
-}
-
-const PRESET = [['#2563eb', 'Biru'], ['#16a34a', 'Hijau'], ['#7c3aed', 'Ungu'], ['#dc2626', 'Merah'], ['#ea580c', 'Oranye'], ['#0d9488', 'Teal'], ['#64748b', 'Abu-abu']];
-const BG_PRESET = [
-  ['default', 'Bawaan', ''],
-  ['grid', 'Kotak Halus', 'radial-gradient(circle at 1px 1px, rgba(100,116,139,.18) 1px, transparent 0)'],
-  ['abu', 'Abu-abu', 'radial-gradient(at 25% 20%, rgba(148,163,184,.12) 0, transparent 55%), radial-gradient(at 78% 72%, rgba(100,116,139,.09) 0, transparent 58%)'],
-  ['aurora', 'Fajar Biru', 'radial-gradient(at 15% 15%, rgba(37,99,235,.16) 0, transparent 50%), radial-gradient(at 85% 20%, rgba(14,165,233,.14) 0, transparent 50%)'],
-  ['warm', 'Hangat', 'radial-gradient(at 20% 10%, rgba(245,158,11,.15) 0, transparent 50%), radial-gradient(at 80% 80%, rgba(234,88,12,.12) 0, transparent 50%)'],
-  ['mint', 'Segar', 'radial-gradient(at 15% 20%, rgba(16,185,129,.15) 0, transparent 50%), radial-gradient(at 85% 75%, rgba(20,184,166,.12) 0, transparent 50%)']
-];
-
-function shade(h, f) {
-  const n = parseInt(h.slice(1), 16);
-  return '#' + [16, 8, 0].map(s => Math.round(((n >> s) & 255) * f).toString(16).padStart(2, '0')).join('');
-}
-
-function isSafeBgUrl(raw) {
-  const u = String(raw || '').trim();
-  if (!u) return false;
-  if (u.startsWith('blob:') || u.startsWith('data:image/')) return true;
-  if (/^(\.\/|\.\.\/|\/)?[a-zA-Z0-9_\-./]+\.(png|jpe?g|webp|gif|svg|mp4|webm|ogg)(\?.*)?$/i.test(u)) return true;
-  try {
-    const parsed = new URL(u);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-  } catch (e) {
-    return false;
-  }
-}
-
-function applyTema() {
-  const t = st.tema || {};
-  const p = t.primary || '#2563eb';
-  const r = document.documentElement;
-  r.style.setProperty('--blue', p);
-  r.style.setProperty('--blue2', shade(p, .85));
-  const cardTrans = Math.min(95, Math.max(0, Number(t.cardTrans ?? 48)));
-  r.style.setProperty('--card-trans', String(cardTrans));
-  r.dataset.mode = t.mode || 'system';
-
-  const bgId = t.bgPreset || 'default';
-  const customUrl = isSafeBgUrl(t.bgUrl) ? t.bgUrl.trim() : '';
-  const videoUrl = isSafeBgUrl(t.bgVideoUrl) ? t.bgVideoUrl.trim() : '';
-  const presetObj = BG_PRESET.find(x => x[0] === bgId) || BG_PRESET[0];
-  const overlayAlpha = Math.min(85, Math.max(0, Number(t.bgOverlay ?? 36))) / 100;
-
-  const vidEl = $('#bg-video');
-  const scrimEl = $('#bg-video-scrim');
-
-  document.body.style.backgroundColor = 'var(--bg)';
-  if (videoUrl && vidEl && scrimEl) {
-    document.body.classList.add('has-bg-video');
-    document.body.style.backgroundColor = 'transparent';
-    document.body.style.backgroundImage = 'none';
-    document.body.style.backgroundSize = '';
-    document.body.style.backgroundPosition = '';
-    document.body.style.backgroundAttachment = '';
-    vidEl.hidden = false;
-    vidEl.style.display = 'block';
-    vidEl.muted = true;
-    vidEl.loop = true;
-    vidEl.playsInline = true;
-    scrimEl.hidden = false;
-    scrimEl.style.display = 'block';
-    scrimEl.style.background = `rgba(15, 23, 42, ${overlayAlpha})`;
-    if (vidEl.dataset.src !== videoUrl) {
-      vidEl.dataset.src = videoUrl;
-      vidEl.src = videoUrl;
-      vidEl.onerror = () => {
-        document.body.classList.remove('has-bg-video');
-        vidEl.hidden = true;
-        vidEl.style.display = 'none';
-        scrimEl.hidden = true;
-        scrimEl.style.display = 'none';
-        flash('Video latar belakang gagal dimuat (cek format/CORS/URL).');
-      };
-      vidEl.onloadeddata = () => {
-        vidEl.play().catch(() => {});
-      };
-      vidEl.load();
-    }
-    vidEl.play().catch(() => {});
-  } else {
-    document.body.classList.remove('has-bg-video');
-    if (vidEl) {
-      vidEl.pause();
-      vidEl.hidden = true;
-      vidEl.style.display = 'none';
-      if (!videoUrl) {
-        vidEl.removeAttribute('src');
-        vidEl.dataset.src = '';
-      }
-    }
-    if (scrimEl) {
-      scrimEl.hidden = true;
-      scrimEl.style.display = 'none';
-    }
-
-    if (customUrl) {
-      document.body.style.backgroundImage = `linear-gradient(rgba(15,23,42,${overlayAlpha}), rgba(15,23,42,${overlayAlpha})), url("${customUrl.replace(/"/g, '%22')}")`;
-      document.body.style.backgroundSize = 'cover';
-      document.body.style.backgroundPosition = 'center';
-      document.body.style.backgroundAttachment = 'fixed';
-    } else if (presetObj[2]) {
-      document.body.style.backgroundImage = presetObj[2];
-      document.body.style.backgroundSize = presetObj[3] || 'cover';
-      document.body.style.backgroundPosition = bgId === 'dots' ? '0 0, 13px 13px' : 'center';
-      document.body.style.backgroundAttachment = 'fixed';
-    } else {
-      document.body.style.backgroundImage = 'none';
-      document.body.style.backgroundSize = '';
-      document.body.style.backgroundPosition = '';
-      document.body.style.backgroundAttachment = '';
-    }
-  }
-
-  const glassOn = st.tema?.glass !== false;
-  const opaquePct = Math.max(0, 100 - cardTrans);
-  const sheenAlpha = Math.max(0.04, (0.32 - (cardTrans * 0.0022))).toFixed(3);
-  document.querySelectorAll('.card, .sidebar-nav-card').forEach(c => {
-    if (c.classList.contains('hero')) {
-      c.style.opacity = String(Math.max(0.35, 1 - (cardTrans * 0.005)));
-      return;
-    }
-    c.style.background = `linear-gradient(145deg, rgba(255, 255, 255, ${sheenAlpha}), rgba(255, 255, 255, 0.04)), color-mix(in srgb, var(--card) ${opaquePct}%, transparent)`;
-    c.style.backdropFilter = glassOn ? 'blur(18px) saturate(165%)' : 'none';
-    c.style.webkitBackdropFilter = glassOn ? 'blur(18px) saturate(165%)' : 'none';
-    if (glassOn) c.classList.add('bg-glass');
-    else c.classList.remove('bg-glass');
-  });
-}
-
-function saveTema(msg = 'Tampilan disimpan.', shouldRender = true) {
-  save();
-  applyTema();
-  if (shouldRender) render();
-  flash(msg);
-}
-
-function vTema() {
-  const t = st.tema || {};
-  const cur = t.primary || '#2563eb', mode = t.mode || 'system';
-  const bgPreset = t.bgPreset || 'default';
-  const glassOn = t.glass !== false;
-  const overlayVal = Math.min(85, Math.max(0, Number(t.bgOverlay ?? 36)));
-  const cardTransVal = Math.min(95, Math.max(0, Number(t.cardTrans ?? 48)));
-  const sw = PRESET.map(([c, n]) => `<button type="button" class="sw ${cur === c ? 'on' : ''}" data-act="warna" data-c="${c}" title="${n}" style="background:${c}"></button>`).join('');
-  const modes = [['system', 'Ikuti perangkat'], ['light', 'Terang'], ['dark', 'Gelap']]
-    .map(([v, l]) => `<button type="button" class="seg ${mode === v ? 'on' : ''}" data-act="mode" data-m="${v}">${l}</button>`).join('');
-  const bgSw = BG_PRESET.map(([id, label, imgCss, sizeCss]) => {
-    const previewStyle = imgCss
-      ? `background-color: var(--card); background-image: ${imgCss}; background-size: ${sizeCss || 'cover'};`
-      : `background-color: var(--card);`;
-    return `<button type="button" class="bg-sw ${bgPreset === id && !t.bgUrl && !t.bgVideoUrl ? 'on' : ''}" data-act="bg-preset" data-bg="${id}" style="${previewStyle}">${esc(label)}</button>`;
-  }).join('');
-  return `
-    <div class="card">
-      <h2>Tampilan &amp; Background</h2>
-      <div class="set-group">
-        <div class="set-title">Warna utama &amp; mode</div>
-        <div class="row2">
-          <div>
-            <span class="muted" style="font-size:.82rem">Warna aksen</span>
-            <div class="ctrl" style="margin-top:6px">${sw}<input type="color" id="warna-custom" value="${cur}" style="width:42px;height:34px;padding:2px;margin:0"></div>
-          </div>
-          <div>
-            <span class="muted" style="font-size:.82rem">Mode tampilan</span>
-            <div class="ctrl" style="margin-top:6px">${modes}</div>
-          </div>
-        </div>
-      </div>
-      <div class="set-group">
-        <div class="set-title">Gaya background &amp; transparansi</div>
-        <div class="ctrl">${bgSw}</div>
-        <div class="row2" style="margin-top:12px">
-          <label style="margin-bottom:0">
-            <span class="range-row"><span>Transparansi kartu</span><span class="range-val">${cardTransVal}%</span></span>
-            <input id="card-trans-range" type="range" min="0" max="95" step="5" value="${cardTransVal}" style="padding:4px 0;box-shadow:none">
-          </label>
-          <label style="margin-bottom:0">
-            <span class="range-row"><span>Kegelapan overlay</span><span class="range-val">${overlayVal}%</span></span>
-            <input id="bg-overlay-range" type="range" min="0" max="85" step="5" value="${overlayVal}" style="padding:4px 0;box-shadow:none">
-          </label>
-        </div>
-      </div>
-      <div class="set-group">
-        <div class="set-title">Gambar &amp; video latar belakang</div>
-        <div class="row2">
-          <label style="margin-bottom:0">URL gambar background (https://...)
-            <input id="bg-url-input" type="url" value="${esc(t.bgUrl || '')}" placeholder="https://contoh.com/gambar.jpg">
-          </label>
-          <label style="margin-bottom:0">URL video MP4 / WebM (https://...)
-            <input id="bg-video-url-input" type="url" value="${esc(t.bgVideoUrl && !t.bgVideoUrl.startsWith('blob:') ? t.bgVideoUrl : '')}" placeholder="https://contoh.com/latar.mp4">
-          </label>
-        </div>
-        <label style="margin-top:10px;margin-bottom:0">Atau pilih file video MP4 / WebM dari perangkat (lokal)
-          <input id="bg-video-file-input" type="file" accept="video/mp4,video/webm,video/ogg" style="padding:8px">
-        </label>
-        <p class="set-hint">Gunakan tautan langsung atau file lokal untuk menampilkan latar belakang dinamis di balik kartu.</p>
-        <div class="actions" style="margin-top:12px">
-          <button type="button" class="btn sm" data-act="bg-url-apply">Terapkan gambar</button>
-          <button type="button" class="btn sm" data-act="bg-video-apply">Terapkan video</button>
-          <button type="button" class="btn ghost sm" data-act="bg-video-clear">Hapus video</button>
-          <button type="button" class="btn ghost sm" data-act="bg-glass">${glassOn ? 'Matikan efek kaca' : 'Aktifkan efek kaca'}</button>
-          <button type="button" class="btn ghost sm" data-act="tema-reset">Kembalikan default</button>
-        </div>
-      </div>
-    </div>`;
-}
-
-function vAlat() {
-  const kb = (new TextEncoder().encode(JSON.stringify(payloadState())).length / 1024).toFixed(1);
-  const kelasOpts = st.kelasList.map(k => `<option>${esc(k)}</option>`).join('');
-  const syncModeLabel = dbReady && sb ? 'Cloud + Lokal' : 'Penyimpanan Lokal';
-  const info = `<div class="card"><h2>Ringkasan data &amp; sinkronisasi</h2>
-    <div class="stats">${stat('Siswa', String(st.siswa.length))}${stat('Transaksi', String(st.trx.length))}${stat('Hari absensi', String(Object.keys(st.absen).length))}${stat('Ukuran data', kb + ' KB')}</div>
-    <p class="muted" style="margin:6px 0 0">Mode aktif: <b>${esc(syncModeLabel)}</b> · Sinkronisasi otomatis &amp; cadangan JSON lokal/clipboard tersedia kapan saja.</p></div>`;
-  const backup = `<div class="card"><h2>Cadangan &amp; sinkronisasi lintas perangkat</h2>
-    <p class="muted" style="margin-top:0">Sinkronkan data ke penyimpanan bersama/lokal, unduh file cadangan JSON, atau salin teks cadangan untuk dipindahkan antar-perangkat.</p>
-    <div class="actions">
-      <button type="button" class="btn sm" data-act="sinkron-sekarang">Sinkronkan sekarang</button>
-      <button type="button" class="btn ghost sm" data-act="cadangan-salin">Salin cadangan</button>
-      <button type="button" class="btn ghost sm" data-act="cadangan-unduh">Unduh file JSON</button>
-    </div></div>`;
-  const pindah = isAdmin() ? `<div class="card"><h2>Pindah kelas massal</h2>
-    <div class="row2">
-      <label>Kelas asal<select id="pk-asal">${kelasOpts}</select></label>
-      <label>Kelas tujuan<select id="pk-tujuan">${kelasOpts}</select></label>
-    </div>
-    <div class="actions"><button type="button" class="btn sm" data-act="pindah-kelas">Pindahkan siswa</button></div>
-  </div>` : '';
-  const bersih = isAdmin() ? `<div class="card"><h2>Bersihkan absensi lama</h2>
-    <label>Hapus data absensi sebelum tanggal<input id="absen-sebelum" value="${tglLabel(today())}" placeholder="DD-MM-YYYY" inputmode="numeric"></label>
-    <div class="actions"><button type="button" class="btn danger sm" data-act="bersih-absen">Bersihkan absensi</button></div>
-  </div>` : '';
-  const pulih = isAdmin() ? `<div class="card"><h2>Pulihkan dari teks cadangan JSON</h2>
-    <textarea id="restore-txt" rows="3" placeholder="Tempel isi cadangan JSON di sini"></textarea>
-    <div class="actions"><button type="button" class="btn danger sm" data-act="pulihkan">Pulihkan data</button></div>
-  </div>` : '';
-  return info + backup + pindah + bersih + pulih;
-}
-
-let dbReady = false, syncTimer = null, rtChannel = null, pollTimer = null, lastSyncAt = '';
-
-function setSyncBadge(state, customText = '') {
-  const badge = $('#sync-status');
-  const txt = $('#sync-status-text');
-  if (!badge || !txt) return;
-  badge.classList.remove('live', 'local', 'syncing');
-  if (state === 'live') {
-    badge.classList.add('live');
-    txt.textContent = customText || (lastSyncAt ? `Cloud · ${lastSyncAt}` : 'Cloud Aktif');
-  } else if (state === 'syncing') {
-    badge.classList.add('syncing');
-    txt.textContent = customText || 'Menyinkronkan...';
-  } else {
-    badge.classList.add('local');
-    txt.textContent = customText || (lastSyncAt ? `Lokal · ${lastSyncAt}` : 'Lokal Aktif');
-  }
-}
-
-function isValidHttpUrl(str) {
-  try {
-    const u = new URL(str);
-    return u.protocol === "https:" || u.protocol === "http:";
-  } catch (e) {
-    return false;
-  }
-}
-
-function hasWebSocketSupport() {
-  if (!sb || isSandboxedFrame()) return false;
-  try {
-    return typeof window !== "undefined" && typeof window.WebSocket === "function";
-  } catch (e) {
-    return false;
-  }
-}
-
-function payloadStateFromObj(obj) {
-  const { user, role, ...shared } = obj;
-  const cleanTema = shared.tema && typeof shared.tema === "object"
-    ? {
-        ...shared.tema,
-        bgVideoUrl: String(shared.tema.bgVideoUrl || "").startsWith("blob:") ? "" : shared.tema.bgVideoUrl
-      }
-    : shared.tema;
-  return { ...shared, tema: cleanTema };
-}
-
-function payloadState() {
-  return payloadStateFromObj(st);
-}
-
-async function applyRemoteSnapshot(remote) {
-  if (!remote || typeof remote !== "object") return;
-  const currentLocalBlobVideo = String(st.tema?.bgVideoUrl || "").startsWith("blob:") ? st.tema.bgVideoUrl : "";
-  const { user, role, ...incoming } = { ...fresh(), ...remote };
-  if (currentLocalBlobVideo && (!incoming.tema || !incoming.tema.bgVideoUrl)) {
-    incoming.tema = { ...(incoming.tema || {}), bgVideoUrl: currentLocalBlobVideo };
-  }
-  if (JSON.stringify(payloadState()) === JSON.stringify(payloadStateFromObj(incoming))) return;
-  st = { ...incoming, user: st.user, role: st.role };
-  ensureExtra();
-  enforceRoleRoute();
-  bulanLap = resolveActiveReportMonth();
-  safeStorageSet('local', KEY, JSON.stringify({ ...payloadState(), user: '', role: '' }));
-  lastSyncAt = new Date().toTimeString().slice(0, 5);
-  setSyncBadge(dbReady && sb ? 'live' : 'local');
-  applyTema();
-  render();
-}
-
-async function loadFromDb() {
-  if (!sb) return false;
-  setSyncBadge('syncing', 'Memuat cloud...');
-  const { data, error } = await sb
-    .from("kas_osis_state")
-    .select("data")
-    .eq("id", ROW_ID)
-    .maybeSingle();
-
-  if (error) {
-    setSyncBadge('local');
-    throw error;
-  }
-
-  const curUser = st.user;
-  const curRole = st.role;
-  const currentLocalBlobVideo = String(st.tema?.bgVideoUrl || "").startsWith("blob:") ? st.tema.bgVideoUrl : "";
-
-  if (data?.data && typeof data.data === "object") {
-    st = { ...fresh(), ...data.data, user: curUser, role: curRole };
-    if (currentLocalBlobVideo && (!st.tema || !st.tema.bgVideoUrl)) {
-      st.tema = { ...(st.tema || {}), bgVideoUrl: currentLocalBlobVideo };
-    }
-    ensureExtra();
-    enforceRoleRoute();
-    bulanLap = resolveActiveReportMonth();
-    safeStorageSet('local', KEY, JSON.stringify({ ...payloadState(), user: '', role: '' }));
-    lastSyncAt = new Date().toTimeString().slice(0, 5);
-    setSyncBadge('live');
-    return true;
-  }
-
-  st = { ...fresh(), user: curUser, role: curRole };
-  ensureExtra();
-  enforceRoleRoute();
-  bulanLap = resolveActiveReportMonth();
-  await flushToDb();
-  return false;
-}
-
-async function flushToDb() {
-  lastSyncAt = new Date().toTimeString().slice(0, 5);
-  if (!dbReady || !sb) {
-    setSyncBadge('local');
-    return true;
-  }
-  setSyncBadge('syncing');
-  try {
-    const { error } = await sb
-      .from("kas_osis_state")
-      .upsert(
-        { id: ROW_ID, data: payloadState(), updated_at: new Date().toISOString() },
-        { onConflict: "id" }
-      );
-
-    if (error) {
-      setSyncBadge('local');
-      flash("Sinkronisasi cloud tertunda; data aman di penyimpanan lokal.");
-      return false;
-    }
-    setSyncBadge('live');
-    return true;
-  } catch (e) {
-    setSyncBadge('local');
-    flash("Sinkronisasi cloud tertunda; data aman di penyimpanan lokal.");
-    return false;
-  }
-}
-
-function saveDb() {
-  lastSyncAt = new Date().toTimeString().slice(0, 5);
-  setSyncBadge(dbReady && sb ? 'syncing' : 'local');
-  if (!dbReady || !sb) return;
-  clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => {
-    flushToDb();
-  }, 300);
-}
-
-function startPollingFallback() {
-  if (!sb) return;
-  if (pollTimer) clearInterval(pollTimer);
-  pollTimer = setInterval(async () => {
-    if (!dbReady || document.hidden || !sb) return;
-    try {
-      const { data, error } = await sb
-        .from("kas_osis_state")
-        .select("data")
-        .eq("id", ROW_ID)
-        .maybeSingle();
-      if (!error && data?.data) {
-        await applyRemoteSnapshot(data.data);
-      }
-    } catch (e) {}
-  }, 15000);
-}
-
-function watchDb() {
-  if (!dbReady || !sb) return;
-
-  if (rtChannel) {
-    try { sb.removeChannel(rtChannel); } catch (e) {}
-    rtChannel = null;
-  }
-
-  if (!hasWebSocketSupport()) {
-    startPollingFallback();
-    return;
-  }
-
-  try {
-    rtChannel = sb.channel("kas-osis-realtime")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "kas_osis_state", filter: `id=eq.${ROW_ID}` },
-        async (payload) => {
-          await applyRemoteSnapshot(payload.new?.data);
-        }
-      )
-      .subscribe((status, err) => {
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED" || err) {
-          if (rtChannel) {
-            try { sb.removeChannel(rtChannel); } catch (e) {}
-            rtChannel = null;
-          }
-          startPollingFallback();
-        }
-      });
-  } catch (e) {
-    startPollingFallback();
-  }
 }
 
 function bacaSesiLokal() {
   try {
-    const raw = safeStorageGet('session', SESSION_KEY);
+    const raw = safeStorageGet('session', SESSION_KEY) || safeStorageGet('local', SESSION_KEY);
     if (!raw) return null;
-    const s = JSON.parse(raw);
-    if (!s || !s.nama || !s.role) return null;
-    return { nama: String(s.nama).trim(), role: String(s.role).trim() };
-  } catch (e) {
-    return null;
-  }
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed.nama === 'string' && typeof parsed.role === 'string') {
+      return { nama: parsed.nama.trim(), role: parsed.role.trim() };
+    }
+  } catch (e) {}
+  return null;
 }
 
 function simpanSesiLokal(sesi) {
@@ -2465,7 +2159,9 @@ function simpanSesiLokal(sesi) {
     safeStorageRemove('local', SESSION_KEY);
     return;
   }
-  safeStorageSet('session', SESSION_KEY, JSON.stringify({ nama: sesi.nama, role: sesi.role }));
+  const serialized = JSON.stringify({ nama: sesi.nama, role: sesi.role });
+  safeStorageSet('session', SESSION_KEY, serialized);
+  safeStorageSet('local', SESSION_KEY, serialized);
 }
 
 function verifikasiUndangan(nama, role) {
@@ -2716,6 +2412,371 @@ function isRouteAllowed(r) {
 function enforceRoleRoute() {
   if (!st.role) return;
   if (!isRouteAllowed(route)) route = 'beranda';
+}
+
+let dbReady = false;
+let lastSyncAt = '';
+let syncStatusMode = 'local';
+
+function setSyncBadge(mode) {
+  syncStatusMode = mode || 'local';
+  const badge = $('#sync-status');
+  const txt = $('#sync-status-text');
+  if (!badge || !txt) return;
+  badge.classList.remove('live', 'local', 'syncing');
+  if (syncStatusMode === 'live') {
+    badge.classList.add('live');
+    txt.textContent = lastSyncAt ? `Cloud · ${lastSyncAt}` : 'Cloud';
+  } else if (syncStatusMode === 'syncing') {
+    badge.classList.add('syncing');
+    txt.textContent = 'Menyinkronkan...';
+  } else {
+    badge.classList.add('local');
+    txt.textContent = lastSyncAt ? `Lokal · ${lastSyncAt}` : 'Lokal';
+  }
+}
+
+function payloadState() {
+  const { user, role, ...rest } = st;
+  return rest;
+}
+
+function applyRemoteData(data) {
+  if (!data || typeof data !== 'object') return;
+  const currentUser = st.user;
+  const currentRole = st.role;
+  const { user: _u, role: _r, ...cleanData } = data;
+  st = { ...fresh(), ...cleanData, user: currentUser, role: currentRole };
+  if (!st.kelasV3) { st.kelasList = [...KELAS]; st.kelasV3 = true; }
+  if (!st.org) st.org = 'OSIS SMPN';
+  ensureExtra();
+  bulanLap = resolveActiveReportMonth();
+  safeStorageSet('local', KEY, JSON.stringify({ ...payloadState(), user: '', role: '' }));
+  lastSyncAt = new Date().toTimeString().slice(0, 5);
+  applyTema();
+  if (st.user && st.role) render();
+}
+
+async function loadFromDb() {
+  if (!sb || !dbReady) return;
+  setSyncBadge('syncing');
+  const { data, error } = await sb
+    .from("kas_osis_state")
+    .select("data")
+    .eq("id", ROW_ID)
+    .maybeSingle();
+  if (error) {
+    setSyncBadge('local');
+    throw error;
+  }
+  if (data && data.data) {
+    applyRemoteData(data.data);
+  } else {
+    await flushToDb();
+  }
+  setSyncBadge('live');
+}
+
+async function flushToDb() {
+  if (!sb || !dbReady) {
+    lastSyncAt = new Date().toTimeString().slice(0, 5);
+    setSyncBadge('local');
+    return;
+  }
+  setSyncBadge('syncing');
+  const { error } = await sb
+    .from("kas_osis_state")
+    .upsert({ id: ROW_ID, data: payloadState(), updated_at: new Date().toISOString() }, { onConflict: "id" });
+  if (error) {
+    setSyncBadge('local');
+    throw error;
+  }
+  lastSyncAt = new Date().toTimeString().slice(0, 5);
+  setSyncBadge('live');
+}
+
+let dbSaveTimer = null;
+function saveDb() {
+  clearTimeout(dbSaveTimer);
+  dbSaveTimer = setTimeout(() => {
+    flushToDb().catch(() => {});
+  }, 180);
+}
+
+function watchDb() {
+  if (!sb || !dbReady || isSandboxedFrame() || typeof sb.channel !== 'function') return;
+  try {
+    sb
+      .channel("kas_osis_realtime_" + ROW_ID)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "kas_osis_state", filter: `id=eq.${ROW_ID}` },
+        payload => {
+          const nextData = payload && payload.new && payload.new.data;
+          if (nextData) {
+            applyRemoteData(nextData);
+            flash("Data tersinkronisasi lintas perangkat.");
+          }
+        }
+      )
+      .subscribe();
+  } catch (e) {}
+}
+
+function isValidHttpUrl(u) {
+  if (!u || typeof u !== 'string') return false;
+  try {
+    const parsed = new URL(u.trim());
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch (e) {
+    return false;
+  }
+}
+
+function isSafeBgUrl(u) {
+  if (!u || typeof u !== 'string') return false;
+  const trimmed = u.trim();
+  if (/^blob:/i.test(trimmed)) return true;
+  if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(trimmed)) return true;
+  return isValidHttpUrl(trimmed);
+}
+
+const WARNA = [
+  ['#2563eb', 'Biru'], ['#16a34a', 'Hijau'], ['#9333ea', 'Ungu'],
+  ['#ea580c', 'Oranye'], ['#e11d48', 'Merah muda'], ['#0d9488', 'Toska'],
+  ['#64748b', 'Abu-abu']
+];
+
+const BG_PRESETS = [
+  ['default', 'Bawaan', 'linear-gradient(135deg, rgba(37,99,235,.16), rgba(14,165,233,.10))'],
+  ['aurora', 'Aurora', 'linear-gradient(135deg, rgba(59,130,246,.30), rgba(168,85,247,.26), rgba(20,184,166,.22))'],
+  ['sunset', 'Senja', 'linear-gradient(135deg, rgba(249,115,22,.28), rgba(244,63,94,.24), rgba(251,191,36,.22))'],
+  ['emerald', 'Zamrud', 'linear-gradient(135deg, rgba(16,185,129,.28), rgba(6,182,212,.22), rgba(59,130,246,.18))'],
+  ['midnight', 'Malam', 'linear-gradient(135deg, rgba(15,23,42,.55), rgba(30,41,59,.45), rgba(37,99,235,.28))'],
+  ['glass', 'Kaca Benih', 'linear-gradient(145deg, rgba(255,255,255,.35), rgba(148,163,184,.18))']
+];
+
+function shade(hex, pct) {
+  const clean = (hex || '#2563eb').replace('#', '');
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return '#1d4ed8';
+  const numVal = parseInt(clean, 16);
+  const amt = Math.round(2.55 * pct);
+  const r = Math.min(255, Math.max(0, (numVal >> 16) + amt));
+  const g = Math.min(255, Math.max(0, ((numVal >> 8) & 0x00ff) + amt));
+  const b = Math.min(255, Math.max(0, (numVal & 0x0000ff) + amt));
+  return '#' + (0x1000000 + r * 0x10000 + g * 0x100 + b).toString(16).slice(1);
+}
+
+function applyTema() {
+  const t = st.tema || {};
+  const p = t.primary || '#2563eb';
+  const root = document.documentElement;
+  root.style.setProperty('--blue', p);
+  root.style.setProperty('--blue2', shade(p, -14));
+
+  const mode = t.mode || 'system';
+  if (mode === 'light' || mode === 'dark') {
+    root.setAttribute('data-mode', mode);
+  } else {
+    root.removeAttribute('data-mode');
+  }
+
+  const overlayPct = Math.min(85, Math.max(0, Number(t.bgOverlay ?? 36) || 0));
+  const cardTransVal = Math.min(95, Math.max(0, Number(t.cardTrans ?? 48) || 0));
+  root.style.setProperty('--card-trans', String(cardTransVal));
+
+  const vidEl = $('#bg-video');
+  const scrimEl = $('#bg-video-scrim');
+  const videoUrl = (t.bgVideoUrl || '').trim();
+  const imgUrl = (t.bgUrl || '').trim();
+  const preset = t.bgPreset || 'default';
+
+  document.body.classList.remove('has-bg-video');
+  document.body.style.backgroundImage = '';
+  document.body.style.backgroundSize = '';
+  document.body.style.backgroundPosition = '';
+  document.body.style.backgroundAttachment = '';
+
+  if (vidEl && scrimEl) {
+    if (videoUrl && isSafeBgUrl(videoUrl)) {
+      if (vidEl.dataset.src !== videoUrl) {
+        vidEl.src = videoUrl;
+        vidEl.dataset.src = videoUrl;
+      }
+      vidEl.hidden = false;
+      vidEl.play().catch(() => {});
+      scrimEl.hidden = false;
+      scrimEl.style.background = `rgba(9, 14, 28, ${(overlayPct / 100).toFixed(2)})`;
+      document.body.classList.add('has-bg-video');
+    } else {
+      vidEl.pause();
+      vidEl.removeAttribute('src');
+      vidEl.dataset.src = '';
+      vidEl.hidden = true;
+      scrimEl.hidden = true;
+    }
+  }
+
+  if (!document.body.classList.contains('has-bg-video')) {
+    if (imgUrl && isSafeBgUrl(imgUrl)) {
+      const alpha = (overlayPct / 100).toFixed(2);
+      document.body.style.backgroundImage = `linear-gradient(rgba(9, 14, 28, ${alpha}), rgba(9, 14, 28, ${alpha})), url("${imgUrl.replace(/"/g, '%22')}")`;
+      document.body.style.backgroundSize = 'cover';
+      document.body.style.backgroundPosition = 'center';
+      document.body.style.backgroundAttachment = 'fixed';
+    } else {
+      const foundPreset = BG_PRESETS.find(([id]) => id === preset);
+      if (foundPreset && preset !== 'default') {
+        document.body.style.backgroundImage = foundPreset[2];
+        document.body.style.backgroundSize = 'cover';
+        document.body.style.backgroundAttachment = 'fixed';
+      }
+    }
+  }
+
+  const glassOn = t.glass !== false;
+  document.querySelectorAll('.card, .sidebar-nav-card').forEach(c => {
+    c.classList.toggle('bg-glass', glassOn);
+    if (!glassOn) {
+      c.style.backdropFilter = 'none';
+      c.style.webkitBackdropFilter = 'none';
+    } else {
+      c.style.backdropFilter = '';
+      c.style.webkitBackdropFilter = '';
+    }
+  });
+
+  if (chart) drawChart();
+}
+
+function saveTema(msg) {
+  ensureExtra();
+  safeStorageSet('local', KEY, JSON.stringify({ ...payloadState(), user: '', role: '' }));
+  saveDb();
+  applyTema();
+  if (route === 'pengaturan') render();
+  if (msg) flash(msg);
+}
+
+function vTema() {
+  const t = st.tema || {};
+  const p = t.primary || '#2563eb';
+  const mode = t.mode || 'system';
+  const preset = t.bgPreset || 'default';
+  const glassOn = t.glass !== false;
+  const overlayVal = Number(t.bgOverlay ?? 36);
+  const cardTransVal = Number(t.cardTrans ?? 48);
+
+  const colorSwatches = WARNA.map(([hex, label]) =>
+    `<button type="button" class="sw ${p.toLowerCase() === hex.toLowerCase() ? 'on' : ''}" style="background:${hex}" data-act="warna" data-c="${hex}" title="${esc(label)}" aria-label="${esc(label)}"></button>`
+  ).join('');
+
+  const modeButtons = [
+    ['system', 'Otomatis'],
+    ['light', 'Terang'],
+    ['dark', 'Gelap']
+  ].map(([m, lbl]) =>
+    `<button type="button" class="seg ${mode === m ? 'on' : ''}" data-act="mode" data-m="${m}">${lbl}</button>`
+  ).join('');
+
+  const bgSwatches = BG_PRESETS.map(([id, lbl, grad]) =>
+    `<button type="button" class="bg-sw ${preset === id && !(t.bgUrl || t.bgVideoUrl) ? 'on' : ''}" style="background:${grad}" data-act="bg-preset" data-bg="${id}">${esc(lbl)}</button>`
+  ).join('');
+
+  return `
+    <div class="card">
+      <h2>Tampilan &amp; Background</h2>
+      <div class="set-group">
+        <div class="set-title">Warna utama aksen</div>
+        <div class="ctrl">
+          ${colorSwatches}
+          <input type="color" id="warna-custom" value="${esc(p)}" title="Pilih warna kustom" style="width:38px;height:38px;padding:2px;margin:0;border-radius:50%;cursor:pointer">
+        </div>
+      </div>
+      <div class="set-group">
+        <div class="set-title">Mode terang / gelap</div>
+        <div class="ctrl">${modeButtons}</div>
+      </div>
+      <div class="set-group">
+        <div class="set-title">Latar belakang (preset)</div>
+        <div class="ctrl">${bgSwatches}</div>
+      </div>
+      <div class="set-group">
+        <div class="set-title">Gambar latar (URL)</div>
+        <div class="ctrl">
+          <input id="bg-url-input" value="${esc(t.bgUrl || '')}" placeholder="https://... (jpg/png/webp)" style="flex:1;min-width:180px;margin:0">
+          <button type="button" class="btn ghost sm" data-act="bg-url-apply">Terapkan</button>
+        </div>
+      </div>
+      <div class="set-group">
+        <div class="set-title">Video latar (MP4 / WebM / File)</div>
+        <div class="ctrl" style="margin-bottom:8px">
+          <input id="bg-video-url-input" value="${esc((t.bgVideoUrl || '').startsWith('blob:') ? '' : (t.bgVideoUrl || ''))}" placeholder="https://...video.mp4" style="flex:1;min-width:180px;margin:0">
+          <button type="button" class="btn ghost sm" data-act="bg-video-apply">Pakai URL</button>
+          <button type="button" class="btn ghost sm" data-act="bg-video-clear">Hapus</button>
+        </div>
+        <label style="margin-bottom:0">Pilih file video lokal
+          <input type="file" id="bg-video-file-input" accept="video/mp4,video/webm,video/ogg" style="padding:7px">
+        </label>
+      </div>
+      <div class="set-group">
+        <label style="margin-bottom:8px">
+          <span class="range-row"><span>Kegelapan overlay latar</span><span class="range-val">${overlayVal}%</span></span>
+          <input type="range" id="bg-overlay-range" min="0" max="85" value="${overlayVal}" style="padding:0;accent-color:var(--blue)">
+        </label>
+        <label style="margin-bottom:8px">
+          <span class="range-row"><span>Transparansi kartu</span><span class="range-val">${cardTransVal}%</span></span>
+          <input type="range" id="card-trans-range" min="0" max="95" value="${cardTransVal}" style="padding:0;accent-color:var(--blue)">
+        </label>
+        <div class="actions" style="margin-top:8px">
+          <button type="button" class="btn ghost sm" data-act="bg-glass">${glassOn ? 'Efek kaca: Aktif' : 'Efek kaca: Nonaktif'}</button>
+          <button type="button" class="btn ghost sm" data-act="tema-reset">Reset tampilan</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function vAlat() {
+  const kelasOpts = st.kelasList.map(k => `<option>${esc(k)}</option>`).join('');
+  const backupJson = JSON.stringify(payloadState(), null, 2);
+  const adminTools = isAdmin() ? `
+    <div class="card card-compact">
+      <h2>Pindah Kelas Massal</h2>
+      <p class="muted" style="margin-top:0">Pindahkan seluruh siswa dari satu kelas ke kelas lain saat kenaikan/mutasi kelas.</p>
+      <div class="row2">
+        <label>Dari kelas<select id="pk-asal">${kelasOpts}</select></label>
+        <label>Ke kelas<select id="pk-tujuan">${kelasOpts}</select></label>
+      </div>
+      <button type="button" class="btn ghost sm" data-act="pindah-kelas">Pindahkan siswa</button>
+    </div>
+    <div class="card card-compact">
+      <h2>Bersihkan Absensi Lama</h2>
+      <p class="muted" style="margin-top:0">Hapus rekap absensi sebelum tanggal tertentu untuk menghemat data.</p>
+      <label>Hapus sebelum tanggal (DD-MM-YYYY)<input id="absen-sebelum" placeholder="DD-MM-YYYY" inputmode="numeric"></label>
+      <button type="button" class="btn ghost sm" data-act="bersih-absen">Bersihkan absensi</button>
+    </div>
+    <div class="card card-compact">
+      <h2>Pulihkan Cadangan Data</h2>
+      <p class="muted" style="margin-top:0">Tempelkan JSON cadangan untuk memulihkan data kas, siswa, dan transaksi.</p>
+      <label>JSON cadangan<textarea id="restore-txt" rows="4" placeholder='{"org":"OSIS SMPN","siswa":[],"trx":[]}'></textarea></label>
+      <div class="actions">
+        <button type="button" class="btn sm" data-act="pulihkan">Pulihkan data</button>
+        <button type="button" class="btn danger sm" data-act="reset">Reset semua data</button>
+      </div>
+    </div>` : '';
+
+  return `
+    <div class="card card-compact">
+      <h2>Sinkronisasi Lintas Perangkat &amp; Cadangan</h2>
+      <p class="muted" style="margin-top:0">Status saat ini: <b>${esc(dbReady && sb ? 'Terhubung Cloud + Lokal' : 'Penyimpanan Lokal')}</b>${lastSyncAt ? ` · Sinkron terakhir ${esc(lastSyncAt)}` : ''}.</p>
+      <div class="actions" style="margin-top:0;margin-bottom:10px">
+        <button type="button" class="btn sm" data-act="sinkron-sekarang">Sinkronkan sekarang</button>
+        <button type="button" class="btn ghost sm" data-act="cadangan-salin">Salin JSON</button>
+        <button type="button" class="btn ghost sm" data-act="cadangan-unduh">Unduh JSON</button>
+      </div>
+      <textarea rows="3" readonly aria-label="Pratinjau cadangan JSON">${esc(backupJson)}</textarea>
+    </div>
+    ${adminTools}`;
 }
 
 function vAkses() {
@@ -3358,6 +3419,14 @@ document.addEventListener('click', async e => {
       try { URL.revokeObjectURL(url); } catch (err) {}
     }, 1000);
     flash('CSV siswa berhasil diunduh.');
+    return;
+  }
+  if (act === 'salin-url-situs') {
+    copyTextSafe('https://kas-osis-smpn-4-majalengka.vercel.app/', 'URL situs disalin.');
+    return;
+  }
+  if (act === 'buka-gsc') {
+    window.open('https://search.google.com/search-console', '_blank', 'noopener,noreferrer');
     return;
   }
   if (act === 'salin-rls') {
