@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>Kas OSIS SMPN</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" onerror="window.__chartLoadFailed=true"></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -376,36 +376,6 @@ body.has-bg-video nav.bottom {
   padding: 24px 22px;
 }
 
-.card:hover {
-  border-color: color-mix(in srgb, var(--blue) 30%, var(--line));
-  box-shadow:
-    0 14px 34px rgba(15, 23, 42, 0.13),
-    inset 0 1px 0 rgba(255, 255, 255, 0.56);
-}
-
-.sidebar-nav-card {
-  border-radius: 20px;
-  padding: 14px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-@keyframes rise {
-  from { opacity: 0; transform: translate3d(0, 8px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-.hero {
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--blue) calc(100% - var(--card-trans, 48) * 0.55%), transparent),
-    rgba(96, 165, 250, calc(0.86 - var(--card-trans, 48) * 0.0055))
-  ) !important;
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.30);
-}
-
 .modal-ov {
   position: fixed;
   inset: 0;
@@ -462,6 +432,58 @@ body.has-bg-video nav.bottom {
 .hist-item:first-child {
   border-top: 0;
   padding-top: 2px;
+}
+
+.sync-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: .74rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+}
+.sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.sync-badge.live .sync-dot { background: var(--ok); }
+.sync-badge.local .sync-dot { background: var(--warn); }
+.sync-badge.syncing .sync-dot { background: var(--blue); }
+
+.lpj-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.lpj-box {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--card) 58%, transparent);
+}
+.lpj-box span { display: block; font-size: .75rem; color: var(--muted); }
+.lpj-box b { display: block; font-size: 1.05rem; margin-top: 3px; }
+.lpj-sign-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  text-align: center;
+  font-size: .8rem;
+}
+.lpj-sign-line {
+  height: 44px;
+  border-bottom: 1px solid currentColor;
+  margin: 6px auto;
+  max-width: 160px;
 }
 
 button {
@@ -729,8 +751,8 @@ nav.bottom [data-go] { flex: 1; text-align: center; font-size: .72rem; padding: 
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 12px;
   margin-bottom: 18px;
 }
 .stat {
@@ -741,15 +763,16 @@ nav.bottom [data-go] { flex: 1; text-align: center; font-size: .72rem; padding: 
   justify-content: space-between;
   gap: 6px;
 }
-.stat b { display: block; font-size: 1.24rem; margin-top: 2px; letter-spacing: -0.015em; }
+.stat b { display: block; font-size: 1.22rem; margin-top: 2px; letter-spacing: -0.015em; }
 
 .row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 14px;
-  padding: 13px 4px;
+  gap: 12px;
+  padding: 13px 2px;
   border-top: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  flex-wrap: wrap;
 }
 .row:first-child { border-top: 0; padding-top: 2px; }
 .row:last-child { padding-bottom: 2px; }
@@ -758,7 +781,7 @@ nav.bottom [data-go] { flex: 1; text-align: center; font-size: .72rem; padding: 
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 14px 4px;
+  padding: 14px 2px;
   border-top: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
 }
 .arow:first-child { border-top: 0; padding-top: 2px; }
@@ -768,18 +791,8 @@ nav.bottom [data-go] { flex: 1; text-align: center; font-size: .72rem; padding: 
 @media (max-width: 560px) {
   .card { padding: 16px; border-radius: 18px; }
   .hero { padding: 20px; }
-  .row { grid-template-columns: 1fr; gap: 8px; }
   .right { justify-content: flex-start; }
 }
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
-}
-.stat { margin: 0; }
-.stat b { display: block; font-size: 1.2rem; margin-top: 4px; }
 
 #view:not([data-r="beranda"]) {
   display: grid;
@@ -819,29 +832,6 @@ nav.bottom [data-go] { flex: 1; text-align: center; font-size: .72rem; padding: 
 .card-compact p.muted {
   margin: 10px 0 2px;
 }
-
-.row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 13px 2px;
-  border-top: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
-  flex-wrap: wrap;
-}
-.row:first-child { border-top: 0; padding-top: 2px; }
-.row:last-child { padding-bottom: 2px; }
-.right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.arow {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px 2px;
-  border-top: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
-}
-.arow:first-child { border-top: 0; padding-top: 2px; }
-.arow:last-child { padding-bottom: 2px; }
-.ctrl { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
 input, select, textarea {
   width: 100%;
@@ -1251,9 +1241,6 @@ tbody tr:hover td {
         <option value="pembina">Pembina (lihat laporan &amp; absensi)</option>
       </select>
     </label>
-    <label>PIN keamanan (opsional, jika diatur)
-      <input type="password" name="pin" inputmode="numeric" maxlength="12" placeholder="Kosongkan bila tanpa PIN">
-    </label>
     <button class="btn wide">Masuk</button>
   </form>
 </div>
@@ -1270,10 +1257,16 @@ tbody tr:hover td {
   <div class="main-col">
     <header class="topbar">
       <div>
-        <div class="muted" id="who"></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="muted" id="who"></span>
+          <span class="sync-badge local" id="sync-status" title="Status sinkronisasi data"><i class="sync-dot"></i><span id="sync-status-text">Lokal</span></span>
+        </div>
         <div id="org" style="font-weight:600"></div>
       </div>
-      <button class="ico" id="logout" type="button">Keluar</button>
+      <div class="ctrl">
+        <button class="ico" style="color:var(--blue)" id="btn-sync-now" type="button" title="Sinkronkan & cadangkan sekarang">Sinkron</button>
+        <button class="ico" id="logout" type="button">Keluar</button>
+      </div>
     </header>
     <main id="view"></main>
   </div>
@@ -1284,8 +1277,89 @@ tbody tr:hover td {
 <div id="bg-video-scrim" class="bg-video-scrim" hidden></div>
 <div id="toast"></div>
 
+<script>
+// Fallback Chart.js ringan bila akses ke link/CDN gagal atau offline agar tampilan beranda tetap aman
+(function () {
+  if (!window.Chart) {
+    window.Chart = function (canvas, cfg) {
+      this.canvas = canvas;
+      this.cfg = cfg;
+      this.draw();
+    };
+    window.Chart.defaults = { color: '#94a3b8', borderColor: 'rgba(148,163,184,.2)' };
+    window.Chart.prototype.destroy = function () {
+      const ctx = this.canvas && this.canvas.getContext ? this.canvas.getContext('2d') : null;
+      if (ctx && this.canvas) ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    };
+    window.Chart.prototype.draw = function () {
+      if (!this.canvas || !this.canvas.getContext) return;
+      const rect = this.canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(240, rect.width || this.canvas.parentElement?.clientWidth || 320);
+      const h = Math.max(160, rect.height || 220);
+      this.canvas.width = Math.round(w * dpr);
+      this.canvas.height = Math.round(h * dpr);
+      const ctx = this.canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const labels = (this.cfg?.data?.labels) || [];
+      const ds = (this.cfg?.data?.datasets) || [];
+      const maxVal = Math.max(1, ...ds.flatMap(d => (d.data || []).map(v => Number(v) || 0)));
+      const padL = 12, padR = 12, padT = 16, padB = 38;
+      const plotW = Math.max(60, w - padL - padR);
+      const plotH = Math.max(60, h - padT - padB);
+      const cols = Math.max(1, labels.length);
+      const slotW = plotW / cols;
+      const barW = Math.max(8, Math.min(22, (slotW - 10) / Math.max(1, ds.length)));
+
+      ctx.strokeStyle = 'rgba(148,163,184,.25)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT + plotH);
+      ctx.lineTo(padL + plotW, padT + plotH);
+      ctx.stroke();
+
+      labels.forEach((lbl, idx) => {
+        const groupX = padL + idx * slotW + (slotW - ds.length * barW) / 2;
+        ds.forEach((d, dIdx) => {
+          const val = Number((d.data || [])[idx] || 0);
+          const bh = Math.round((val / maxVal) * (plotH - 8));
+          const x = groupX + dIdx * barW;
+          const y = padT + plotH - bh;
+          ctx.fillStyle = d.backgroundColor || '#2563eb';
+          ctx.fillRect(x, y, Math.max(4, barW - 2), bh);
+        });
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(lbl), padL + idx * slotW + slotW / 2, padT + plotH + 15);
+      });
+
+      let legX = padL;
+      ds.forEach((d) => {
+        ctx.fillStyle = d.backgroundColor || '#2563eb';
+        ctx.fillRect(legX, h - 12, 10, 10);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        const txt = String(d.label || '');
+        ctx.fillText(txt, legX + 14, h - 3);
+        legX += ctx.measureText(txt).width + 28;
+      });
+    };
+  }
+})();
+</script>
+
 <script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+let createClient = null;
+try {
+  const mod = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm");
+  createClient = mod.createClient;
+} catch (err) {
+  // Aman tanpa domain/link eksternal: tetap berjalan penuh menggunakan penyimpanan lokal
+}
 
 const SUPABASE_URL = "https://vxvfmcyuhfdeotlvgwrt.supabase.co";
 const SUPABASE_KEY = "sb_publishable_SEXdmgF_MCAO0uqHBJbImQ_A0brhiyW";
@@ -1300,16 +1374,19 @@ function isSandboxedFrame() {
   }
 }
 
-const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: {
-    persistSession: false,
-    autoRefreshToken: false,
-    detectSessionInUrl: false
-  },
-  realtime: {
-    params: { eventsPerSecond: 5 }
-  }
-});
+const canUseCloud = typeof createClient === "function" && window.location?.protocol !== "file:";
+const sb = canUseCloud
+  ? createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false
+      },
+      realtime: {
+        params: { eventsPerSecond: 5 }
+      }
+    })
+  : null;
 
 const $ = s => document.querySelector(s);
 const KEY = 'kas-smpn-v1';
@@ -1477,7 +1554,6 @@ function save() {
 let st = load();
 let route = 'beranda', qSiswa = '', qTrx = '', fKelas = 'semua', fTrx = 'semua', bulanLap = bKey(), tglAbsen = today(), kelasAbsen = 'semua', chart = null;
 let editingSiswaId = '', editingTrxId = '', editingLogId = '';
-const loginAttempts = new Map();
 
 function resolveActiveReportMonth() {
   const cur = bKey();
@@ -1491,24 +1567,23 @@ function resolveActiveReportMonth() {
   return sorted.length ? sorted[sorted.length - 1] : cur;
 }
 
-async function hashPin(pin) {
-  const clean = String(pin || '').trim();
-  if (!clean) return '';
-  if (window.crypto && window.crypto.subtle) {
-    try {
-      const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(clean));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    } catch (e) {}
-  }
-  let h = 2166136261;
-  for (let i = 0; i < clean.length; i++) {
-    h ^= clean.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return 'fnv1a-' + (h >>> 0).toString(16);
-}
-
 const isAdmin = () => st.role === 'admin';
+const ROLE_LABEL = {
+  admin: 'Admin',
+  bendahara: 'Bendahara',
+  sekretaris: 'Sekretaris',
+  anggota: 'Anggota OSIS',
+  pembina: 'Pembina'
+};
+const canMoney = () => ['admin', 'bendahara'].includes(st.role);
+const canAttend = () => ['admin', 'sekretaris'].includes(st.role);
+const canEditData = () => ['admin', 'sekretaris'].includes(st.role);
+const navFor = () => {
+  if (!st.role) return [];
+  if (st.role === 'anggota') return NAV.filter(([id]) => ['beranda', 'laporan'].includes(id));
+  if (st.role === 'pembina') return NAV.filter(([id]) => ['beranda', 'absensi', 'laporan'].includes(id));
+  return NAV;
+};
 const sumJ = j => st.trx.filter(t => t.jenis === j).reduce((s, t) => s + t.jumlah, 0);
 const saldo = () => sumJ('masuk') - sumJ('keluar');
 const sumBulan = (j, k) => st.trx.filter(t => t.jenis === j && t.tgl.startsWith(k)).reduce((s, t) => s + t.jumlah, 0);
@@ -1547,13 +1622,14 @@ function trxRow(t, edit) {
   const auto = !!t.ref;
   const who = auto ? st.siswa.find(s => s.id === t.ref.split('|')[0]) : null;
   const isEditing = editingTrxId === t.id;
+  const allowMoneyEdit = edit && canMoney();
   return `<div class="row">
     <div><b>${esc(t.ket)}</b><br><small class="muted">${tglLabel(t.tgl)}${who ? ' · ' + esc(who.nama) : ''}</small></div>
     <div class="right">
       <span class="${t.jenis === 'masuk' ? 'ok' : 'bad'}">${t.jenis === 'masuk' ? '+' : '-'} ${rp(t.jumlah)}</span>
       ${t.ref ? `<button type="button" class='ico' data-act='kuitansi' data-id='${t.id}'>Kuitansi</button>` : ''}
-      ${edit && canMoney() ? `<button type="button" class="ico" style="color:var(--blue)" data-act="edit-trx-toggle" data-id="${t.id}">${isEditing ? 'Tutup' : 'Edit'}</button>` : ''}
-      ${edit && canMoney() ? `<button type="button" class="ico" data-act="hapus-trx" data-id="${t.id}">Hapus</button>` : ''}
+      ${allowMoneyEdit ? `<button type="button" class="ico" style="color:var(--blue)" data-act="edit-trx-toggle" data-id="${t.id}">${isEditing ? 'Tutup' : 'Edit'}</button>` : ''}
+      ${allowMoneyEdit ? `<button type="button" class="ico" data-act="hapus-trx" data-id="${t.id}">Hapus</button>` : ''}
     </div>
     ${isEditing ? `
       <form class="edit-panel f-edit-trx" data-trx-id="${t.id}" style="width:100%">
@@ -1815,6 +1891,7 @@ function vLaporan() {
       ${stat('Saldo bulan ini', m - k)}
       ${stat('Tunggakan', tot.tunggakan, 'warn')}
     </div>
+    ${vLaporanPertanggungjawaban(bulanLap, m, k, tot, pct)}
     <div class="card">
       <h2>Rekap per kelas <span class="muted">(angka uang dalam Rp)</span></h2>
       <div class="scroll"><table>
@@ -1875,7 +1952,58 @@ function vPengaturan() {
     </div>`;
 }
 
-const PRESET = [['#2563eb', 'Biru'], ['#16a34a', 'Hijau'], ['#7c3aed', 'Ungu'], ['#dc2626', 'Merah'], ['#ea580c', 'Oranye'], ['#0d9488', 'Teal']];
+function vLaporanPertanggungjawaban(bulan, mBulan, kBulan, totKelas, pctLunas) {
+  const saldoKumulatif = saldo();
+  const totalMasukKumulatif = sumJ('masuk');
+  const totalKeluarKumulatif = sumJ('keluar');
+  const targetObj = st.target || {};
+  const targetNominal = Math.max(0, Number(targetObj.jumlah || 0));
+  const targetPct = targetNominal > 0 ? Math.min(100, Math.round((Math.max(0, saldoKumulatif) / targetNominal) * 100)) : null;
+
+  const kegBulan = st.kegiatan
+    .map(kg => {
+      const keluarKg = st.trx
+        .filter(t => t.keg === kg.id && t.jenis === 'keluar' && t.tgl.startsWith(bulan))
+        .reduce((s, t) => s + t.jumlah, 0);
+      return { ...kg, keluarKg };
+    })
+    .filter(kg => kg.tgl.startsWith(bulan) || kg.keluarKg > 0);
+
+  const kegHtml = kegBulan.length
+    ? kegBulan.map(kg => `<div class="row"><div><b>${esc(kg.nama)}</b><br><small class="muted">${tglLabel(kg.tgl)}</small></div><span class="bad">- ${rp(kg.keluarKg)}</span></div>`).join('')
+    : '<p class="muted" style="margin:4px 0 0">Tidak ada kegiatan tercatat pada periode ini.</p>';
+
+  return `
+    <div class="card" id="lpj-card">
+      <h2>Rekap Laporan Pertanggungjawaban (LPJ) · ${esc(bLabel(bulan))}</h2>
+      <p class="muted" style="margin-top:0">Organisasi: <b>${esc(st.org)}</b> · Periode pelaporan: <b>${esc(bLabel(bulan))}</b> · Disusun oleh: <b>${esc(st.user || '-')}</b> (${esc(ROLE_LABEL[st.role] || st.role || '-')})</p>
+      <div class="lpj-grid">
+        <div class="lpj-box"><span>Saldo Kas Saat Ini</span><b class="${saldoKumulatif >= 0 ? 'ok' : 'bad'}">${rp(saldoKumulatif)}</b></div>
+        <div class="lpj-box"><span>Total Pemasukan (Kumulatif)</span><b class="ok">${rp(totalMasukKumulatif)}</b></div>
+        <div class="lpj-box"><span>Total Pengeluaran (Kumulatif)</span><b class="bad">${rp(totalKeluarKumulatif)}</b></div>
+        <div class="lpj-box"><span>Kepatuhan Iuran (${esc(shortLabel(bulan))})</span><b>${pctLunas}% (${totKelas.L}/${totKelas.n})</b></div>
+      </div>
+      <div class="row" style="padding:8px 2px">
+        <div><b>Mutasi Periode ${esc(bLabel(bulan))}</b><br><small class="muted">Masuk ${rp(mBulan)} · Keluar ${rp(kBulan)}</small></div>
+        <span class="${mBulan - kBulan >= 0 ? 'ok' : 'bad'}" style="font-weight:700">Selisih ${rp(mBulan - kBulan)}</span>
+      </div>
+      ${targetNominal > 0 ? `<div class="row" style="padding:8px 2px"><div><b>Capaian Target Kas</b><br><small class="muted">${esc(targetObj.nama || 'Target Dana OSIS')}</small></div><b>${targetPct}% (${rp(Math.max(0, saldoKumulatif))} / ${rp(targetNominal)})</b></div>` : ''}
+      <div style="margin-top:10px">
+        <div class="set-title">Realisasi Kegiatan Terkait (${esc(bLabel(bulan))})</div>
+        ${kegHtml}
+      </div>
+      <div class="actions no-print" style="margin-top:12px">
+        <button type="button" class="btn ghost sm" data-act="salin-lpj">Salin teks LPJ</button>
+        <button type="button" class="btn ghost sm" data-act="cetak">Cetak LPJ</button>
+      </div>
+      <div class="lpj-sign-grid">
+        <div><div>Mengetahui,</div><div class="lpj-sign-line"></div><b>Pembina / Admin</b></div>
+        <div><div>Disusun oleh,</div><div class="lpj-sign-line"></div><b>${esc(st.user || 'Pengurus OSIS')}</b></div>
+      </div>
+    </div>`;
+}
+
+const PRESET = [['#2563eb', 'Biru'], ['#16a34a', 'Hijau'], ['#7c3aed', 'Ungu'], ['#dc2626', 'Merah'], ['#ea580c', 'Oranye'], ['#0d9488', 'Teal'], ['#64748b', 'Abu-abu']];
 const BG_PRESET = [
   ['default', 'Bawaan', ''],
   ['grid', 'Kotak Halus', 'radial-gradient(circle at 1px 1px, rgba(100,116,139,.18) 1px, transparent 0)'],
@@ -1893,7 +2021,8 @@ function shade(h, f) {
 function isSafeBgUrl(raw) {
   const u = String(raw || '').trim();
   if (!u) return false;
-  if (u.startsWith('blob:')) return true;
+  if (u.startsWith('blob:') || u.startsWith('data:image/')) return true;
+  if (/^(\.\/|\.\.\/|\/)?[a-zA-Z0-9_\-./]+\.(png|jpe?g|webp|gif|svg|mp4|webm|ogg)(\?.*)?$/i.test(u)) return true;
   try {
     const parsed = new URL(u);
     return parsed.protocol === 'https:' || parsed.protocol === 'http:';
@@ -2085,27 +2214,53 @@ function vTema() {
 function vAlat() {
   const kb = (new TextEncoder().encode(JSON.stringify(payloadState())).length / 1024).toFixed(1);
   const kelasOpts = st.kelasList.map(k => `<option>${esc(k)}</option>`).join('');
-  const info = `<div class="card"><h2>Ringkasan data</h2>
-    <div class="stats">${stat('Siswa', String(st.siswa.length))}${stat('Transaksi', String(st.trx.length))}${stat('Hari absensi', String(Object.keys(st.absen).length))}${stat('Ukuran data', kb + ' KB')}</div></div>`;
-  const backup = `<div class="card"><h2>Cadangan data</h2>
-    <p class="muted" style="margin-top:0">Salin seluruh data kas ke clipboard, lalu simpan di catatan atau pesan Anda.</p>
-    <div class="actions"><button type="button" class="btn" data-act="cadangan-salin">Salin cadangan</button></div></div>`;
+  const syncModeLabel = dbReady && sb ? 'Cloud + Lokal' : 'Penyimpanan Lokal';
+  const info = `<div class="card"><h2>Ringkasan data &amp; sinkronisasi</h2>
+    <div class="stats">${stat('Siswa', String(st.siswa.length))}${stat('Transaksi', String(st.trx.length))}${stat('Hari absensi', String(Object.keys(st.absen).length))}${stat('Ukuran data', kb + ' KB')}</div>
+    <p class="muted" style="margin:6px 0 0">Mode aktif: <b>${esc(syncModeLabel)}</b> · Sinkronisasi otomatis &amp; cadangan JSON lokal/clipboard tersedia kapan saja.</p></div>`;
+  const backup = `<div class="card"><h2>Cadangan &amp; sinkronisasi lintas perangkat</h2>
+    <p class="muted" style="margin-top:0">Sinkronkan data ke penyimpanan bersama/lokal, unduh file cadangan JSON, atau salin teks cadangan untuk dipindahkan antar-perangkat.</p>
+    <div class="actions">
+      <button type="button" class="btn sm" data-act="sinkron-sekarang">Sinkronkan sekarang</button>
+      <button type="button" class="btn ghost sm" data-act="cadangan-salin">Salin cadangan</button>
+      <button type="button" class="btn ghost sm" data-act="cadangan-unduh">Unduh file JSON</button>
+    </div></div>`;
   const pindah = isAdmin() ? `<div class="card"><h2>Pindah kelas massal</h2>
-    <p class="muted" style="margin-top:0">Untuk kenaikan kelas. Semua siswa di kelas asal dipindahkan ke kelas tujuan.</p>
-    <div class="row2"><label>Dari kelas<select id="pk-asal">${kelasOpts}</select></label><label>Ke kelas<select id="pk-tujuan">${kelasOpts}</select></label></div>
-    <div class="actions"><button type="button" class="btn" data-act="pindah-kelas">Pindahkan</button></div></div>` : '';
+    <div class="row2">
+      <label>Kelas asal<select id="pk-asal">${kelasOpts}</select></label>
+      <label>Kelas tujuan<select id="pk-tujuan">${kelasOpts}</select></label>
+    </div>
+    <div class="actions"><button type="button" class="btn sm" data-act="pindah-kelas">Pindahkan siswa</button></div>
+  </div>` : '';
   const bersih = isAdmin() ? `<div class="card"><h2>Bersihkan absensi lama</h2>
-    <p class="muted" style="margin-top:0">Hapus catatan absensi sebelum tanggal tertentu. Pembayaran tidak ikut terhapus.</p>
-    <label>Hapus absensi sebelum<input id="absen-sebelum" value="${tglLabel(today())}" placeholder="DD-MM-YYYY" inputmode="numeric"></label>
-    <div class="actions"><button type="button" class="btn ghost" data-act="bersih-absen">Bersihkan</button></div></div>` : '';
-  const restore = isAdmin() ? `<div class="card"><h2>Pulihkan dari cadangan</h2>
-    <p class="muted" style="margin-top:0">Tempel teks cadangan di bawah. Semua data saat ini akan diganti.</p>
-    <textarea id="restore-txt" rows="3"></textarea>
-    <div class="actions"><button type="button" class="btn danger" data-act="pulihkan">Pulihkan</button></div></div>` : '';
-  return info + backup + pindah + bersih + restore;
+    <label>Hapus data absensi sebelum tanggal<input id="absen-sebelum" value="${tglLabel(today())}" placeholder="DD-MM-YYYY" inputmode="numeric"></label>
+    <div class="actions"><button type="button" class="btn danger sm" data-act="bersih-absen">Bersihkan absensi</button></div>
+  </div>` : '';
+  const pulih = isAdmin() ? `<div class="card"><h2>Pulihkan dari teks cadangan JSON</h2>
+    <textarea id="restore-txt" rows="3" placeholder="Tempel isi cadangan JSON di sini"></textarea>
+    <div class="actions"><button type="button" class="btn danger sm" data-act="pulihkan">Pulihkan data</button></div>
+  </div>` : '';
+  return info + backup + pindah + bersih + pulih;
 }
 
-let dbReady = false, syncTimer = null, rtChannel = null, pollTimer = null;
+let dbReady = false, syncTimer = null, rtChannel = null, pollTimer = null, lastSyncAt = '';
+
+function setSyncBadge(state, customText = '') {
+  const badge = $('#sync-status');
+  const txt = $('#sync-status-text');
+  if (!badge || !txt) return;
+  badge.classList.remove('live', 'local', 'syncing');
+  if (state === 'live') {
+    badge.classList.add('live');
+    txt.textContent = customText || (lastSyncAt ? `Cloud · ${lastSyncAt}` : 'Cloud Aktif');
+  } else if (state === 'syncing') {
+    badge.classList.add('syncing');
+    txt.textContent = customText || 'Menyinkronkan...';
+  } else {
+    badge.classList.add('local');
+    txt.textContent = customText || (lastSyncAt ? `Lokal · ${lastSyncAt}` : 'Lokal Aktif');
+  }
+}
 
 function isValidHttpUrl(str) {
   try {
@@ -2117,7 +2272,7 @@ function isValidHttpUrl(str) {
 }
 
 function hasWebSocketSupport() {
-  if (isSandboxedFrame()) return false;
+  if (!sb || isSandboxedFrame()) return false;
   try {
     return typeof window !== "undefined" && typeof window.WebSocket === "function";
   } catch (e) {
@@ -2150,20 +2305,28 @@ async function applyRemoteSnapshot(remote) {
   if (JSON.stringify(payloadState()) === JSON.stringify(payloadStateFromObj(incoming))) return;
   st = { ...incoming, user: st.user, role: st.role };
   ensureExtra();
+  enforceRoleRoute();
   bulanLap = resolveActiveReportMonth();
   safeStorageSet('local', KEY, JSON.stringify({ ...payloadState(), user: '', role: '' }));
+  lastSyncAt = new Date().toTimeString().slice(0, 5);
+  setSyncBadge(dbReady && sb ? 'live' : 'local');
   applyTema();
   render();
 }
 
 async function loadFromDb() {
+  if (!sb) return false;
+  setSyncBadge('syncing', 'Memuat cloud...');
   const { data, error } = await sb
     .from("kas_osis_state")
     .select("data")
     .eq("id", ROW_ID)
     .maybeSingle();
 
-  if (error) throw error;
+  if (error) {
+    setSyncBadge('local');
+    throw error;
+  }
 
   const curUser = st.user;
   const curRole = st.role;
@@ -2175,20 +2338,29 @@ async function loadFromDb() {
       st.tema = { ...(st.tema || {}), bgVideoUrl: currentLocalBlobVideo };
     }
     ensureExtra();
+    enforceRoleRoute();
     bulanLap = resolveActiveReportMonth();
     safeStorageSet('local', KEY, JSON.stringify({ ...payloadState(), user: '', role: '' }));
+    lastSyncAt = new Date().toTimeString().slice(0, 5);
+    setSyncBadge('live');
     return true;
   }
 
   st = { ...fresh(), user: curUser, role: curRole };
   ensureExtra();
+  enforceRoleRoute();
   bulanLap = resolveActiveReportMonth();
   await flushToDb();
   return false;
 }
 
 async function flushToDb() {
-  if (!dbReady) return;
+  lastSyncAt = new Date().toTimeString().slice(0, 5);
+  if (!dbReady || !sb) {
+    setSyncBadge('local');
+    return true;
+  }
+  setSyncBadge('syncing');
   try {
     const { error } = await sb
       .from("kas_osis_state")
@@ -2198,15 +2370,23 @@ async function flushToDb() {
       );
 
     if (error) {
+      setSyncBadge('local');
       flash("Sinkronisasi cloud tertunda; data aman di penyimpanan lokal.");
+      return false;
     }
+    setSyncBadge('live');
+    return true;
   } catch (e) {
+    setSyncBadge('local');
     flash("Sinkronisasi cloud tertunda; data aman di penyimpanan lokal.");
+    return false;
   }
 }
 
 function saveDb() {
-  if (!dbReady) return;
+  lastSyncAt = new Date().toTimeString().slice(0, 5);
+  setSyncBadge(dbReady && sb ? 'syncing' : 'local');
+  if (!dbReady || !sb) return;
   clearTimeout(syncTimer);
   syncTimer = setTimeout(() => {
     flushToDb();
@@ -2214,9 +2394,10 @@ function saveDb() {
 }
 
 function startPollingFallback() {
+  if (!sb) return;
   if (pollTimer) clearInterval(pollTimer);
   pollTimer = setInterval(async () => {
-    if (!dbReady || document.hidden) return;
+    if (!dbReady || document.hidden || !sb) return;
     try {
       const { data, error } = await sb
         .from("kas_osis_state")
@@ -2231,7 +2412,7 @@ function startPollingFallback() {
 }
 
 function watchDb() {
-  if (!dbReady) return;
+  if (!dbReady || !sb) return;
 
   if (rtChannel) {
     try { sb.removeChannel(rtChannel); } catch (e) {}
@@ -2287,35 +2468,15 @@ function simpanSesiLokal(sesi) {
   safeStorageSet('session', SESSION_KEY, JSON.stringify({ nama: sesi.nama, role: sesi.role }));
 }
 
-async function verifikasiUndangan(nama, role, pin) {
+function verifikasiUndangan(nama, role) {
   const n = (nama || '').trim().toLowerCase();
   const r = (role || '').trim();
   if (!n || !r) return { ok: false, msg: 'Nama dan peran wajib diisi.' };
-  const keyAttempt = `${n}|${r}`;
-  const now = Date.now();
-  const rec = loginAttempts.get(keyAttempt) || { count: 0, lockedUntil: 0 };
-  if (rec.lockedUntil > now) {
-    const sisaDetik = Math.ceil((rec.lockedUntil - now) / 1000);
-    return { ok: false, msg: `Terlalu banyak percobaan gagal. Coba lagi dalam ${sisaDetik} detik.` };
-  }
   ensureExtra();
   const cocok = st.akses.find(x => (x.nama || '').trim().toLowerCase() === n && x.role === r);
   if (!cocok) {
-    rec.count += 1;
-    if (rec.count >= 5) { rec.lockedUntil = now + 30000; rec.count = 0; }
-    loginAttempts.set(keyAttempt, rec);
     return { ok: false, msg: 'Nama dan peran ini belum diundang oleh admin.' };
   }
-  if (cocok.pinHash) {
-    const enteredHash = await hashPin(pin || '');
-    if (enteredHash !== cocok.pinHash) {
-      rec.count += 1;
-      if (rec.count >= 5) { rec.lockedUntil = now + 30000; rec.count = 0; }
-      loginAttempts.set(keyAttempt, rec);
-      return { ok: false, msg: 'PIN keamanan tidak sesuai.' };
-    }
-  }
-  loginAttempts.delete(keyAttempt);
   return { ok: true, sesi: { nama: cocok.nama.trim(), role: cocok.role } };
 }
 
@@ -2331,7 +2492,7 @@ async function boot() {
   ensureExtra();
   bulanLap = resolveActiveReportMonth();
   const sesiAwal = bacaSesiLokal();
-  const hasConfig = isValidHttpUrl(SUPABASE_URL) && SUPABASE_KEY && !SUPABASE_KEY.startsWith("TEMPEL_");
+  const hasConfig = Boolean(sb) && isValidHttpUrl(SUPABASE_URL) && SUPABASE_KEY && !SUPABASE_KEY.startsWith("TEMPEL_");
 
   if (hasConfig) {
     dbReady = true;
@@ -2339,12 +2500,12 @@ async function boot() {
       await loadFromDb();
       watchDb();
     } catch (e) {
-      // Aman berjalan di pratinjau meskipun koneksi Supabase dibatasi jaringan/sandbox
+      // Aman tanpa domain/link eksternal: tetap berjalan menggunakan penyimpanan lokal
     }
   }
 
   if (sesiAwal) {
-    const check = await verifikasiUndangan(sesiAwal.nama, sesiAwal.role, '');
+    const check = verifikasiUndangan(sesiAwal.nama, sesiAwal.role);
     terapkanSesi(check.ok ? check.sesi : null);
   } else {
     terapkanSesi(null);
@@ -2549,43 +2710,33 @@ function vLog() {
   }).join('') || `<p class='muted'>Belum ada aktivitas.</p>`;
   return `<div class='card'><h2>Riwayat aktivitas</h2>${rows}</div>`;
 }
-
-const ROLE_LABEL = {
-  admin: 'Admin', bendahara: 'Bendahara',
-  sekretaris: 'Sekretaris', anggota: 'Anggota OSIS', pembina: 'Pembina'
-};
-const canMoney = () => st.role === 'admin' || st.role === 'bendahara';
-const NAV_ROLE = {
-  bendahara: ['beranda', 'siswa', 'absensi', 'transaksi', 'laporan', 'pengaturan'],
-  sekretaris: ['beranda', 'siswa', 'absensi', 'pengaturan'],
-  anggota: ['beranda', 'siswa', 'pengaturan'],
-  pembina: ['beranda', 'siswa', 'absensi', 'laporan', 'pengaturan']
-};
-const navFor = () => NAV.filter(([id]) => !NAV_ROLE[st.role] || NAV_ROLE[st.role].includes(id));
-const canEditData = () => !['anggota', 'pembina'].includes(st.role);
+function isRouteAllowed(r) {
+  return navFor().some(([id]) => id === r);
+}
+function enforceRoleRoute() {
+  if (!st.role) return;
+  if (!isRouteAllowed(route)) route = 'beranda';
+}
 
 function vAkses() {
   if (!isAdmin()) return '';
   ensureExtra();
-  const rows = st.akses.map((x, i) => `
-    <div class='row'>
-      <div><b>${esc(x.nama)}</b><br><small class='muted'>${esc(ROLE_LABEL[x.role] || x.role)}${x.pinHash ? ' · PIN aktif' : ' · Tanpa PIN'}</small></div>
-      <button type='button' class='ico' data-act='hapus-akses' data-i='${i}'>Hapus</button>
-    </div>`).join('') || `<p class='muted'>Belum ada nama yang diundang.</p>`;
-  const opts = ['admin', 'bendahara', 'sekretaris', 'anggota', 'pembina']
-    .map(r => `<option value='${r}'>${ROLE_LABEL[r]}</option>`).join('');
-  return `
-    <div class='card'>
-      <h2>Daftar nama &amp; peran yang diundang</h2>
-      ${rows}
-    </div>
+  const rows = st.akses.length
+    ? st.akses.map((x, i) => `<div class='row'>
+        <div><b>${esc(x.nama)}</b> <small class='muted'>(${esc(ROLE_LABEL[x.role] || x.role)})</small></div>
+        <button type='button' class='ico' data-act='hapus-akses' data-i='${i}'>Hapus</button>
+      </div>`).join('')
+    : `<p class='muted'>Belum ada undangan khusus. Admin tetap dapat masuk dengan nama admin.</p>`;
+  const opts = Object.entries(ROLE_LABEL)
+    .map(([v, l]) => `<option value='${v}'>${esc(l)}</option>`)
+    .join('');
+  return `<div class='card'><h2>Daftar undangan &amp; akses</h2>${rows}</div>
     <form id='f-akses' class='card'>
       <h2>Undang nama &amp; atur peran</h2>
       <div class='row2'>
         <label>Nama<input name='nama' required placeholder='Nama pengurus / anggota'></label>
         <label>Peran<select name='role'>${opts}</select></label>
       </div>
-      <label>PIN keamanan (opsional)<input type='password' name='pin' inputmode='numeric' maxlength='12' placeholder='Kosongkan bila tanpa PIN'></label>
       <button class='btn'>Simpan undangan</button>
     </form>`;
 }
@@ -2946,10 +3097,11 @@ function render() {
   $('#app').hidden = false;
   $('#org').textContent = st.org;
   $('#who').textContent = st.user + ' · ' + (ROLE_LABEL[st.role] || st.role);
+  setSyncBadge(dbReady && sb ? 'live' : 'local');
   const btn = (id, label, icon, br) => `<button type="button" data-go="${id}" class="${route === id ? 'active' : ''}">${icon}${br ? '<br>' : ' '}${label}</button>`;
   $('#side').innerHTML = navFor().map(([id, l, i]) => btn(id, l, i, false)).join('');
   $('#bottom').innerHTML = navFor().map(([id, l, i]) => btn(id, l, i, true)).join('');
-  if (!navFor().some(x => x[0] === route)) route = 'beranda';
+  enforceRoleRoute();
   const v = $('#view');
   const routeChanged = v.dataset.r !== route;
   v.classList.remove('leaving');
@@ -2969,6 +3121,10 @@ function render() {
 let navSwitchTimer = null;
 function navigateTo(nextRoute) {
   if (!nextRoute) return;
+  if (!isRouteAllowed(nextRoute)) {
+    flash(`Menu ${nextRoute} dibatasi untuk peran ${ROLE_LABEL[st.role] || st.role}.`);
+    nextRoute = 'beranda';
+  }
   if (nextRoute === route) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     return;
@@ -3009,6 +3165,29 @@ function catat(id, b, jumlah) {
 document.addEventListener('click', async e => {
   const go = e.target.closest('[data-go]');
   if (go) { navigateTo(go.dataset.go); return; }
+
+  const syncTopBtn = e.target.closest('#btn-sync-now');
+  if (syncTopBtn) {
+    e.preventDefault();
+    safeStorageSet('local', KEY, JSON.stringify({ ...payloadState(), user: '', role: '' }));
+    if (dbReady && sb) {
+      try {
+        await loadFromDb();
+        await flushToDb();
+        render();
+        flash('Data berhasil disinkronkan dengan cloud & penyimpanan lokal.');
+      } catch (err) {
+        await flushToDb();
+        render();
+        flash('Cadangan lokal diperbarui.');
+      }
+    } else {
+      lastSyncAt = new Date().toTimeString().slice(0, 5);
+      setSyncBadge('local');
+      flash('Data tersimpan aman di penyimpanan lokal.');
+    }
+    return;
+  }
 
   const logoutBtn = e.target.closest('#logout');
   if (logoutBtn) {
@@ -3252,6 +3431,59 @@ document.addEventListener('click', async e => {
     copyTextSafe(j, 'Cadangan disalin.');
     return;
   }
+  if (act === 'cadangan-unduh') {
+    const j = JSON.stringify(payloadState(), null, 2);
+    const blob = new Blob([j], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `cadangan-kas-osis-${today()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => {
+      try { URL.revokeObjectURL(url); } catch (err) {}
+    }, 1000);
+    flash('File cadangan JSON berhasil diunduh.');
+    return;
+  }
+  if (act === 'sinkron-sekarang') {
+    safeStorageSet('local', KEY, JSON.stringify({ ...payloadState(), user: '', role: '' }));
+    if (dbReady && sb) {
+      try {
+        await loadFromDb();
+        await flushToDb();
+        render();
+        flash('Sinkronisasi lintas perangkat selesai.');
+      } catch (err) {
+        await flushToDb();
+        render();
+        flash('Tersimpan di cadangan lokal perangkat.');
+      }
+    } else {
+      lastSyncAt = new Date().toTimeString().slice(0, 5);
+      setSyncBadge('local');
+      flash('Cadangan lokal perangkat diperbarui.');
+    }
+    return;
+  }
+  if (act === 'salin-lpj') {
+    const m = sumBulan('masuk', bulanLap), k = sumBulan('keluar', bulanLap);
+    const n = st.siswa.length, L = st.siswa.filter(s => statusOf(s.id, bulanLap) === 'lunas').length;
+    const pct = n ? Math.round(L / n * 100) : 0;
+    const lpjText = [
+      `LAPORAN PERTANGGUNGJAWABAN (LPJ) - ${st.org}`,
+      `Periode: ${bLabel(bulanLap)}`,
+      `Penyusun: ${st.user || '-'} (${ROLE_LABEL[st.role] || st.role || '-'})`,
+      `Saldo Kas Saat Ini: ${rp(saldo())}`,
+      `Total Pemasukan Kumulatif: ${rp(sumJ('masuk'))}`,
+      `Total Pengeluaran Kumulatif: ${rp(sumJ('keluar'))}`,
+      `Mutasi ${bLabel(bulanLap)}: Masuk ${rp(m)} | Keluar ${rp(k)} | Selisih ${rp(m - k)}`,
+      `Kepatuhan Iuran ${bLabel(bulanLap)}: ${L}/${n} siswa lunas (${pct}%)`
+    ].join('\n');
+    copyTextSafe(lpjText, 'Teks LPJ disalin.');
+    return;
+  }
   if (['pulihkan', 'pindah-kelas', 'bersih-absen'].includes(act)) {
     if (!isAdmin()) return flash('Hanya admin yang dapat melakukan ini.');
     if (act === 'pindah-kelas') {
@@ -3306,6 +3538,7 @@ document.addEventListener('click', async e => {
 
   if ((act === 'catat' || act === 'lunasi' || act === 'hapus-trx') && !canMoney()) return flash('Hanya bendahara dan admin yang dapat mengubah keuangan.');
   if (act === 'hadir') {
+    if (!canAttend()) return flash('Peran Anda tidak memiliki izin mencatat absensi.');
     const ab = st.absen[tglAbsen] || {};
     const targetSiswa = st.siswa.find(s => s.id === b.dataset.id);
     if (ab[b.dataset.id] === b.dataset.code) {
@@ -3469,7 +3702,7 @@ document.addEventListener('submit', async e => {
   if (f.id === 'f-login') {
     const nama = (fd.nama || '').trim();
     const role = (fd.role || '').trim();
-    const check = await verifikasiUndangan(nama, role, fd.pin || '');
+    const check = verifikasiUndangan(nama, role);
     if (!check.ok) {
       return flash(check.msg);
     }
@@ -3485,12 +3718,11 @@ document.addEventListener('submit', async e => {
     const role = (fd.role || '').trim();
     if (!nama) return flash('Isi nama dulu.');
     ensureExtra();
-    const pinHash = await hashPin(fd.pin || '');
     const idx = st.akses.findIndex(x => (x.nama || '').trim().toLowerCase() === nama.toLowerCase());
-    const entry = { nama, role, pinHash };
+    const entry = { nama, role };
     if (idx >= 0) st.akses[idx] = entry;
     else st.akses.push(entry);
-    lastAct = `Mengundang ${nama} sebagai ${ROLE_LABEL[role] || role}${pinHash ? ' (dengan PIN)' : ''}`;
+    lastAct = `Mengundang ${nama} sebagai ${ROLE_LABEL[role] || role}`;
     save();
     render();
     flash(`Undangan ${nama} (${ROLE_LABEL[role] || role}) disimpan.`);
@@ -3499,6 +3731,9 @@ document.addEventListener('submit', async e => {
 
   if (['f-siswa', 'f-catatan', 'f-keg'].includes(f.id) && !canEditData()) return flash('Peran Anda hanya dapat melihat data.');
   if (f.id === 'f-trx' && !canMoney()) return flash('Hanya bendahara dan admin yang dapat mencatat transaksi.');
+  if ((f.classList.contains('f-edit-siswa') || f.id === 'f-csv-siswa') && !canEditData()) return flash('Peran Anda hanya dapat melihat data.');
+  if ((f.classList.contains('f-edit-trx')) && !canMoney()) return flash('Hanya bendahara dan admin yang dapat mengubah transaksi.');
+  if ((f.classList.contains('f-edit-log') || f.id === 'f-akses' || f.id === 'f-target' || f.id === 'f-set') && !isAdmin()) return flash('Hanya admin yang dapat mengubah bagian ini.');
   if (f.id === 'f-catatan') {
     const s = st.siswa.find(x => x.id === fd.siswa);
     if (!s) return flash('Pilih siswa dulu.');
@@ -3542,6 +3777,7 @@ document.addEventListener('submit', async e => {
     if (list.length) st.kelasList = [...new Set(list)];
     lastAct = `Pengaturan: ${st.org}, iuran ${rp(st.iuran)}`;
     save(); render(); flash('Pengaturan disimpan.');
+    return;
   }
 });
 
