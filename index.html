@@ -8,7 +8,8 @@
 <meta name="description" content="Sistem informasi manajemen kas, pencatatan iuran siswa, absensi kegiatan, dan laporan pertanggungjawaban (LPJ) OSIS SMPN.">
 <meta name="keywords" content="Kas OSIS SMPN, OSIS SMPN, Kas OSIS, Bendahara OSIS SMPN, Laporan Kas OSIS">
 <meta name="author" content="OSIS SMPN">
-<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+<meta name="googlebot" content="index, follow">
 <link rel="canonical" href="https://kas-osis-smpn-4-majalengka.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="id_ID">
@@ -1286,6 +1287,7 @@ tbody tr:hover td {
     <section class="seo-about">
       <strong>Sistem Kas &amp; Absensi OSIS SMPN</strong><br>
       Portal pengelolaan iuran anggota, pencatatan pemasukan dan pengeluaran kas, absensi rapat OSIS, serta rekap laporan pertanggungjawaban (LPJ).
+      <br><small>Jika belum ada undangan pengurus, peran <b>Admin</b> dapat masuk pertama kali untuk mengatur undangan.</small>
     </section>
   </form>
 </main>
@@ -2169,6 +2171,13 @@ function verifikasiUndangan(nama, role) {
   const r = (role || '').trim();
   if (!n || !r) return { ok: false, msg: 'Nama dan peran wajib diisi.' };
   ensureExtra();
+  // Izinkan masuk admin perdana bila daftar undangan masih kosong agar akun admin awal tidak terkunci
+  if (!st.akses.length && r === 'admin') {
+    const adminAwal = { nama: nama.trim(), role: 'admin' };
+    st.akses.push(adminAwal);
+    save();
+    return { ok: true, sesi: adminAwal };
+  }
   const cocok = st.akses.find(x => (x.nama || '').trim().toLowerCase() === n && x.role === r);
   if (!cocok) {
     return { ok: false, msg: 'Nama dan peran ini belum diundang oleh admin.' };
@@ -2684,7 +2693,7 @@ function vTema() {
   ).join('');
 
   return `
-    <div class="card">
+    <div class="card card-compact">
       <h2>Tampilan &amp; Background</h2>
       <div class="set-group">
         <div class="set-title">Warna utama aksen</div>
@@ -2792,14 +2801,17 @@ function vAkses() {
     .map(([v, l]) => `<option value='${v}'>${esc(l)}</option>`)
     .join('');
   return `<div class='card'><h2>Daftar undangan &amp; akses</h2>${rows}</div>
-    <form id='f-akses' class='card'>
-      <h2>Undang nama &amp; atur peran</h2>
-      <div class='row2'>
-        <label>Nama<input name='nama' required placeholder='Nama pengurus / anggota'></label>
-        <label>Peran<select name='role'>${opts}</select></label>
-      </div>
-      <button class='btn'>Simpan undangan</button>
-    </form>`;
+    <div style='display:flex;flex-direction:column;gap:14px;min-width:0'>
+      <form id='f-akses' class='card' style='margin-bottom:0'>
+        <h2>Undang nama &amp; atur peran</h2>
+        <div class='row2'>
+          <label>Nama<input name='nama' required placeholder='Nama pengurus / anggota'></label>
+          <label>Peran<select name='role'>${opts}</select></label>
+        </div>
+        <button class='btn'>Simpan undangan</button>
+      </form>
+      ${vTema()}
+    </div>`;
 }
 
 let activeMenu = null, activeWrap = null;
@@ -3107,7 +3119,7 @@ const views = {
   absensi: vAbsensi,
   transaksi: vTransaksi,
   laporan: vLaporan,
-  pengaturan: () => vPengaturan() + vAlat() + vTargetForm() + vAkses() + vTema()
+  pengaturan: () => vPengaturan() + vAlat() + vTargetForm() + vAkses()
 };
 
 function drawChart() {
@@ -3800,8 +3812,6 @@ document.addEventListener('submit', async e => {
 
   if (['f-siswa', 'f-catatan', 'f-keg'].includes(f.id) && !canEditData()) return flash('Peran Anda hanya dapat melihat data.');
   if (f.id === 'f-trx' && !canMoney()) return flash('Hanya bendahara dan admin yang dapat mencatat transaksi.');
-  if ((f.classList.contains('f-edit-siswa') || f.id === 'f-csv-siswa') && !canEditData()) return flash('Peran Anda hanya dapat melihat data.');
-  if ((f.classList.contains('f-edit-trx')) && !canMoney()) return flash('Hanya bendahara dan admin yang dapat mengubah transaksi.');
   if ((f.classList.contains('f-edit-log') || f.id === 'f-akses' || f.id === 'f-target' || f.id === 'f-set') && !isAdmin()) return flash('Hanya admin yang dapat mengubah bagian ini.');
   if (f.id === 'f-catatan') {
     const s = st.siswa.find(x => x.id === fd.siswa);
