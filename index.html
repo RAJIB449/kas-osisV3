@@ -1585,6 +1585,57 @@ function safeStorageRemove(kind, key) {
   }
 }
 
+const IDB_NAME = 'kas-osis-idb-v1';
+const IDB_STORE = 'tema_store';
+const IDB_TEMA_KEY = 'tema_aktif';
+
+function openTemaDb() {
+  return new Promise(resolve => {
+    try {
+      if (!window.indexedDB) return resolve(null);
+      const req = window.indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch (e) {
+      resolve(null);
+    }
+  });
+}
+
+async function saveTemaToIdb(temaObj) {
+  try {
+    const db = await openTemaDb();
+    if (!db) return;
+    await new Promise(resolve => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(temaObj, IDB_TEMA_KEY);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    });
+  } catch (e) {}
+}
+
+async function loadTemaFromIdb() {
+  try {
+    const db = await openTemaDb();
+    if (!db) return null;
+    return await new Promise(resolve => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(IDB_TEMA_KEY);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    });
+  } catch (e) {
+    return null;
+  }
+}
+
 function unlockScroll() {
   document.body.style.overflow = '';
   document.documentElement.style.overflow = '';
@@ -1627,7 +1678,7 @@ function load() {
     if (s) {
       if (!s.kelasV3) { s.kelasList = [...KELAS]; s.kelasV3 = true; }
       if (!s.org || s.org === 'OSIS SMPN Contoh' || s.org === 'OSIS SMPN 4 Majalengka') s.org = 'OSIS SMPN';
-      return { ...fresh(), ...s, user: '', role: '' };
+      return { ...fresh(), ...s, tema: { ...fresh().tema, ...(s.tema || {}) }, user: '', role: '' };
     }
   } catch (e) {}
   return fresh();
@@ -2199,6 +2250,26 @@ async function boot() {
   const sesiAwal = bacaSesiLokal();
   const hasConfig = Boolean(sb) && isValidHttpUrl(SUPABASE_URL) && SUPABASE_KEY && !SUPABASE_KEY.startsWith("TEMPEL_");
 
+  // Pulihkan tema (termasuk video/gambar/preset) dari IndexedDB agar tidak hilang saat refresh
+  try {
+    const savedTema = await loadTemaFromIdb();
+    if (savedTema && typeof savedTema === 'object') {
+      const currentTema = st.tema || {};
+      const hasCurrentCustomBg = Boolean((currentTema.bgVideoUrl || '').trim() || (currentTema.bgUrl || '').trim());
+      const hasSavedCustomBg = Boolean((savedTema.bgVideoUrl || '').trim() || (savedTema.bgUrl || '').trim());
+      st.tema = {
+        ...fresh().tema,
+        ...savedTema,
+        ...(!hasSavedCustomBg && hasCurrentCustomBg ? {
+          bgVideoUrl: currentTema.bgVideoUrl,
+          bgUrl: currentTema.bgUrl,
+          bgPreset: currentTema.bgPreset
+        } : {})
+      };
+      applyTema();
+    }
+  } catch (e) {}
+
   if (hasConfig) {
     dbReady = true;
     try {
@@ -2454,13 +2525,23 @@ function applyRemoteData(data) {
   if (!data || typeof data !== 'object') return;
   const currentUser = st.user;
   const currentRole = st.role;
+  const currentTema = st.tema || {};
   const { user: _u, role: _r, ...cleanData } = data;
-  st = { ...fresh(), ...cleanData, user: currentUser, role: currentRole };
+  const remoteTema = cleanData.tema || {};
+  const mergedTema = {
+    ...fresh().tema,
+    ...remoteTema,
+    bgVideoUrl: remoteTema.bgVideoUrl || currentTema.bgVideoUrl || '',
+    bgUrl: remoteTema.bgUrl || currentTema.bgUrl || '',
+    bgPreset: remoteTema.bgPreset || currentTema.bgPreset || 'default'
+  };
+  st = { ...fresh(), ...cleanData, tema: mergedTema, user: currentUser, role: currentRole };
   if (!st.kelasV3) { st.kelasList = [...KELAS]; st.kelasV3 = true; }
   if (!st.org) st.org = 'OSIS SMPN';
   ensureExtra();
   bulanLap = resolveActiveReportMonth();
   safeStorageSet('local', KEY, JSON.stringify({ ...payloadState(), user: '', role: '' }));
+  saveTemaToIdb(mergedTema);
   lastSyncAt = new Date().toTimeString().slice(0, 5);
   applyTema();
   if (st.user && st.role) render();
@@ -2660,17 +2741,22 @@ function applyTema() {
 
 function saveTema(msg) {
   ensureExtra();
-  const temaToSave = { ...(st.tema || {}) };
-  if (typeof temaToSave.bgVideoUrl === 'string' && temaToSave.bgVideoUrl.startsWith('blob:')) {
-    temaToSave.bgVideoUrl = '';
+  const temaFull = { ...(st.tema || {}) };
+  if (typeof temaFull.bgVideoUrl === 'string' && temaFull.bgVideoUrl.startsWith('blob:')) {
+    temaFull.bgVideoUrl = '';
   }
-  const stForSave = { ...payloadState(), tema: temaToSave, user: '', role: '' };
+  st.tema = temaFull;
+  saveTemaToIdb(temaFull);
+
+  const temaForStorage = { ...temaFull };
+  if (typeof temaForStorage.bgVideoUrl === 'string' && temaForStorage.bgVideoUrl.startsWith('data:')) {
+    temaForStorage.bgVideoUrl = '';
+  }
+  const stForSave = { ...payloadState(), tema: temaForStorage, user: '', role: '' };
   try {
     safeStorageSet('local', KEY, JSON.stringify(stForSave));
   } catch (err) {
-    // Jika ukuran video data URL melebihi kuota penyimpanan lokal, tetap terapkan di sesi aktif dan simpan tanpa video besar
-    const fallbackTema = { ...temaToSave, bgVideoUrl: '', bgPreset: temaToSave.bgPreset === 'video' ? 'default' : (temaToSave.bgPreset || 'default') };
-    safeStorageSet('local', KEY, JSON.stringify({ ...payloadState(), tema: fallbackTema, user: '', role: '' }));
+    // Jika ukuran melebihi kuota localStorage, data utama tetap tersimpan di IndexedDB & cloud
   }
   saveDb();
   applyTema();
@@ -3926,7 +4012,7 @@ document.addEventListener('change', e => {
       reader.onload = () => {
         if (typeof reader.result === 'string') {
           st.tema = { ...(st.tema || {}), bgVideoUrl: reader.result, bgUrl: '', bgPreset: 'video' };
-          saveTema(`Video "${file.name}" diterapkan & disimpan.`);
+          saveTema(`Video "${file.name}" diterapkan & disimpan permanen.`);
         }
       };
       reader.onerror = () => {
