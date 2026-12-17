@@ -2546,7 +2546,7 @@ function isSafeBgUrl(u) {
   if (!u || typeof u !== 'string') return false;
   const trimmed = u.trim();
   if (/^blob:/i.test(trimmed)) return true;
-  if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(trimmed)) return true;
+  if (/^data:(image\/(png|jpeg|jpg|webp|gif)|video\/(mp4|webm|ogg));base64,/i.test(trimmed)) return true;
   return isValidHttpUrl(trimmed);
 }
 
@@ -2660,7 +2660,18 @@ function applyTema() {
 
 function saveTema(msg) {
   ensureExtra();
-  safeStorageSet('local', KEY, JSON.stringify({ ...payloadState(), user: '', role: '' }));
+  const temaToSave = { ...(st.tema || {}) };
+  if (typeof temaToSave.bgVideoUrl === 'string' && temaToSave.bgVideoUrl.startsWith('blob:')) {
+    temaToSave.bgVideoUrl = '';
+  }
+  const stForSave = { ...payloadState(), tema: temaToSave, user: '', role: '' };
+  try {
+    safeStorageSet('local', KEY, JSON.stringify(stForSave));
+  } catch (err) {
+    // Jika ukuran video data URL melebihi kuota penyimpanan lokal, tetap terapkan di sesi aktif dan simpan tanpa video besar
+    const fallbackTema = { ...temaToSave, bgVideoUrl: '', bgPreset: temaToSave.bgPreset === 'video' ? 'default' : (temaToSave.bgPreset || 'default') };
+    safeStorageSet('local', KEY, JSON.stringify({ ...payloadState(), tema: fallbackTema, user: '', role: '' }));
+  }
   saveDb();
   applyTema();
   if (route === 'pengaturan') render();
@@ -2720,11 +2731,11 @@ function vTema() {
       <div class="set-group">
         <div class="set-title">Video latar (MP4 / WebM / File)</div>
         <div class="ctrl" style="margin-bottom:8px">
-          <input id="bg-video-url-input" value="${esc((t.bgVideoUrl || '').startsWith('blob:') ? '' : (t.bgVideoUrl || ''))}" placeholder="https://...video.mp4" style="flex:1;min-width:180px;margin:0">
+          <input id="bg-video-url-input" value="${esc((t.bgVideoUrl || '').startsWith('blob:') || (t.bgVideoUrl || '').startsWith('data:') ? '' : (t.bgVideoUrl || ''))}" placeholder="https://...video.mp4" style="flex:1;min-width:180px;margin:0">
           <button type="button" class="btn ghost sm" data-act="bg-video-apply">Pakai URL</button>
           <button type="button" class="btn ghost sm" data-act="bg-video-clear">Hapus</button>
         </div>
-        <label style="margin-bottom:0">Pilih file video lokal
+        <label style="margin-bottom:0">Pilih file video lokal (tersimpan permanen jika &le; 2,5 MB)
           <input type="file" id="bg-video-file-input" accept="video/mp4,video/webm,video/ogg" style="padding:7px">
         </label>
       </div>
@@ -3909,9 +3920,26 @@ document.addEventListener('change', e => {
     if (prevUrl.startsWith('blob:')) {
       try { URL.revokeObjectURL(prevUrl); } catch (err) {}
     }
-    const blobUrl = URL.createObjectURL(file);
-    st.tema = { ...(st.tema || {}), bgVideoUrl: blobUrl, bgUrl: '', bgPreset: 'video' };
-    saveTema(`Video "${file.name}" diterapkan.`);
+    const maxPersistentBytes = 2.5 * 1024 * 1024;
+    if (file.size <= maxPersistentBytes && typeof FileReader === 'function') {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          st.tema = { ...(st.tema || {}), bgVideoUrl: reader.result, bgUrl: '', bgPreset: 'video' };
+          saveTema(`Video "${file.name}" diterapkan & disimpan.`);
+        }
+      };
+      reader.onerror = () => {
+        const blobUrl = URL.createObjectURL(file);
+        st.tema = { ...(st.tema || {}), bgVideoUrl: blobUrl, bgUrl: '', bgPreset: 'video' };
+        saveTema(`Video "${file.name}" diterapkan.`);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      const blobUrl = URL.createObjectURL(file);
+      st.tema = { ...(st.tema || {}), bgVideoUrl: blobUrl, bgUrl: '', bgPreset: 'video' };
+      saveTema(`Video "${file.name}" diterapkan (ukuran > 2,5 MB aktif selama sesi ini).`);
+    }
     return;
   }
   if (id === 'bg-overlay-range') {
